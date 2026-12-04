@@ -120,6 +120,14 @@ describe("runDailyPipeline", () => {
     expect(d.instagram!.publishCarousel).not.toHaveBeenCalled();
   });
 
+  it("dry run still renders when today is already done", async () => {
+    const d = await deps({ dryRun: true });
+    const done = JSON.stringify([{ date: "2026-11-21", category: "apod", title: "x", status: "prepared", issueUrl: "u" }]);
+    await writeFile(join(d.root, "history.json"), done);
+    expect((await runDailyPipeline(d)).status).toBe("dry_run");
+    expect(await readFile(join(d.root, "history.json"), "utf8")).toBe(done);
+  });
+
   it("dry run renders but never pushes or publishes", async () => {
     const d = await deps({ dryRun: true });
     const r = await runDailyPipeline(d);

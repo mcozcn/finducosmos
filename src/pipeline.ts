@@ -40,7 +40,8 @@ export async function runDailyPipeline(d: PipelineDeps): Promise<{ status: "skip
   const date = todayIstanbul(d.now);
   const historyPath = join(d.root, "history.json");
   const history = await loadHistory(historyPath);
-  if (isPublished(history, date)) return { status: "skipped", date, files: [] };
+  // A dry run is a test: it renders even when today is already done, and never records anything.
+  if (!d.dryRun && isPublished(history, date)) return { status: "skipped", date, files: [] };
 
   const apod = await d.nasa.apod().catch(() => null);
   let imageApod = apod && apod.media_type === "image" && !apod.copyright ? apod : null;
