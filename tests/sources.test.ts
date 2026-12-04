@@ -1,6 +1,6 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from "vitest";
 import { readFileSync } from "node:fs";
-import { findSource, imageCandidates, stripHtml } from "../src/sources.js";
+import { findSource, hasThirdPartyRights, imageCandidates, stripHtml } from "../src/sources.js";
 import { createNasaClient, type Apod, type NasaClient } from "../src/nasa.js";
 import type { TopicChoice } from "../src/types.js";
 
@@ -157,5 +157,29 @@ describe("findSource resilience", () => {
     const videoApod = { ...apod, media_type: "video" };
     expect(await findSource(topic({ useApod: true, category: "apod" }), { nasa, apod: videoApod, sizeOf })).toBeNull();
     expect(nasa.download).not.toHaveBeenCalled();
+  });
+});
+
+describe("third-party rights", () => {
+  it("flags CC BY, copyright and (c) notices but not plain NASA credits", () => {
+    expect(hasThirdPartyRights("Enhanced image by Roman Tkachenko (CC-BY) based on images courtesy of NASA/JPL-Caltech")).toBe(true);
+    expect(hasThirdPartyRights("Image processing: Kevin Gill, CC BY 2.0")).toBe(true);
+    expect(hasThirdPartyRights("Licensed under Creative Commons")).toBe(true);
+    expect(hasThirdPartyRights("Photo © Jane Doe")).toBe(true);
+    expect(hasThirdPartyRights("Copyright: ESA")).toBe(true);
+    expect(hasThirdPartyRights("(c) 2016 Someone")).toBe(true);
+    expect(hasThirdPartyRights("Image credit: NASA/JPL-Caltech/SwRI/MSSS. The spacecraft (Juno) was 3,000 miles away.")).toBe(false);
+  });
+
+  it("skips a CC BY candidate and uses the next public-domain one", async () => {
+    const longDesc = "Saturn's rings are made mostly of water ice particles. ".repeat(5);
+    const items = [
+      { nasaId: "CC", title: "cc", description: longDesc + " Enhanced image by Roman Tkachenko (CC-BY).", center: "JPL", assetManifestUrl: "https://x/CC.json" },
+      { nasaId: "PD", title: "pd", description: longDesc, center: "JPL", assetManifestUrl: "https://x/PD.json" },
+    ];
+    const nasa = fakeNasa({ search: vi.fn(async () => items), assetUrls: vi.fn(async (m: string) => [m.replace(".json", "~large.jpg")]) });
+    const s = await findSource(topic(), { nasa, apod: null, sizeOf });
+    expect(s?.sourceUrl).toBe("https://images.nasa.gov/details/PD");
+    expect(nasa.assetUrls).not.toHaveBeenCalledWith("https://x/CC.json");
   });
 });

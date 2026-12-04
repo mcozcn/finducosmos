@@ -25,6 +25,15 @@ export function stripHtml(s: string): string {
   return decodeEntities(s.replace(/<[^>]*>/g, " ")).replace(/\s+/g, " ").trim();
 }
 
+/**
+ * NASA's own images are public domain, but the library also holds images processed or owned by others
+ * (citizen scientists under CC BY, partner photos under copyright). Their credit cannot be "NASA", so skip them,
+ * as with a copyrighted APOD.
+ */
+export function hasThirdPartyRights(description: string): boolean {
+  return /\bCC[\s-]?BY\b|creative\s+commons|©|\(c\)\s*\d{4}|\bcopyright/i.test(stripHtml(description));
+}
+
 /** Smallest first: ~large is usually enough and much lighter than ~orig. */
 export function imageCandidates(urls: string[]): string[] {
   const pick = (re: RegExp) => urls.find((u) => re.test(u));
@@ -76,6 +85,11 @@ export async function findSource(
 
   const items = (await deps.nasa.search(topic.searchQueryEn))
     .filter((it) => stripHtml(it.description).length >= MIN_TEXT)
+    .filter((it) => {
+      if (!hasThirdPartyRights(it.description)) return true;
+      console.warn(`NASA ${it.nasaId}: licensed or copyrighted by a third party; skipping`);
+      return false;
+    })
     .slice(0, MAX_CANDIDATES);
   if (items.length === 0) return null;
 
