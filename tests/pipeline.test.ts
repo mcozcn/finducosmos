@@ -298,6 +298,36 @@ describe("runDailyPipeline card review", () => {
     expect(json.source.sourceUrl).toBe("https://images.nasa.gov/details/GOOD");
   });
 
+  it("moves to another topic when no clean picture exists for the first one", async () => {
+    const d = await deps({ publishMode: "manual" } as any);
+    let reviews = 0;
+    const base = (d.askJson as any).getMockImplementation();
+    (d.askJson as any).mockImplementation(async (a: any) => {
+      if (!isReview(a)) return base(a);
+      reviews++;
+      return reviews === 1
+        ? { problems: [{ card: 1, detail: "Kapak bir diyagram" }], coverPictureBad: true, badPictureCards: [] }
+        : { problems: [], coverPictureBad: false, badPictureCards: [] };
+    });
+    await runDailyPipeline(d);
+    const history = JSON.parse(await readFile(join(d.root, "history.json"), "utf8"));
+    expect(history[0].title).toBe("Satürn 2");
+    const [, body] = (d.issues!.create as any).mock.calls[0];
+    expect(body).toContain("sorun bulunmadı");
+  });
+
+  it("falls back to the first attempt, re-rendered, with the notes when every topic's picture is flawed", async () => {
+    const d = await deps({ publishMode: "manual" } as any);
+    const base = (d.askJson as any).getMockImplementation();
+    (d.askJson as any).mockImplementation(async (a: any) =>
+      isReview(a) ? { problems: [{ card: 1, detail: "Görselde siyah blok var" }], coverPictureBad: true, badPictureCards: [] } : base(a));
+    expect((await runDailyPipeline(d)).status).toBe("prepared");
+    expect(JSON.parse(await readFile(join(d.root, "history.json"), "utf8"))[0].title).toBe("Satürn 1");
+    expect(d.render).toHaveBeenCalledTimes(4); // 3 topics + the fallback rendered again
+    const [, body] = (d.issues!.create as any).mock.calls[0];
+    expect(body).toContain("Kart 1: Görselde siyah blok var");
+  });
+
   it("keeps the first picture and reports it when no other NASA item exists", async () => {
     const d = await deps({ publishMode: "manual" } as any);
     const base = (d.askJson as any).getMockImplementation();

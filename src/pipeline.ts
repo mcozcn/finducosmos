@@ -47,11 +47,16 @@ export async function runDailyPipeline(d: PipelineDeps): Promise<{ status: "skip
   const apod = await d.nasa.apod().catch(() => null);
   let imageApod = apod && apod.media_type === "image" && !apod.copyright ? apod : null;
 
-  let topic: TopicChoice | null = null;
-  let source: SourceMaterial | null = null;
+  const relDir = `posts/${date}`;
+  const outDir = join(d.root, relDir);
+  await mkdir(outDir, { recursive: true });
+
+  type Attempt = { topic: TopicChoice; source: SourceMaterial; made: Awaited<ReturnType<typeof makeCards>> };
+  let chosen: Attempt | null = null;
+  let fallback: Attempt | null = null; // best effort when every topic's picture is flawed
   const tried: string[] = [];
   const failures: string[] = [];
-  for (let i = 0; i < MAX_TOPIC_TRIES && !source; i++) {
+  for (let i = 0; i < MAX_TOPIC_TRIES && !chosen; i++) {
     let pick: TopicChoice;
     try {
       pick = await pickTopic({
@@ -65,31 +70,35 @@ export async function runDailyPipeline(d: PipelineDeps): Promise<{ status: "skip
       failures.push(`${err.topic.titleTr} (${err.message})`);
       continue;
     }
-    topic = pick;
     tried.push(pick.titleTr);
-    source = await findSource(pick, { nasa: d.nasa, apod: imageApod, sizeOf: d.sizeOf });
-    if (!source) {
-      console.warn(`Topic ${i + 1} has no usable NASA source: ${pick.titleTr}`);
-      failures.push(`${pick.titleTr} (no NASA text or image)`);
-      if (pick.useApod) imageApod = null; // its image was unusable; do not offer APOD again today
+
+    // Up to two NASA items per topic: a flawed picture (black blocks, collage, diagram) gets one replacement.
+    const rejectedUrls: string[] = [];
+    for (let k = 0; k < 2 && !chosen; k++) {
+      const source = await findSource(pick, { nasa: d.nasa, apod: imageApod, sizeOf: d.sizeOf, excludeUrls: rejectedUrls });
+      if (!source) break;
+      const made = await makeCards(d, pick, source, outDir);
+      if (!made.review?.coverPictureBad) {
+        chosen = { topic: pick, source, made };
+      } else {
+        console.warn(`Reviewer says the picture of ${source.sourceUrl} is flawed; trying another`);
+        rejectedUrls.push(source.sourceUrl);
+        fallback ??= { topic: pick, source, made };
+      }
+    }
+    if (!chosen) {
+      const why = rejectedUrls.length ? "picture flawed" : "no NASA text or image";
+      console.warn(`Topic ${i + 1} has no usable NASA source (${why}): ${pick.titleTr}`);
+      failures.push(`${pick.titleTr} (${why})`);
+      if (pick.useApod) imageApod = null; // do not offer APOD again today
     }
   }
-  if (!topic || !source) throw new Error(`No usable topic after ${MAX_TOPIC_TRIES} tries: ${failures.join("; ")}`);
-
-  const relDir = `posts/${date}`;
-  const outDir = join(d.root, relDir);
-  await mkdir(outDir, { recursive: true });
-
-  let made = await makeCards(d, topic, source, outDir);
-  if (made.review?.coverPictureBad) {
-    // The picture itself is flawed (e.g. a black mosaic gap): use the next suitable NASA item for the same topic.
-    console.warn(`Reviewer says the picture of ${source.sourceUrl} is defective; trying another NASA item for the same topic`);
-    const other = await findSource(topic, { nasa: d.nasa, apod: imageApod, sizeOf: d.sizeOf, excludeUrls: [source.sourceUrl] });
-    if (other) {
-      source = other;
-      made = await makeCards(d, topic, source, outDir);
-    }
-  }
+  if (!chosen && fallback) console.warn("Every topic's picture was flawed; preparing the first attempt with the reviewer's notes");
+  const attempt = chosen ?? fallback;
+  if (!attempt) throw new Error(`No usable topic after ${MAX_TOPIC_TRIES} tries: ${failures.join("; ")}`);
+  const { topic, source, made } = attempt;
+  // The cards on disk belong to the last attempt; the fallback may be an earlier one, so render it again.
+  if (attempt !== chosen) await d.render({ content: made.content, category: topic.category, credit: source.credit, image: source.image, rejectedRegions: made.rejectedRegions }, outDir);
   const { content, verification, files, review, rejectedRegions } = made;
 
   const caption = buildCaption(content, { credit: source.credit, sourceUrl: source.sourceUrl });
