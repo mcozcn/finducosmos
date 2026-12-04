@@ -1,0 +1,69 @@
+{
+  "date": "2026-12-05",
+  "topic": {
+    "category": "missions_history",
+    "titleTr": "Soluk Mavi Nokta: Voyager 1'in 6 Milyar Km Öteden Çektiği Dünya Fotoğrafı",
+    "searchQueryEn": "Voyager Pale Blue Dot",
+    "useApod": false
+  },
+  "source": {
+    "text": "For the 30th anniversary of one of the most iconic images taken by NASA's Voyager mission, a new version of the image known as \"the Pale Blue Dot.\" Planet Earth is visible as a bright speck within the sunbeam just right of center and appears softly blue, as in the original version published in 1990 (see PIA00452). This updated version uses modern image-processing software and techniques to revisit the well-known Voyager view while attempting to respect the original data and intent of those who planned the images. In 1990, the Voyager project planned to shut off the Voyager 1 spacecraft's imaging cameras to conserve power and because the probe, along with its sibling Voyager 2, would not fly close enough to any other objects to take pictures. Before the shutdown, the mission commanded the probe to take a series of 60 images designed to produce what they termed the \"Family Portrait of the Solar System.\" Executed on Valentine's Day 1990, this sequence returned images for making color views of six of the solar system's planets and also imaged the Sun in monochrome. The popular name of this view is traced to the title of the 1994 book by Voyager imaging scientist Carl Sagan, who originated the idea of using Voyager's cameras to image the distant Earth and played a critical role in enabling the family portrait images to be taken. The image of Earth was originally published by NASA in 1990. It is republished here to commemorate the 30th anniversary of the Family Portrait of the Solar System (see PIA00451) and the Pale Blue Dot image in particular. The planet occupies less than a single pixel in the image and thus is not fully resolved. (The actual width of the planet on the sky was less than one pixel in Voyager's camera.) By contrast, Jupiter and Saturn were large enough to fill a full pixel in their family portrait images. The direction of the Sun is toward the bottom of the view (where the image is brightest). Rays of sunlight scattered within the camera optics stretch across the scene. One of those light rays happens to have intersected dramatically with Earth. From Voyager 1's vantage point — a distance of approximately 3.8 billion miles (6 billion kilometers) — Earth was separated from the Sun by only a few degrees. The close proximity of the inner planets to the Sun was a key factor preventing these images from being taken earlier in the mission, as our star was still close and bright enough to damage the cameras with its blinding glare. The view is a color composite created by combining images taken using green, blue and violet spectral filters by the Voyager 1 Narrow-Angle Camera. They were taken at 4:48 GMT on Feb. 14, 1990, just 34 minutes before Voyager 1 powered off its cameras forever. Like the original version, this is technically a \"false-color\" view, as the color-filter images used were mapped to red, green and blue, respectively. The brightness of each color channel was balanced relative to the others, which is likely why the scene appears brighter but less grainy than the original. In addition, the color was balanced so that the main sunbeam (which overlays Earth) appears white, like the white light of the Sun. At its original resolution, the newly processed color image is 666 by 659 pixels in size; this is Figure A. The main image is an enlarged version. The image was processed by JPL engineer and image processing enthusiast Kevin M. Gill with input from two of the image's original planners, Candy Hansen and William Kosmann. https://photojournal.jpl.nasa.gov/catalog/PIA23645",
+    "sourceUrl": "https://images.nasa.gov/details/PIA23645",
+    "credit": "NASA/JPL-Caltech"
+  },
+  "content": {
+    "title": "6 milyar km öteden Dünya: bir pikselden bile *küçük*",
+    "slides": [
+      {
+        "heading": "Kameralar kapanmadan önce",
+        "body": "1990'da Voyager 1'in kameraları enerji tasarrufu için kapatılacaktı. Öncesinde 60 görüntülük \"Güneş Sistemi Aile Portresi\" çekildi: altı gezegen ve Güneş."
+      },
+      {
+        "heading": "Bir piksel bile değil",
+        "body": "Yaklaşık 6 milyar km uzaktan Dünya, kamerada bir pikselden küçük kaldı. Üzerindeki ışık huzmesi, kamera optiğinde saçılan Güneş ışığından geliyor."
+      },
+      {
+        "heading": "34 dakika sonra karanlık",
+        "body": "Görüntü 14 Şubat 1990'da yeşil, mavi ve mor filtrelerle çekildi. Sadece 34 dakika sonra Voyager 1 kameralarını sonsuza dek kapattı."
+      }
+    ],
+    "caption": "Işık huzmesinin içindeki o minicik mavi noktayı görüyor musun? İşte orası Dünya. 🌍\n\nUzaktaki Dünya'yı Voyager'ın kameralarıyla fotoğraflama fikri, Voyager görüntüleme bilimcisi Carl Sagan'a ait. Sagan, aile portresi görüntülerinin çekilebilmesinde de kritik bir rol oynadı. \"Soluk Mavi Nokta\" adı da onun 1994'te yayımlanan kitabının adından geliyor.\n\nBu fotoğraf neden görevin başında çekilmedi? Çünkü iç gezegenler Güneş'e çok yakın görünüyordu ve Güneş, kameralara zarar verecek kadar parlaktı. Voyager 1'in bulunduğu yerden bakınca Dünya ile Güneş arasında sadece birkaç derece vardı.\n\nGördüğün sürüm, fotoğrafın 30. yılı için modern yazılımlarla yeniden işlendi. Görüntüyü JPL mühendisi Kevin M. Gill işledi, fotoğrafın asıl planlayıcılarından Candy Hansen ve William Kosmann da katkı verdi. Teknik olarak bu bir \"yanlış renkli\" görüntü: filtre görüntüleri kırmızı, yeşil ve maviye eşlendi.\n\nBildiğimiz her şey o tek noktanın içinde. Sence bu fotoğraf insana ne hissettiriyor? ✨",
+    "hashtags": [
+      "SolukMaviNokta",
+      "PaleBlueDot",
+      "Voyager1",
+      "NASA",
+      "CarlSagan",
+      "uzay",
+      "astronomi",
+      "GüneşSistemi",
+      "Dünya",
+      "space",
+      "astronomy",
+      "JPL"
+    ]
+  },
+  "verification": {
+    "supported": true,
+    "unsupported": [],
+    "attempts": 1
+  },
+  "rejectedRegions": [
+    0,
+    1,
+    2
+  ],
+  "review": {
+    "problems": [
+      {
+        "card": 3,
+        "detail": "Görsel alanı neredeyse boş: metinde anlatılan Dünya noktası ve ışık huzmesi görünmüyor, sadece karanlık bir gökyüzü parçası var."
+      }
+    ],
+    "coverPictureBad": false,
+    "badPictureCards": [
+      3
+    ]
+  },
+  "caption": "Işık huzmesinin içindeki o minicik mavi noktayı görüyor musun? İşte orası Dünya. 🌍\n\nUzaktaki Dünya'yı Voyager'ın kameralarıyla fotoğraflama fikri, Voyager görüntüleme bilimcisi Carl Sagan'a ait. Sagan, aile portresi görüntülerinin çekilebilmesinde de kritik bir rol oynadı. \"Soluk Mavi Nokta\" adı da onun 1994'te yayımlanan kitabının adından geliyor.\n\nBu fotoğraf neden görevin başında çekilmedi? Çünkü iç gezegenler Güneş'e çok yakın görünüyordu ve Güneş, kameralara zarar verecek kadar parlaktı. Voyager 1'in bulunduğu yerden bakınca Dünya ile Güneş arasında sadece birkaç derece vardı.\n\nGördüğün sürüm, fotoğrafın 30. yılı için modern yazılımlarla yeniden işlendi. Görüntüyü JPL mühendisi Kevin M. Gill işledi, fotoğrafın asıl planlayıcılarından Candy Hansen ve William Kosmann da katkı verdi. Teknik olarak bu bir \"yanlış renkli\" görüntü: filtre görüntüleri kırmızı, yeşil ve maviye eşlendi.\n\nBildiğimiz her şey o tek noktanın içinde. Sence bu fotoğraf insana ne hissettiriyor? ✨\n📷 NASA/JPL-Caltech\nKaynak: https://images.nasa.gov/details/PIA23645\nKaydet & takip et → @finducosmos\n\n#uzay #astronomi #space #nasa #evren #SolukMaviNokta #PaleBlueDot #Voyager1 #CarlSagan #GüneşSistemi #Dünya #astronomy #JPL"
+}
