@@ -6,9 +6,13 @@ Bu rehber bir kez yapılır. Sıra önemlidir.
 
 | Secret | Nereden |
 |---|---|
-| `ANTHROPIC_API_KEY` | console.anthropic.com → API Keys |
+| `CLAUDE_CODE_OAUTH_TOKEN` | Kendi terminalinde `claude setup-token` (aşağıya bak) |
 | `GEMINI_API_KEY` | aistudio.google.com → Get API key |
 | `NASA_API_KEY` | api.nasa.gov → Generate API Key (ücretsiz) |
+
+**Claude aboneliği ile (API anahtarı yok):** Claude çağrıları Claude Code CLI (`claude -p`) üzerinden yapılır ve abonelikten (Pro/Max) düşer.
+`claude setup-token` tarayıcıda giriş yaptırır ve 1 yıl geçerli bir token yazdırır; hiçbir yere kaydetmez, kopyala.
+Token dolmadan yenile (takvime not al). Repoya ayrıca `ANTHROPIC_API_KEY` ekleme: ikisi birden varsa CLI API anahtarını kullanır.
 
 ## 2. Instagram API (Instagram Login)
 
@@ -30,11 +34,14 @@ github.com/settings/personal-access-tokens → **Fine-grained token** → yalnı
 
 ## 4. Secret'ları ekle
 
-Repo → Settings → Secrets and variables → Actions → **New repository secret**: `ANTHROPIC_API_KEY`, `GEMINI_API_KEY`, `NASA_API_KEY`, `IG_USER_ID`, `IG_ACCESS_TOKEN`, `GH_PAT`.
+Repo → Settings → Secrets and variables → Actions → **New repository secret**: `CLAUDE_CODE_OAUTH_TOKEN`, `GEMINI_API_KEY`, `NASA_API_KEY`, `IG_USER_ID`, `IG_ACCESS_TOKEN`, `GH_PAT`.
+
+Ya da terminalden, her biri değeri gizli sorar:
+```
+gh secret set CLAUDE_CODE_OAUTH_TOKEN -R mcozcn/finducosmos
+```
 
 ## 5. Deneme (paylaşmaz)
-
-Workflow'lar yalnızca varsayılan daldan (`main`) çalıştırılabilir. Önce `feat/daily-carousel` dalını `main`'e birleştir (Claude bunu senin onayınla yapar).
 
 Actions → **daily-post** → Run workflow → `dry_run` işaretli → çalıştır. Bitince **Artifacts** altındaki `carousel-…` zip'ini indir, kartlara bak.
 
@@ -54,6 +61,7 @@ Settings → Secrets and variables → Actions → **Variables** → `ENABLE_SCH
 
 - Workflow kırmızıysa GitHub e-posta atar; çoğunlukla o gün paylaşım yapılmamıştır. İSTİSNA: logda "Publish outcome unknown" ya da history `::error::` notu varsa gönderi yayında olabilir; tekrar çalıştırmadan önce Instagram'ı kontrol et. Logda hangi adımın düştüğü yazar.
 - "failed fact verification" → içerik kaynakla uyuşmadı; bilerek paylaşılmadı. Elle tekrar çalıştırabilirsin.
+- "Claude failed … Failed to authenticate" → `CLAUDE_CODE_OAUTH_TOKEN` süresi dolmuş ya da yanlış; `claude setup-token` ile yenisini al ve secret'ı güncelle.
 - refresh-ig-token auth hatası → `GH_PAT` süresi dolmuş olabilir, 3. adımı tekrarla.
 - `main` dalında branch protection/ruleset varsa github-actions'ın push etmesine izin ver; yoksa bot commit'i düşer.
 - Token hatası → Actions → refresh-ig-token → Run workflow. O da düşerse 2. adımı tekrarla.
