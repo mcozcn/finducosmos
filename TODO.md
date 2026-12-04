@@ -7,13 +7,13 @@ Ayrıntılı adımlar: [SETUP.md](SETUP.md) · Plan: [docs/superpowers/plans](do
 
 - [x] Anahtarları al ve ekle: `CLAUDE_CODE_OAUTH_TOKEN`, `NASA_API_KEY` (SETUP.md §1, §4) — Gemini kaldırıldı, yalnızca NASA görselleri
 - [ ] (Yalnızca `instagram` modu) Meta uygulaması, `IG_USER_ID`, `IG_ACCESS_TOKEN`, `GH_PAT` (SETUP.md §2–3)
-- [ ] `daily-post` workflow'unu `dry_run` işaretli çalıştır; artifact'taki kartlara ve `content.json`'a bak
-- [ ] Dry run'da şunları doğrula:
+- [x] `daily-post` workflow'unu `dry_run` işaretli çalıştır; artifact'taki kartlara ve `content.json`'a bak
+- [x] Dry run'da şunları doğrula:
   - [x] Claude çağrısı (`claude -p`, abonelik token'ı) CI'da çalışıyor (2026-12-04)
-  - [ ] Kartlarda Türkçe karakterler ve fontlar CI'da da doğru
+  - [x] Kartlarda Türkçe karakterler ve fontlar CI'da da doğru
 - [x] Repoyu public yap (Instagram görselleri herkese açık URL'den çeker)
-- [ ] `dry_run` işaretsiz ilk çalıştırmayı elle tetikle; açılan issue'daki kartları ve caption'ı kontrol et, Instagram'da paylaş
-- [ ] Repo değişkeni `ENABLE_SCHEDULE=true` → her gün 19:00'da yeni issue açılır
+- [x] `dry_run` işaretsiz ilk çalıştırmayı elle tetikle; açılan issue'daki kartları ve caption'ı kontrol et, Instagram'da paylaş
+- [x] Repo değişkeni `ENABLE_SCHEDULE=true` (2026-12-04) → her gün 19:00'da yeni issue açılır
 
 ## 2. Sonra yapılabilecek iyileştirmeler (acil değil)
 
