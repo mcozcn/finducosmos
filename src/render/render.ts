@@ -2,7 +2,7 @@ import { mkdir, writeFile } from "node:fs/promises";
 import { join, resolve } from "node:path";
 import { pathToFileURL } from "node:url";
 import { chromium, type Page } from "playwright";
-import { slideHtml, type Crop, type RenderInput } from "./editorial.js";
+import { assignRegions, REGION_COUNT, slideHtml, type Crop, type RenderInput } from "./editorial.js";
 
 /** Every face the slides use, checked with Turkish letters so a missing latin-ext subset is caught too. */
 export const REQUIRED_FONTS = [
@@ -89,12 +89,13 @@ export async function renderCarousel(input: RenderInput, outDir: string): Promis
   const browser = await chromium.launch();
   try {
     const page = await browser.newPage({ viewport: { width: 1080, height: 1350 }, deviceScaleFactor: 1 });
-    const crops = await infoCrops(page, input.image, input.content.slides.length);
-    const full = new Set(input.fullImageSlides ?? []);
+    const crops = await infoCrops(page, input.image, REGION_COUNT);
+    const regions = assignRegions(input.content.slides.length, input.rejectedRegions);
     const out: string[] = [];
     for (let i = 0; i < total; i++) {
       const htmlPath = join(htmlDir, `${String(i + 1).padStart(2, "0")}.html`);
-      const crop = kinds[i] === "info" && !full.has(i - 1) ? crops[i - 1] : undefined;
+      const region = kinds[i] === "info" ? regions[i - 1] : -1;
+      const crop = region >= 0 ? crops[region] : undefined;
       await writeFile(htmlPath, slideHtml(kinds[i], input, i, total, crop), "utf8");
       await page.goto(pathToFileURL(htmlPath).href, { waitUntil: "load" });
       await assertFontsLoaded(page);

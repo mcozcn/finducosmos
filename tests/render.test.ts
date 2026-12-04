@@ -3,7 +3,7 @@ import { mkdtemp, readFile, rm, stat } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { basename, join } from "node:path";
 import { imageSize } from "image-size";
-import { escapeHtml, emphasize, shortCredit, slideHtml, type RenderInput } from "../src/render/editorial.js";
+import { assignRegions, escapeHtml, emphasize, REGION_COUNT, shortCredit, slideHtml, type RenderInput } from "../src/render/editorial.js";
 import { renderCarousel } from "../src/render/render.js";
 
 // 1x1 JPEG
@@ -41,6 +41,13 @@ describe("editorial html", () => {
     expect(zoomed).toContain("object-position:30% 70%");
     expect(zoomed).toContain("transform:scale(1.8)");
     expect(slideHtml("info", input, 2, 4)).toContain("transform:scale(1)");
+  });
+
+  it("assignRegions gives each slide its own region and skips rejected ones before falling back", () => {
+    expect(assignRegions(3)).toEqual([0, 1, 2]);
+    expect(assignRegions(3, [1])).toEqual([0, 2, 3]);
+    expect(assignRegions(3, [0, 2, 3])).toEqual([1, 4, 5]);
+    expect(assignRegions(3, Array.from({ length: REGION_COUNT - 1 }, (_, i) => i))).toEqual([REGION_COUNT - 1, -1, -1]);
   });
 
   it("shortCredit drops labels and merges repeated institutions", () => {
@@ -87,7 +94,7 @@ describe("renderCarousel", () => {
 
   it("renders cover + info slides + closing as 1080x1350 JPEGs under 8MB", async () => {
     dir = await mkdtemp(join(tmpdir(), "fc-render-"));
-    const files = await renderCarousel({ ...input, fullImageSlides: [1] }, dir);
+    const files = await renderCarousel({ ...input, rejectedRegions: [1] }, dir);
     expect(files.map((f) => basename(f))).toEqual(["01.jpg", "02.jpg", "03.jpg", "04.jpg"]);
     for (const f of files) {
       const buf = await readFile(f);

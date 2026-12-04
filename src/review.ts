@@ -12,7 +12,7 @@ export const ReviewSchema = z.object({
     .describe("Only real problems a reader would notice; empty if the cards look right"),
   coverPictureBad: z
     .boolean()
-    .describe("true if the picture itself (as on the cover) has visible defects such as black blocks, missing patches, borders, labels or heavy artifacts"),
+    .describe("true if the picture itself (as on the cover) has visible defects such as black blocks, missing patches, borders, labels or heavy artifacts, or is a collage/diagram of several panels separated by lines"),
   badPictureCards: z
     .array(z.number().int())
     .describe("Info cards (1-based) whose picture area is mostly empty, blurry, shows defects such as black blocks, borders or labels, or shows a different object than the card's text describes"),
@@ -26,6 +26,8 @@ Report only things a reader would notice as wrong or odd:
 - text that is cut off, overflows, overlaps lines or the picture, or is hard to read against the picture (including the small top bar)
 - emoji or decorations that look out of place
 - a picture that shows a different object than the text describes, or a picture area that is empty, blurry or has defects (black blocks, borders, labels)
+- a cover picture that is a collage or diagram: several panels separated by lines, or a line running through the title
+- two info cards showing the same picture area
 - wrong or missing image credit lines
 The info cards deliberately show zoomed regions of the cover picture; that is not repetition.
 Do not report taste preferences. Write each problem in Turkish.`;

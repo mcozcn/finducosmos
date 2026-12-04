@@ -6,8 +6,17 @@ export interface RenderInput {
   category: Category;
   credit: string;
   image: Buffer;
-  /** Info slides (0-based) that show the whole picture instead of a zoomed region of it. */
-  fullImageSlides?: number[];
+  /** Regions (indexes into the REGION_COUNT candidates) the reviewer rejected; slides move on to the next ones. */
+  rejectedRegions?: number[];
+}
+
+/** Candidate regions computed per picture; info slides take them in order, skipping rejected ones. */
+export const REGION_COUNT = 6;
+
+/** Region index for each info slide, or -1 (whole picture) once the candidates run out. */
+export function assignRegions(slides: number, rejected: number[] = []): number[] {
+  const free = Array.from({ length: REGION_COUNT }, (_, i) => i).filter((i) => !rejected.includes(i));
+  return Array.from({ length: slides }, (_, i) => free[i] ?? -1);
 }
 
 /** A zoomed region of the main picture: centre in % of the picture, zoom 1 = whole picture. */

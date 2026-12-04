@@ -8,6 +8,7 @@ import type { IssueClient } from "./github.js";
 import type { InstagramClient } from "./instagram.js";
 import type { NasaClient } from "./nasa.js";
 import type { renderCarousel } from "./render/render.js";
+import { assignRegions } from "./render/editorial.js";
 import { reviewCards, type Review } from "./review.js";
 import { findSource } from "./sources.js";
 import { pickTopic, TopicRuleError } from "./topic.js";
@@ -89,7 +90,7 @@ export async function runDailyPipeline(d: PipelineDeps): Promise<{ status: "skip
       made = await makeCards(d, topic, source, outDir);
     }
   }
-  const { content, verification, files, review, fullImageSlides } = made;
+  const { content, verification, files, review, rejectedRegions } = made;
 
   const caption = buildCaption(content, { credit: source.credit, sourceUrl: source.sourceUrl });
   await writeFile(
@@ -97,7 +98,7 @@ export async function runDailyPipeline(d: PipelineDeps): Promise<{ status: "skip
     JSON.stringify({
       date, topic,
       source: { text: source.text, sourceUrl: source.sourceUrl, credit: source.credit },
-      content, verification, fullImageSlides, review, caption,
+      content, verification, rejectedRegions, review, caption,
     }, null, 2) + "\n",
   );
 
@@ -157,18 +158,20 @@ export async function runDailyPipeline(d: PipelineDeps): Promise<{ status: "skip
 /** Writes and fact-checks the text, renders the cards and has them reviewed; a rejected crop falls back to the whole picture. */
 async function makeCards(d: PipelineDeps, topic: TopicChoice, source: SourceMaterial, outDir: string) {
   const { content, verification } = await writeVerifiedCarousel({ askJson: d.askJson, topic, source });
-  let fullImageSlides: number[] = [];
-  const renderNow = () => d.render({ content, category: topic.category, credit: source.credit, image: source.image, fullImageSlides }, outDir);
+  const rejectedRegions: number[] = [];
+  const renderNow = () => d.render({ content, category: topic.category, credit: source.credit, image: source.image, rejectedRegions }, outDir);
   let files = await renderNow();
   let review = await checkCards(d.askJson, files, content);
   const bad = (review?.badPictureCards ?? []).map((card) => card - 2).filter((i) => i >= 0 && i < content.slides.length);
   if (bad.length && !review?.coverPictureBad) {
-    console.warn(`Reviewer rejected the picture on card(s) ${bad.map((i) => i + 2).join(", ")}; showing the whole picture there`);
-    fullImageSlides = bad;
+    // Move the rejected slides to the next unused regions of the same picture (not the whole picture, which repeats the cover).
+    const used = assignRegions(content.slides.length, rejectedRegions);
+    for (const i of bad) if (used[i] >= 0) rejectedRegions.push(used[i]);
+    console.warn(`Reviewer rejected the picture on card(s) ${bad.map((i) => i + 2).join(", ")}; using other regions of the picture`);
     files = await renderNow();
     review = await checkCards(d.askJson, files, content);
   }
-  return { content, verification, files, review, fullImageSlides };
+  return { content, verification, files, review, rejectedRegions };
 }
 
 /** A failed check must not cost the day's post: it is reported in the issue instead. */

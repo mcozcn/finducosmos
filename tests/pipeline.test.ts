@@ -270,7 +270,7 @@ describe("runDailyPipeline card review", () => {
     });
     await runDailyPipeline(d);
     expect(d.render).toHaveBeenCalledTimes(2);
-    expect((d.render as any).mock.calls[1][0].fullImageSlides).toEqual([1]);
+    expect((d.render as any).mock.calls[1][0].rejectedRegions).toEqual([1]);
     const [, body] = (d.issues!.create as any).mock.calls[0];
     expect(body).toContain("sorun bulunmadı");
   });
@@ -293,7 +293,7 @@ describe("runDailyPipeline card review", () => {
     await runDailyPipeline(d);
     expect(d.render).toHaveBeenCalledTimes(2);
     expect((d.render as any).mock.calls[1][0].credit).toBe("NASA/GSFC");
-    expect((d.render as any).mock.calls[0][0].fullImageSlides).toEqual([]);
+    expect((d.render as any).mock.calls[0][0].rejectedRegions).toEqual([]);
     const json = JSON.parse(await readFile(join(d.root, "posts/2026-11-21/content.json"), "utf8"));
     expect(json.source.sourceUrl).toBe("https://images.nasa.gov/details/GOOD");
   });
