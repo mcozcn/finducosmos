@@ -35,19 +35,11 @@ export interface TopicChoice {
   useApod: boolean;
 }
 
-export interface SlideImage {
-  image: Buffer;
-  credit: string;
-  sourceUrl: string;
-}
-
 export interface SourceMaterial {
   text: string; // NASA's own description, plain text
   sourceUrl: string;
   credit: string; // e.g. "NASA/JPL-Caltech"
   image: Buffer;
-  /** Other public-domain images from the same search, one per info slide, so the slides do not repeat one picture. */
-  extras: SlideImage[];
 }
 
 export interface Slide {

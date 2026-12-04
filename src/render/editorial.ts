@@ -6,12 +6,12 @@ export interface RenderInput {
   category: Category;
   credit: string;
   image: Buffer;
-  /** Picture for each info slide (index 0 = first info slide); missing entries use the main image. */
-  slideImages?: ({ image: Buffer; credit: string } | null)[];
+  /** Info slides (0-based) that show the whole picture instead of a zoomed region of it. */
+  fullImageSlides?: number[];
 }
 
-/** File name of the picture behind info slide n (1-based); render.ts writes these next to the HTML. */
-export const slideImageFile = (n: number) => `slide-${n}.jpg`;
+/** A zoomed region of the main picture: centre in % of the picture, zoom 1 = whole picture. */
+export interface Crop { x: number; y: number; zoom: number }
 
 /** Bodies longer than this step down from 64px to 54px so five lines still fit. */
 const BODY_LONG_CHARS = 120;
@@ -52,7 +52,10 @@ const STYLE = `
   .heading{font:500 30px/1.2 'Inter Tight';letter-spacing:.14em;text-transform:uppercase;color:#f1d7a6}
   .body{font:400 64px/1.28 'Instrument Serif';padding-right:16px}
   .body.long{font-size:54px}
-  .strip{flex:1;min-height:160px;border-radius:8px;background:center/cover no-repeat}
+  .strip{position:relative;flex:1;min-height:160px;border-radius:8px;overflow:hidden;background:#000}
+  .strip img{display:block;width:100%;height:100%;object-fit:cover}
+  .shade-top{position:absolute;left:0;right:0;top:0;height:240px;background:linear-gradient(to bottom,rgba(3,4,10,.8),rgba(3,4,10,0))}
+  .foot span:first-child{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:860px}
   .close-title{position:absolute;left:64px;right:64px;top:420px;font:400 132px/1.0 'Instrument Serif'}
   .close-sub{position:absolute;left:64px;right:64px;top:720px;font:400 40px/1.4 'Inter Tight';color:rgba(255,255,255,.86)}
 `;
@@ -62,13 +65,13 @@ function page(body: string): string {
   return `<!doctype html><html lang="tr"><head><meta charset="utf-8">${links}<style>${STYLE}</style></head><body><div class="slide">${body}</div></body></html>`;
 }
 
-export function slideHtml(kind: "cover" | "info" | "closing", input: RenderInput, index: number, total: number): string {
+export function slideHtml(kind: "cover" | "info" | "closing", input: RenderInput, index: number, total: number, crop?: Crop): string {
   const top = `<div class="top"><span lang="en">finducosmos</span><span>${pad(index + 1)} / ${pad(total)}</span></div>`;
   const credit = escapeHtml(input.credit);
 
   if (kind === "cover") {
     return page(`
-      <div class="photo"></div><div class="shade"></div>${top}
+      <div class="photo"></div><div class="shade"></div><div class="shade-top"></div>${top}
       <h1>${emphasize(input.content.title)}</h1>
       <div class="rule"></div>
       <div class="foot"><span>${escapeHtml(CATEGORY_LABEL_TR[input.category])}</span><span>kaydır →</span></div>`);
@@ -76,22 +79,22 @@ export function slideHtml(kind: "cover" | "info" | "closing", input: RenderInput
 
   if (kind === "info") {
     const slide = input.content.slides[index - 1];
-    const own = input.slideImages?.[index - 1];
-    const picture = own ? slideImageFile(index) : "bg.jpg";
-    const slideCredit = own ? escapeHtml(own.credit) : credit;
+    // Each info slide shows its own region of the same picture, so text and picture are always about the same object.
+    const c = crop ?? { x: 50, y: 50, zoom: 1 };
+    const imgStyle = `object-position:${c.x}% ${c.y}%;transform-origin:${c.x}% ${c.y}%;transform:scale(${c.zoom})`;
     return page(`
       ${top}
       <div class="info">
         ${slide.heading ? `<div class="heading">${escapeHtml(slide.heading)}</div>` : ""}
         <div class="body${slide.body.length > BODY_LONG_CHARS ? " long" : ""}">${emphasize(slide.body)}</div>
-        <div class="strip" style="background-image:url('${picture}')"></div>
+        <div class="strip"><img src="bg.jpg" alt="" style="${imgStyle}"></div>
       </div>
       <div class="rule"></div>
-      <div class="foot"><span>Görsel: ${slideCredit}</span><span>→</span></div>`);
+      <div class="foot"><span>Görsel: ${credit}</span><span>→</span></div>`);
   }
 
   return page(`
-    <div class="photo" style="opacity:.35"></div>${top}
+    <div class="photo" style="opacity:.35"></div><div class="shade-top"></div>${top}
     <div class="close-title">Kaydet &amp; <em>takip et</em></div>
     <div class="close-sub">Her gün evrenden bir hikâye.<br>${escapeHtml(ACCOUNT_HANDLE)}</div>
     <div class="rule"></div>

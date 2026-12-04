@@ -10,20 +10,21 @@ export const ReviewSchema = z.object({
       detail: z.string().describe("What a reader would notice, in Turkish, one short sentence"),
     }))
     .describe("Only real problems a reader would notice; empty if the cards look right"),
-  imageMismatchCards: z
+  badPictureCards: z
     .array(z.number().int())
-    .describe("Info cards (1-based card numbers) whose picture clearly shows something other than what the card's text is about"),
+    .describe("Info cards (1-based) whose picture area is mostly empty, blurry, shows defects such as black blocks, borders or labels, or shows a different object than the card's text describes"),
 });
 export type Review = z.infer<typeof ReviewSchema>;
 
 const SYSTEM = `You are the last check before a Turkish Instagram carousel about space is posted.
 Open every card image with the Read tool and look at it as a Turkish reader on a phone would.
 Report only things a reader would notice as wrong or odd:
-- stray or meaningless characters, symbols or numbering; broken Turkish letters (ş ğ ı İ ç ö ü)
-- text that is cut off, overflows, overlaps the picture or is hard to read
+- stray or meaningless characters, symbols, numbering or HTML; broken Turkish letters (ş ğ ı İ ç ö ü)
+- text that is cut off, overflows, overlaps lines or the picture, or is hard to read against the picture (including the small top bar)
 - emoji or decorations that look out of place
-- a picture that clearly does not match the card's text, or the same picture shown again where a different one was expected
+- a picture that shows a different object than the text describes, or a picture area that is empty, blurry or has defects (black blocks, borders, labels)
 - wrong or missing image credit lines
+The info cards deliberately show zoomed regions of the cover picture; that is not repetition.
 Do not report taste preferences. Write each problem in Turkish.`;
 
 export async function reviewCards(args: { askJson: AskJson; files: string[]; content: CarouselContent }): Promise<Review> {

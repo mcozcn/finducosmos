@@ -1,13 +1,11 @@
 import { imageSize } from "image-size";
 import type { Apod, NasaClient } from "./nasa.js";
-import type { SlideImage, SourceMaterial, TopicChoice } from "./types.js";
+import type { SourceMaterial, TopicChoice } from "./types.js";
 
 const MIN_TEXT = 200;
 /** Slides are 1080x1350; a 720px short edge is upscaled at most ~1.9x, which still looks clean. */
 const MIN_SHORT_EDGE = 720;
 const MAX_CANDIDATES = 10;
-/** One extra picture per info slide (2-3 slides). */
-const MAX_EXTRAS = 3;
 
 type SizeOf = (b: Buffer) => { width?: number; height?: number };
 
@@ -34,6 +32,11 @@ export function stripHtml(s: string): string {
  */
 export function hasThirdPartyRights(description: string): boolean {
   return /\bCC[\s-]?BY\b|creative\s+commons|©|\(c\)\s*\d{4}|\bcopyright/i.test(stripHtml(description));
+}
+
+/** NASA credit fields sometimes carry HTML line breaks between several credits. */
+export function cleanCredit(s: string): string {
+  return stripHtml(s.replace(/<br\s*\/?>/gi, " · ")).replace(/(\s*·\s*)+/g, " · ").replace(/^ · | · $/g, "");
 }
 
 /** Smallest first: ~large is usually enough and much lighter than ~orig. */
@@ -82,7 +85,6 @@ export async function findSource(
       sourceUrl: apodPageUrl(a.date),
       credit: a.copyright ? `© ${a.copyright.replace(/\s+/g, " ").trim()}` : "NASA APOD",
       image: img,
-      extras: [],
     };
   }
 
@@ -96,7 +98,7 @@ export async function findSource(
     .slice(0, MAX_CANDIDATES);
   if (items.length === 0) return null;
 
-  const creditOf = (it: (typeof items)[number]) => it.credit ?? (it.center ? `NASA/${it.center}` : "NASA");
+  const creditOf = (it: (typeof items)[number]) => cleanCredit(it.credit ?? (it.center ? `NASA/${it.center}` : "NASA"));
   const pageOf = (it: (typeof items)[number]) => `https://images.nasa.gov/details/${it.nasaId}`;
 
   /** The first big enough JPEG of a candidate, or null. */
@@ -124,18 +126,10 @@ export async function findSource(
     return null;
   };
 
-  for (let i = 0; i < items.length; i++) {
-    const main = items[i];
-    const image = await imageOf(main);
-    if (!image) continue;
-    // The text comes from the main item only; the later results just give each info slide its own picture.
-    const extras: SlideImage[] = [];
-    for (const it of items.slice(i + 1)) {
-      if (extras.length >= MAX_EXTRAS) break;
-      const img = await imageOf(it);
-      if (img) extras.push({ image: img, credit: creditOf(it), sourceUrl: pageOf(it) });
-    }
-    return { text: stripHtml(main.description), sourceUrl: pageOf(main), credit: creditOf(main), image, extras };
+  // Text and picture always come from the same item: other results of a search show related but different objects.
+  for (const it of items) {
+    const image = await imageOf(it);
+    if (image) return { text: stripHtml(it.description), sourceUrl: pageOf(it), credit: creditOf(it), image };
   }
   console.warn(`No NASA image of ${MIN_SHORT_EDGE}px+ for "${topic.searchQueryEn}"; trying another topic`);
   return null;

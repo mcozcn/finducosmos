@@ -25,7 +25,7 @@ async function deps(over: Partial<PipelineDeps> = {}): Promise<PipelineDeps & { 
       return { category: "solar_system", titleTr: `Satürn ${topicCalls}`, searchQueryEn: "saturn", useApod: false };
     }
     if (keys.includes("slides")) return content;
-    if (keys.includes("imageMismatchCards")) return { problems: [], imageMismatchCards: [] };
+    if (keys.includes("badPictureCards")) return { problems: [], badPictureCards: [] };
     return { supported: true, unsupported: [] };
   });
   return {
@@ -192,7 +192,7 @@ describe("runDailyPipeline topic retries", () => {
           : { category: "solar_system", titleTr: "Satürn", searchQueryEn: "saturn", useApod: false };
       }
       if (keys.includes("slides")) return content;
-      if (keys.includes("imageMismatchCards")) return { problems: [], imageMismatchCards: [] };
+      if (keys.includes("badPictureCards")) return { problems: [], badPictureCards: [] };
       return { supported: true, unsupported: [] };
     });
     (d as any).sizeOf = (b: Buffer) => (b.toString() === "apod" ? { width: 600, height: 400 } : { width: 2000, height: 2000 });
@@ -256,39 +256,21 @@ describe("runDailyPipeline manual mode", () => {
   });
 });
 
-describe("runDailyPipeline slide images and card review", () => {
-  const twoResults = async () => [
-    { nasaId: "N1", title: "t1", description: "x".repeat(250), center: "JPL", assetManifestUrl: "m1" },
-    { nasaId: "N2", title: "t2", description: "y".repeat(250), center: "GSFC", assetManifestUrl: "m2" },
-  ];
+describe("runDailyPipeline card review", () => {
+  const isReview = (a: any) => Object.keys(a.schema.shape).includes("badPictureCards");
 
-  it("gives an info slide its own NASA picture and lists every credit in the caption", async () => {
+  it("shows the whole picture on an info card whose crop the reviewer rejects, and renders again", async () => {
     const d = await deps({ publishMode: "manual" } as any);
-    (d.nasa.search as any).mockImplementation(twoResults);
-    await runDailyPipeline(d);
-    const input = (d.render as any).mock.calls[0][0];
-    expect(input.slideImages).toHaveLength(2);
-    expect(input.slideImages[0].credit).toBe("NASA/GSFC");
-    expect(input.slideImages[1]).toBeNull();
-    const caption = await readFile(join(d.root, "posts/2026-11-21/caption.txt"), "utf8");
-    expect(caption).toContain("📷 NASA/JPL · NASA/GSFC");
-  });
-
-  it("swaps a picture the reviewer says does not fit back to the main image and renders again", async () => {
-    const d = await deps({ publishMode: "manual" } as any);
-    (d.nasa.search as any).mockImplementation(twoResults);
     let reviews = 0;
     const base = (d.askJson as any).getMockImplementation();
     (d.askJson as any).mockImplementation(async (a: any) => {
-      if (Object.keys(a.schema.shape).includes("imageMismatchCards")) {
-        reviews++;
-        return reviews === 1 ? { problems: [{ card: 2, detail: "Görsel metne uymuyor" }], imageMismatchCards: [2] } : { problems: [], imageMismatchCards: [] };
-      }
-      return base(a);
+      if (!isReview(a)) return base(a);
+      reviews++;
+      return reviews === 1 ? { problems: [{ card: 3, detail: "Görsel alanı boş" }], badPictureCards: [3, 1, 9] } : { problems: [], badPictureCards: [] };
     });
     await runDailyPipeline(d);
     expect(d.render).toHaveBeenCalledTimes(2);
-    expect((d.render as any).mock.calls[1][0].slideImages).toEqual([null, null]);
+    expect((d.render as any).mock.calls[1][0].fullImageSlides).toEqual([1]);
     const [, body] = (d.issues!.create as any).mock.calls[0];
     expect(body).toContain("sorun bulunmadı");
   });
@@ -297,20 +279,19 @@ describe("runDailyPipeline slide images and card review", () => {
     const d = await deps({ publishMode: "manual" } as any);
     const base = (d.askJson as any).getMockImplementation();
     (d.askJson as any).mockImplementation(async (a: any) =>
-      Object.keys(a.schema.shape).includes("imageMismatchCards")
-        ? { problems: [{ card: 3, detail: "Metin görselin üstüne taşıyor" }], imageMismatchCards: [] }
-        : base(a));
+      isReview(a) ? { problems: [{ card: 3, detail: "Metin görselin üstüne taşıyor" }], badPictureCards: [] } : base(a));
     await runDailyPipeline(d);
     const [, body] = (d.issues!.create as any).mock.calls[0];
     expect(body).toContain("Kart 3: Metin görselin üstüne taşıyor");
     expect(body.indexOf("kontrol notları")).toBeLessThan(body.indexOf("### Kartlar"));
+    expect(d.render).toHaveBeenCalledTimes(1);
   });
 
   it("still prepares the post when the review itself fails, and says so", async () => {
     const d = await deps({ publishMode: "manual" } as any);
     const base = (d.askJson as any).getMockImplementation();
     (d.askJson as any).mockImplementation(async (a: any) => {
-      if (Object.keys(a.schema.shape).includes("imageMismatchCards")) throw new Error("Claude failed (api_error)");
+      if (isReview(a)) throw new Error("Claude failed (api_error)");
       return base(a);
     });
     expect((await runDailyPipeline(d)).status).toBe("prepared");
@@ -321,7 +302,7 @@ describe("runDailyPipeline slide images and card review", () => {
   it("lets the reviewer read only the day's folder", async () => {
     const d = await deps({ dryRun: true } as any);
     await runDailyPipeline(d);
-    const call = (d.askJson as any).mock.calls.map((c: any) => c[0]).find((a: any) => Object.keys(a.schema.shape).includes("imageMismatchCards"));
+    const call = (d.askJson as any).mock.calls.map((c: any) => c[0]).find(isReview);
     expect(call.readDirs).toEqual([join(d.root, "posts/2026-11-21")]);
     expect(call.user).toContain("01.jpg");
   });

@@ -11,7 +11,7 @@ import type { renderCarousel } from "./render/render.js";
 import { reviewCards, type Review } from "./review.js";
 import { findSource } from "./sources.js";
 import { pickTopic, TopicRuleError } from "./topic.js";
-import { CATEGORY_LABEL_TR, type CarouselContent, type SlideImage, type SourceMaterial, type TopicChoice } from "./types.js";
+import { CATEGORY_LABEL_TR, type CarouselContent, type SourceMaterial, type TopicChoice } from "./types.js";
 import { writeVerifiedCarousel } from "./write.js";
 
 export interface PipelineDeps {
@@ -81,29 +81,26 @@ export async function runDailyPipeline(d: PipelineDeps): Promise<{ status: "skip
   const outDir = join(d.root, relDir);
   await mkdir(outDir, { recursive: true });
 
-  // Each info slide gets its own NASA picture when the search had enough; the rest reuse the main one.
-  let slideImages: (SlideImage | null)[] = content.slides.map((_, i) => source.extras[i] ?? null);
-  const renderNow = () => d.render({ content, category: topic.category, credit: source.credit, image: source.image, slideImages }, outDir);
+  // Info slides show zoomed regions of the picture; a region the reviewer rejects falls back to the whole picture.
+  let fullImageSlides: number[] = [];
+  const renderNow = () => d.render({ content, category: topic.category, credit: source.credit, image: source.image, fullImageSlides }, outDir);
   let files = await renderNow();
   let review = await checkCards(d.askJson, files, content);
-  const mismatched = (review?.imageMismatchCards ?? []).map((card) => card - 2).filter((i) => slideImages[i]);
-  if (mismatched.length) {
-    console.warn(`Reviewer says the picture does not fit info card(s) ${mismatched.map((i) => i + 2).join(", ")}; using the main image there`);
-    slideImages = slideImages.map((s, i) => (mismatched.includes(i) ? null : s));
+  const bad = (review?.badPictureCards ?? []).map((card) => card - 2).filter((i) => i >= 0 && i < content.slides.length);
+  if (bad.length) {
+    console.warn(`Reviewer rejected the picture on card(s) ${bad.map((i) => i + 2).join(", ")}; showing the whole picture there`);
+    fullImageSlides = bad;
     files = await renderNow();
     review = await checkCards(d.askJson, files, content);
   }
 
-  const used = slideImages.filter((s) => s !== null);
-  const credits = [...new Set([source.credit, ...used.map((s) => s.credit)])];
-  const caption = buildCaption(content, { credit: credits.join(" · "), sourceUrl: source.sourceUrl });
+  const caption = buildCaption(content, { credit: source.credit, sourceUrl: source.sourceUrl });
   await writeFile(
     join(outDir, "content.json"),
     JSON.stringify({
       date, topic,
       source: { text: source.text, sourceUrl: source.sourceUrl, credit: source.credit },
-      slideImages: slideImages.map((s) => (s ? { credit: s.credit, sourceUrl: s.sourceUrl } : null)),
-      content, verification, review, caption,
+      content, verification, fullImageSlides, review, caption,
     }, null, 2) + "\n",
   );
 
