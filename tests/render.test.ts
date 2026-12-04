@@ -18,7 +18,6 @@ const input: RenderInput = {
   category: "solar_system",
   credit: "NASA/JPL-Caltech",
   image: PIXEL,
-  aiImage: true,
 };
 
 describe("editorial html", () => {
@@ -28,17 +27,12 @@ describe("editorial html", () => {
     expect(emphasize("<b>*x*</b>")).toBe("&lt;b&gt;<em>x</em>&lt;/b&gt;");
   });
 
-  it("cover shows headline, counter, category and AI badge", () => {
+  it("cover shows headline, counter and category", () => {
     const h = slideHtml("cover", input, 0, 4);
     expect(h).toContain("<em>yavaşça</em>");
     expect(h).toContain("01 / 04");
     expect(h).toContain("Güneş Sistemi");
-    expect(h).toContain("AI görseli");
-  });
-
-  it("info slide strip carries the AI badge only for AI images", () => {
-    expect(slideHtml("info", input, 1, 4)).toMatch(/<div class="strip"><div class="badge">AI görseli<\/div><\/div>/);
-    expect(slideHtml("info", { ...input, aiImage: false }, 1, 4)).not.toContain("AI görseli");
+    expect(h).not.toContain("AI görseli");
   });
 
   it("info slide uses roman numerals", () => {

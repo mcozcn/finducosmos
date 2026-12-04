@@ -11,7 +11,6 @@ Bu rehber bir kez yapılır. Sıra önemlidir.
 | Secret | Nereden |
 |---|---|
 | `CLAUDE_CODE_OAUTH_TOKEN` | Kendi terminalinde `claude setup-token` (aşağıya bak) |
-| `GEMINI_API_KEY` | aistudio.google.com → Get API key |
 | `NASA_API_KEY` | api.nasa.gov → Generate API Key (ücretsiz) |
 
 **Claude aboneliği ile (API anahtarı yok):** Claude çağrıları Claude Code CLI (`claude -p`) üzerinden yapılır ve abonelikten (Pro/Max) düşer.
@@ -38,7 +37,7 @@ github.com/settings/personal-access-tokens → **Fine-grained token** → yalnı
 
 ## 4. Secret'ları ekle
 
-Repo → Settings → Secrets and variables → Actions → **New repository secret**: `CLAUDE_CODE_OAUTH_TOKEN`, `GEMINI_API_KEY`, `NASA_API_KEY` (ve `instagram` modunda ayrıca `IG_USER_ID`, `IG_ACCESS_TOKEN`, `GH_PAT`).
+Repo → Settings → Secrets and variables → Actions → **New repository secret**: `CLAUDE_CODE_OAUTH_TOKEN`, `NASA_API_KEY` (ve `instagram` modunda ayrıca `IG_USER_ID`, `IG_ACCESS_TOKEN`, `GH_PAT`).
 
 Ya da terminalden, her biri değeri gizli sorar:
 ```

@@ -39,7 +39,7 @@ export interface SourceMaterial {
   text: string; // NASA's own description, plain text
   sourceUrl: string;
   credit: string; // e.g. "NASA/JPL-Caltech"
-  image: Buffer | null; // null => needs AI fallback image
+  image: Buffer;
 }
 
 export interface Slide {

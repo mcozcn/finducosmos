@@ -2,7 +2,6 @@ import { createAskJson } from "./claude.js";
 import { isDryRun, publishMode, requireEnv } from "./config.js";
 import { createIssueClient } from "./github.js";
 import { commitAndPush, rawUrl, waitForUrl } from "./git.js";
-import { createGeminiImageModel } from "./imagegen.js";
 import { createInstagramClient } from "./instagram.js";
 import { createNasaClient } from "./nasa.js";
 import { runDailyPipeline } from "./pipeline.js";
@@ -15,7 +14,6 @@ const repo = dryRun ? (process.env.GITHUB_REPOSITORY ?? "local/dry-run") : requi
 const result = await runDailyPipeline({
   askJson: createAskJson(),
   nasa: createNasaClient(requireEnv("NASA_API_KEY")),
-  imageModel: createGeminiImageModel(requireEnv("GEMINI_API_KEY")),
   publishMode: mode,
   instagram: dryRun || mode !== "instagram" ? null : createInstagramClient({ userId: requireEnv("IG_USER_ID"), token: requireEnv("IG_ACCESS_TOKEN") }),
   issues: dryRun || mode !== "manual" ? null : createIssueClient({ repo, token: requireEnv("GITHUB_TOKEN") }),

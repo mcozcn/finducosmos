@@ -3,7 +3,7 @@ import { writeCarousel, writeVerifiedCarousel } from "../src/write.js";
 import type { CarouselContent, SourceMaterial, TopicChoice } from "../src/types.js";
 
 const topic: TopicChoice = { category: "solar_system", titleTr: "Satürn'ün halkaları", searchQueryEn: "saturn rings", useApod: false };
-const source: SourceMaterial = { text: "Saturn's rings are made of ice.", sourceUrl: "u", credit: "NASA", image: null };
+const source: SourceMaterial = { text: "Saturn's rings are made of ice.", sourceUrl: "u", credit: "NASA", image: Buffer.from("img") };
 const good: CarouselContent = {
   title: "Satürn'ün halkaları *yavaşça* yok oluyor",
   slides: [{ body: "Halkalar buzdan oluşur." }, { body: "Buz Satürn'e yağıyor." }],

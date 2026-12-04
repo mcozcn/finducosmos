@@ -3,7 +3,8 @@ import type { Apod, NasaClient } from "./nasa.js";
 import type { SourceMaterial, TopicChoice } from "./types.js";
 
 const MIN_TEXT = 200;
-const MIN_SHORT_EDGE = 1080;
+/** Slides are 1080x1350; a 720px short edge is upscaled at most ~1.9x, which still looks clean. */
+const MIN_SHORT_EDGE = 720;
 const MAX_CANDIDATES = 10;
 
 type SizeOf = (b: Buffer) => { width?: number; height?: number };
@@ -78,7 +79,7 @@ export async function findSource(
     .slice(0, MAX_CANDIDATES);
   if (items.length === 0) return null;
 
-  const toSource = (it: (typeof items)[number], image: Buffer | null): SourceMaterial => ({
+  const toSource = (it: (typeof items)[number], image: Buffer): SourceMaterial => ({
     text: stripHtml(it.description),
     sourceUrl: `https://images.nasa.gov/details/${it.nasaId}`,
     credit: it.credit ?? (it.center ? `NASA/${it.center}` : "NASA"),
@@ -107,6 +108,6 @@ export async function findSource(
       }
     }
   }
-  console.warn(`No NASA image of ${MIN_SHORT_EDGE}px+ for "${topic.searchQueryEn}"; the slides will use an AI image`);
-  return toSource(items[0], null);
+  console.warn(`No NASA image of ${MIN_SHORT_EDGE}px+ for "${topic.searchQueryEn}"; trying another topic`);
+  return null;
 }

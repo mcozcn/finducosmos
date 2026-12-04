@@ -4,7 +4,6 @@ import { buildCaption } from "./caption.js";
 import type { AskJson } from "./claude.js";
 import { todayIstanbul } from "./config.js";
 import { isPublished, lastCategory, loadHistory, recentTitles, saveHistory } from "./history.js";
-import { generateFallbackImage, type ImageModel } from "./imagegen.js";
 import type { IssueClient } from "./github.js";
 import type { InstagramClient } from "./instagram.js";
 import type { NasaClient } from "./nasa.js";
@@ -18,7 +17,6 @@ export interface PipelineDeps {
   askJson: AskJson;
   nasa: NasaClient;
   sizeOf?: (b: Buffer) => { width?: number; height?: number };
-  imageModel: ImageModel;
   /** instagram: the bot posts; manual: the bot opens a GitHub issue with the cards and caption to post by hand. */
   publishMode: "instagram" | "manual";
   instagram: InstagramClient | null; // needed only for a live instagram run
@@ -69,24 +67,22 @@ export async function runDailyPipeline(d: PipelineDeps): Promise<{ status: "skip
     source = await findSource(pick, { nasa: d.nasa, apod: imageApod, sizeOf: d.sizeOf });
     if (!source) {
       console.warn(`Topic ${i + 1} has no usable NASA source: ${pick.titleTr}`);
-      failures.push(`${pick.titleTr} (no NASA source)`);
+      failures.push(`${pick.titleTr} (no NASA text or image)`);
       if (pick.useApod) imageApod = null; // its image was unusable; do not offer APOD again today
     }
   }
   if (!topic || !source) throw new Error(`No usable topic after ${MAX_TOPIC_TRIES} tries: ${failures.join("; ")}`);
 
-  const aiImage = source.image === null;
-  const image = source.image ?? (await generateFallbackImage(topic, source.text, d.imageModel));
   const { content, verification } = await writeVerifiedCarousel({ askJson: d.askJson, topic, source });
-  const caption = buildCaption(content, { credit: source.credit, sourceUrl: source.sourceUrl, aiImage });
+  const caption = buildCaption(content, { credit: source.credit, sourceUrl: source.sourceUrl });
 
   const relDir = `posts/${date}`;
   const outDir = join(d.root, relDir);
   await mkdir(outDir, { recursive: true });
-  const files = await d.render({ content, category: topic.category, credit: source.credit, image, aiImage }, outDir);
+  const files = await d.render({ content, category: topic.category, credit: source.credit, image: source.image }, outDir);
   await writeFile(
     join(outDir, "content.json"),
-    JSON.stringify({ date, topic, source: { text: source.text, sourceUrl: source.sourceUrl, credit: source.credit }, aiImage, content, verification, caption }, null, 2) + "\n",
+    JSON.stringify({ date, topic, source: { text: source.text, sourceUrl: source.sourceUrl, credit: source.credit }, content, verification, caption }, null, 2) + "\n",
   );
 
   await writeFile(join(outDir, "caption.txt"), caption + "\n");
@@ -103,7 +99,7 @@ export async function runDailyPipeline(d: PipelineDeps): Promise<{ status: "skip
   if (d.publishMode === "manual") {
     const issue = await d.issues!.create(
       `📸 ${date} · ${topic.titleTr}`,
-      issueBody({ content, topic, caption, urls, sourceUrl: source.sourceUrl, aiImage }),
+      issueBody({ content, topic, caption, urls, sourceUrl: source.sourceUrl }),
     );
     const entry = { date, category: topic.category, title: topic.titleTr, status: "prepared" as const, issueUrl: issue.url };
     history.push(entry);
@@ -142,7 +138,7 @@ export async function runDailyPipeline(d: PipelineDeps): Promise<{ status: "skip
   return { status: "published", date, files };
 }
 
-export function issueBody(p: { content: CarouselContent; topic: TopicChoice; caption: string; urls: string[]; sourceUrl: string; aiImage: boolean }): string {
+export function issueBody(p: { content: CarouselContent; topic: TopicChoice; caption: string; urls: string[]; sourceUrl: string }): string {
   const cards = p.urls.map((u, i) => `**${i + 1}/${p.urls.length}**\n\n![Kart ${i + 1}](${u})`).join("\n\n");
   return [
     `**${p.content.title.replace(/\*/g, "")}** · ${CATEGORY_LABEL_TR[p.topic.category]}`,
@@ -152,7 +148,6 @@ export function issueBody(p: { content: CarouselContent; topic: TopicChoice; cap
     "2. Caption'ı kopyala (kutunun sağ üstündeki kopyala düğmesi).",
     "3. Instagram → + → Gönderi → kartları 1'den başlayarak sırayla seç → caption'ı yapıştır → Paylaş.",
     "4. Paylaştıktan sonra bu issue'yu kapat.",
-    ...(p.aiImage ? ["", "> ⚠️ Arka plan görseli yapay zekâ ile üretildi; caption'da bu not zaten var."] : []),
     "",
     "### Kartlar",
     "",

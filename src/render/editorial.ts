@@ -6,7 +6,6 @@ export interface RenderInput {
   category: Category;
   credit: string;
   image: Buffer;
-  aiImage: boolean;
 }
 
 /** Bodies longer than this step down from 64px to 54px so five lines still fit. */
@@ -40,8 +39,6 @@ const STYLE = `
   .shade{position:absolute;inset:0;background:linear-gradient(to top,rgba(3,4,10,.94) 0%,rgba(3,4,10,.55) 38%,rgba(3,4,10,0) 70%)}
   .top{position:absolute;top:56px;left:64px;right:64px;display:flex;justify-content:space-between;
        font:500 28px/1 'Inter Tight';letter-spacing:.18em;text-transform:uppercase;color:rgba(255,255,255,.86)}
-  .badge{position:absolute;top:112px;right:64px;font:500 26px/1 'Inter Tight';letter-spacing:.12em;
-         text-transform:uppercase;padding:12px 18px;border:1.5px solid rgba(255,255,255,.6);border-radius:999px;background:rgba(3,4,10,.5)}
   h1{position:absolute;left:64px;right:64px;bottom:196px;font:400 118px/1.0 'Instrument Serif';letter-spacing:-.01em}
   em{font-style:italic;color:#f1d7a6}
   .rule{position:absolute;left:64px;right:64px;bottom:140px;border-top:2px solid rgba(255,255,255,.4)}
@@ -52,8 +49,7 @@ const STYLE = `
   .heading{font:500 30px/1.2 'Inter Tight';letter-spacing:.14em;text-transform:uppercase;color:#f1d7a6}
   .body{font:400 64px/1.28 'Instrument Serif';padding-right:16px}
   .body.long{font-size:54px}
-  .strip{position:relative;flex:1;min-height:160px;border-radius:8px;background:center/cover no-repeat url("bg.jpg")}
-  .strip .badge{top:16px;right:16px;font-size:22px;padding:10px 14px}
+  .strip{flex:1;min-height:160px;border-radius:8px;background:center/cover no-repeat url("bg.jpg")}
   .close-title{position:absolute;left:64px;right:64px;top:420px;font:400 132px/1.0 'Instrument Serif'}
   .close-sub{position:absolute;left:64px;right:64px;top:720px;font:400 40px/1.4 'Inter Tight';color:rgba(255,255,255,.86)}
 `;
@@ -70,7 +66,6 @@ export function slideHtml(kind: "cover" | "info" | "closing", input: RenderInput
   if (kind === "cover") {
     return page(`
       <div class="photo"></div><div class="shade"></div>${top}
-      ${input.aiImage ? `<div class="badge">AI görseli</div>` : ""}
       <h1>${emphasize(input.content.title)}</h1>
       <div class="rule"></div>
       <div class="foot"><span>${escapeHtml(CATEGORY_LABEL_TR[input.category])}</span><span>kaydır →</span></div>`);
@@ -84,7 +79,7 @@ export function slideHtml(kind: "cover" | "info" | "closing", input: RenderInput
         <div class="num">${ROMAN[index - 1]}.</div>
         ${slide.heading ? `<div class="heading">${escapeHtml(slide.heading)}</div>` : ""}
         <div class="body${slide.body.length > BODY_LONG_CHARS ? " long" : ""}">${emphasize(slide.body)}</div>
-        <div class="strip">${input.aiImage ? `<div class="badge">AI görseli</div>` : ""}</div>
+        <div class="strip"></div>
       </div>
       <div class="rule"></div>
       <div class="foot"><span>Görsel: ${credit}</span><span>→</span></div>`);

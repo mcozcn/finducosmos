@@ -19,7 +19,7 @@ function dedupeTags(tags: string[]): string[] {
 
 export function buildCaption(
   content: CarouselContent,
-  meta: { credit: string; sourceUrl: string; aiImage: boolean },
+  meta: { credit: string; sourceUrl: string },
 ): string {
   // Instagram's 30-tag limit counts every #tag in the caption, including any the model left in the body.
   const bodyTags = content.caption.match(/#[\p{L}\p{N}_]+/gu)?.length ?? 0;
@@ -27,7 +27,6 @@ export function buildCaption(
   const footer = [
     "",
     `📷 ${meta.credit}`,
-    ...(meta.aiImage ? ["Görsel yapay zekâ ile üretilmiştir; bilgiler NASA kaynağındandır."] : []),
     `Kaynak: ${meta.sourceUrl}`,
     `Kaydet & takip et → ${ACCOUNT_HANDLE}`,
     ...(tags.length ? ["", tags.map((t) => `#${t}`).join(" ")] : []),

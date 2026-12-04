@@ -36,7 +36,6 @@ async function deps(over: Partial<PipelineDeps> = {}): Promise<PipelineDeps & { 
       download: vi.fn(async () => Buffer.from("img")),
     },
     sizeOf: () => ({ width: 2000, height: 2000 }),
-    imageModel: { generate: vi.fn(async () => Buffer.from("ai")) },
     publishMode: "instagram",
     instagram: { publishCarousel: vi.fn(async () => ({ mediaId: "M1", permalink: "https://ig/p" })), refreshToken: vi.fn() },
     issues: { create: vi.fn(async () => ({ url: "https://github.com/mcozcn/finducosmos/issues/7", number: 7 })) },
@@ -130,11 +129,12 @@ describe("runDailyPipeline", () => {
     expect(await readFile(join(d.root, "history.json"), "utf8")).toBe("[]");
   });
 
-  it("uses the Gemini fallback when NASA has text but no big image", async () => {
+  it("tries another topic when NASA has text but no big enough image", async () => {
     const d = await deps({ sizeOf: () => ({ width: 500, height: 500 }) } as any);
-    await runDailyPipeline(d);
-    expect(d.imageModel.generate).toHaveBeenCalledTimes(1);
-    expect((d.render as any).mock.calls[0][0].aiImage).toBe(true);
+    const err = await runDailyPipeline(d).catch((e) => e);
+    expect(err.message).toContain("no NASA text or image");
+    expect(d.nasa.search).toHaveBeenCalledTimes(3);
+    expect(d.render).not.toHaveBeenCalled();
   });
 
   it("tries a new topic when NASA has no source text, up to 3 times", async () => {
@@ -193,7 +193,7 @@ describe("runDailyPipeline topic retries", () => {
     expect(prompts[0]).toContain("Tiny Nebula");
     expect(prompts[1]).not.toContain("Tiny Nebula");
     expect(prompts[1]).toContain("useApod must be false");
-    expect(d.imageModel.generate).not.toHaveBeenCalled();
+    expect((d.render as any).mock.calls[0][0].image.toString()).toBe("img");
   });
 
   it("rethrows errors that are not topic rule breaks without retrying", async () => {
@@ -239,9 +239,9 @@ describe("runDailyPipeline manual mode", () => {
     expect(d.issues!.create).not.toHaveBeenCalled();
   });
 
-  it("marks AI images in the issue", () => {
-    const body = issueBody({ content: { title: "Bir *kara* delik", slides: [], caption: "c", hashtags: [] }, topic: { category: "black_holes", titleTr: "t", searchQueryEn: "q", useApod: false }, caption: "c", urls: ["u1", "u2"], sourceUrl: "s", aiImage: true });
+  it("shows the plain title and category label in the issue", () => {
+    const body = issueBody({ content: { title: "Bir *kara* delik", slides: [], caption: "c", hashtags: [] }, topic: { category: "black_holes", titleTr: "t", searchQueryEn: "q", useApod: false }, caption: "c", urls: ["u1", "u2"], sourceUrl: "s" });
     expect(body).toContain("**Bir kara delik** · Kara Delikler");
-    expect(body).toContain("yapay zekâ");
+    expect(body).toContain("2 kartı sırayla kaydet");
   });
 });

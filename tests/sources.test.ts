@@ -83,14 +83,18 @@ describe("findSource", () => {
     await findSource(topic(), { nasa, apod: null, sizeOf });
     const warned = (console.warn as any).mock.calls.map((c: any) => String(c[0])).join("\n");
     expect(warned).toContain("PIA21046");
-    expect(warned).toContain("AI image");
+    expect(warned).toContain("trying another topic");
   });
 
-  it("keeps the text but returns image null when every image is too small", async () => {
+  it("returns null when every image is too small, so the pipeline picks another topic", async () => {
     const nasa = fakeNasa({ download: vi.fn(async () => smallJpeg) });
-    const s = await findSource(topic(), { nasa, apod: null, sizeOf });
-    expect(s?.text).toContain("Saturn's rings");
-    expect(s?.image).toBeNull();
+    expect(await findSource(topic(), { nasa, apod: null, sizeOf })).toBeNull();
+  });
+
+  it("accepts an image with a 720px short edge", async () => {
+    const nasa = fakeNasa();
+    const s = await findSource(topic(), { nasa, apod: null, sizeOf: () => ({ width: 1280, height: 720 }) });
+    expect(s?.image).toBe(bigJpeg);
   });
 
   it("returns null when no result has enough text", async () => {
@@ -119,13 +123,10 @@ describe("findSource resilience", () => {
     expect(s?.image).toBe(bigJpeg);
   });
 
-  it("returns the first candidate's text with image null when every download throws", async () => {
+  it("returns null when every download throws", async () => {
     const download = vi.fn(async () => { throw new Error("truncated body"); });
     const nasa = fakeNasa({ search: twoItems, assetUrls: assets, download });
-    const s = await findSource(topic(), { nasa, apod: null, sizeOf });
-    expect(s?.sourceUrl).toBe("https://images.nasa.gov/details/A");
-    expect(s?.text).toContain("Saturn's rings");
-    expect(s?.image).toBeNull();
+    expect(await findSource(topic(), { nasa, apod: null, sizeOf })).toBeNull();
   });
 
   it("treats a sizeOf that throws as not big enough and moves on", async () => {
