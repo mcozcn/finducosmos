@@ -10,7 +10,6 @@ export interface RenderInput {
 
 /** Bodies longer than this step down from 64px to 54px so five lines still fit. */
 const BODY_LONG_CHARS = 120;
-const ROMAN = ["i", "ii", "iii", "iv", "v"];
 
 export function escapeHtml(s: string): string {
   return s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
@@ -44,8 +43,7 @@ const STYLE = `
   .rule{position:absolute;left:64px;right:64px;bottom:140px;border-top:2px solid rgba(255,255,255,.4)}
   .foot{position:absolute;left:64px;right:64px;bottom:72px;display:flex;justify-content:space-between;
         font:400 28px/1 'Inter Tight';color:rgba(255,255,255,.82)}
-  .info{position:absolute;top:150px;left:64px;right:64px;bottom:196px;display:flex;flex-direction:column;gap:24px}
-  .num{font:italic 400 170px/1 'Instrument Serif';color:#f1d7a6}
+  .info{position:absolute;top:160px;left:64px;right:64px;bottom:196px;display:flex;flex-direction:column;gap:24px}
   .heading{font:500 30px/1.2 'Inter Tight';letter-spacing:.14em;text-transform:uppercase;color:#f1d7a6}
   .body{font:400 64px/1.28 'Instrument Serif';padding-right:16px}
   .body.long{font-size:54px}
@@ -76,7 +74,6 @@ export function slideHtml(kind: "cover" | "info" | "closing", input: RenderInput
     return page(`
       ${top}
       <div class="info">
-        <div class="num">${ROMAN[index - 1]}.</div>
         ${slide.heading ? `<div class="heading">${escapeHtml(slide.heading)}</div>` : ""}
         <div class="body${slide.body.length > BODY_LONG_CHARS ? " long" : ""}">${emphasize(slide.body)}</div>
         <div class="strip"></div>

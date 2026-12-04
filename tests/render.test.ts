@@ -35,8 +35,8 @@ describe("editorial html", () => {
     expect(h).not.toContain("AI görseli");
   });
 
-  it("info slide uses roman numerals", () => {
-    expect(slideHtml("info", input, 2, 4)).toContain("ii.");
+  it("info slides carry no numeral (the counter at the top shows the position)", () => {
+    expect(slideHtml("info", input, 2, 4)).not.toMatch(/class="num"|>ii.</);
   });
 
   it("long info bodies use the smaller body class", () => {
