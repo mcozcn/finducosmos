@@ -6,7 +6,12 @@ export interface RenderInput {
   category: Category;
   credit: string;
   image: Buffer;
+  /** Picture for each info slide (index 0 = first info slide); missing entries use the main image. */
+  slideImages?: ({ image: Buffer; credit: string } | null)[];
 }
+
+/** File name of the picture behind info slide n (1-based); render.ts writes these next to the HTML. */
+export const slideImageFile = (n: number) => `slide-${n}.jpg`;
 
 /** Bodies longer than this step down from 64px to 54px so five lines still fit. */
 const BODY_LONG_CHARS = 120;
@@ -47,7 +52,7 @@ const STYLE = `
   .heading{font:500 30px/1.2 'Inter Tight';letter-spacing:.14em;text-transform:uppercase;color:#f1d7a6}
   .body{font:400 64px/1.28 'Instrument Serif';padding-right:16px}
   .body.long{font-size:54px}
-  .strip{flex:1;min-height:160px;border-radius:8px;background:center/cover no-repeat url("bg.jpg")}
+  .strip{flex:1;min-height:160px;border-radius:8px;background:center/cover no-repeat}
   .close-title{position:absolute;left:64px;right:64px;top:420px;font:400 132px/1.0 'Instrument Serif'}
   .close-sub{position:absolute;left:64px;right:64px;top:720px;font:400 40px/1.4 'Inter Tight';color:rgba(255,255,255,.86)}
 `;
@@ -71,15 +76,18 @@ export function slideHtml(kind: "cover" | "info" | "closing", input: RenderInput
 
   if (kind === "info") {
     const slide = input.content.slides[index - 1];
+    const own = input.slideImages?.[index - 1];
+    const picture = own ? slideImageFile(index) : "bg.jpg";
+    const slideCredit = own ? escapeHtml(own.credit) : credit;
     return page(`
       ${top}
       <div class="info">
         ${slide.heading ? `<div class="heading">${escapeHtml(slide.heading)}</div>` : ""}
         <div class="body${slide.body.length > BODY_LONG_CHARS ? " long" : ""}">${emphasize(slide.body)}</div>
-        <div class="strip"></div>
+        <div class="strip" style="background-image:url('${picture}')"></div>
       </div>
       <div class="rule"></div>
-      <div class="foot"><span>Görsel: ${credit}</span><span>→</span></div>`);
+      <div class="foot"><span>Görsel: ${slideCredit}</span><span>→</span></div>`);
   }
 
   return page(`

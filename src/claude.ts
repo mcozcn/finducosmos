@@ -3,7 +3,8 @@ import { tmpdir } from "node:os";
 import { z } from "zod";
 import { CLAUDE_EFFORT, CLAUDE_FALLBACK_MODEL, CLAUDE_MODEL } from "./config.js";
 
-export type AskJson = <S extends z.ZodType>(args: { schema: S; system: string; user: string }) => Promise<z.infer<S>>;
+/** readDirs: folders Claude may open files from (read-only), e.g. to look at rendered cards. */
+export type AskJson = <S extends z.ZodType>(args: { schema: S; system: string; user: string; readDirs?: string[] }) => Promise<z.infer<S>>;
 
 /** Runs the Claude Code CLI with the prompt on stdin; resolves with stdout whatever the exit code. */
 export type RunClaude = (args: string[], stdin: string) => Promise<{ stdout: string; stderr: string; code: number | null }>;
@@ -26,13 +27,14 @@ export const runClaudeCli: RunClaude = (args, stdin) =>
     child.stdin.end(stdin, "utf8");
   });
 
-export function claudeArgs(system: string, jsonSchema: object): string[] {
+export function claudeArgs(system: string, jsonSchema: object, readDirs: string[] = []): string[] {
   return [
     "-p",
     "--model", CLAUDE_MODEL,
     ...(CLAUDE_FALLBACK_MODEL ? ["--fallback-model", CLAUDE_FALLBACK_MODEL] : []),
     "--effort", CLAUDE_EFFORT,
-    "--tools", "", // text only: no file, shell or web access
+    // Text only by default; with readDirs, only the Read tool, pre-approved, limited to those folders.
+    ...(readDirs.length ? ["--tools", "Read", "--allowedTools", "Read", "--add-dir", ...readDirs] : ["--tools", ""]),
     "--strict-mcp-config",
     "--no-session-persistence",
     "--system-prompt", system,
@@ -55,10 +57,10 @@ interface CliResult {
  * in CLAUDE_CODE_OAUTH_TOKEN (from `claude setup-token`), and validates the answer with zod.
  */
 export function createAskJson(run: RunClaude = runClaudeCli): AskJson {
-  return async ({ schema, system, user }) => {
+  return async ({ schema, system, user, readDirs }) => {
     // The CLI's validator does not know the draft 2020-12 meta-schema URL zod adds, so drop it.
     const { $schema: _meta, ...jsonSchema } = z.toJSONSchema(schema) as Record<string, unknown>;
-    const { stdout, stderr, code } = await run(claudeArgs(system, jsonSchema), user);
+    const { stdout, stderr, code } = await run(claudeArgs(system, jsonSchema, readDirs), user);
     let out: CliResult;
     try {
       out = JSON.parse(stdout) as CliResult;

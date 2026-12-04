@@ -6,7 +6,8 @@ import { verifyCarousel } from "./verify.js";
 const SYSTEM = `You write Turkish Instagram carousel posts for a space and astronomy page.
 Use ONLY facts stated in the provided NASA source text. Do not add any number, date, name or claim that is not in the source.
 If the source does not support a detail, leave it out rather than guessing.
-Tone: curious, clear, friendly; natural Turkish; at most one emoji per slide; no clickbait lies.
+Tone: curious, clear, friendly; natural Turkish; no clickbait lies.
+No emoji anywhere in the title, slide headings or slide bodies. The caption may use at most two emoji.
 Structure: a hook headline for the cover, then 2-3 short info slides that each teach one idea, building on each other.`;
 
 const MAX_BODY = 180;
@@ -57,7 +58,21 @@ export async function writeCarousel(args: {
   const fatal = problems.find((p) => p.fatal);
   if (fatal) throw new Error(fatal.message);
   if (problems.length) console.warn(`Accepting carousel with: ${problems.map((p) => p.message).join("; ")}`);
-  return { ...c, hashtags: c.hashtags.slice(0, HASHTAGS_MAX) };
+  return {
+    ...c,
+    title: stripEmoji(c.title),
+    slides: c.slides.map((s) => ({ ...(s.heading ? { heading: stripEmoji(s.heading) } : {}), body: stripEmoji(s.body) })),
+    hashtags: c.hashtags.slice(0, HASHTAGS_MAX),
+  };
+}
+
+/** Slides are typeset text; emoji render as off-topic coloured blobs there, so they are removed whatever the model wrote. */
+export function stripEmoji(s: string): string {
+  return s
+    .replace(/[\p{Extended_Pictographic}\p{Regional_Indicator}\u{1F3FB}-\u{1F3FF}\u200D\uFE0E\uFE0F\u20E3]/gu, "")
+    .replace(/\s+([.,!?;:])/g, "$1")
+    .replace(/\s{2,}/g, " ")
+    .trim();
 }
 
 const MAX_WRITE_ATTEMPTS = 3;

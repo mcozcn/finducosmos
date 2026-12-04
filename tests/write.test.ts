@@ -1,9 +1,9 @@
 import { describe, it, expect, vi } from "vitest";
-import { writeCarousel, writeVerifiedCarousel } from "../src/write.js";
+import { stripEmoji, writeCarousel, writeVerifiedCarousel } from "../src/write.js";
 import type { CarouselContent, SourceMaterial, TopicChoice } from "../src/types.js";
 
 const topic: TopicChoice = { category: "solar_system", titleTr: "Satürn'ün halkaları", searchQueryEn: "saturn rings", useApod: false };
-const source: SourceMaterial = { text: "Saturn's rings are made of ice.", sourceUrl: "u", credit: "NASA", image: Buffer.from("img") };
+const source: SourceMaterial = { text: "Saturn's rings are made of ice.", sourceUrl: "u", credit: "NASA", image: Buffer.from("img"), extras: [] };
 const good: CarouselContent = {
   title: "Satürn'ün halkaları *yavaşça* yok oluyor",
   slides: [{ body: "Halkalar buzdan oluşur." }, { body: "Buz Satürn'e yağıyor." }],
@@ -91,5 +91,28 @@ describe("writeVerifiedCarousel", () => {
     expect(third).toContain("- x");
     expect(third).toContain("- y");
     expect(third).toContain("do not restate");
+  });
+});
+
+describe("emoji on slides", () => {
+  it("stripEmoji removes emoji, variation selectors and joiners and tidies spacing", () => {
+    expect(stripEmoji("Cassini karanlıkta bile seçti 🟣")).toBe("Cassini karanlıkta bile seçti");
+    expect(stripEmoji("İlk kez Voyager gördü 🔭!")).toBe("İlk kez Voyager gördü!");
+    expect(stripEmoji("Uzay 👩‍🚀 ve ❤️ yıldız 🇹🇷")).toBe("Uzay ve yıldız");
+    expect(stripEmoji("Şişli, ığdır: 1980'ler — %50")).toBe("Şişli, ığdır: 1980'ler — %50");
+  });
+
+  it("writeCarousel removes emoji from title, headings and bodies but keeps the caption", async () => {
+    const ask = vi.fn(async (_a: any) => ({
+      ...good,
+      title: "Satürn'ün *altıgeni* 🪐",
+      slides: [{ heading: "Kalıbı kıran akım 🪐", body: "Altıgen bir akım var 🌀." }, { body: "Voyager gördü 🔭" }],
+      caption: "Satürn çok ilginç 🪐",
+    }));
+    const c = await writeCarousel({ askJson: ask as any, topic, source });
+    expect(c.title).toBe("Satürn'ün *altıgeni*");
+    expect(c.slides).toEqual([{ heading: "Kalıbı kıran akım", body: "Altıgen bir akım var." }, { body: "Voyager gördü" }]);
+    expect(c.caption).toContain("🪐");
+    expect((ask.mock.calls[0][0] as any).system).toContain("No emoji");
   });
 });

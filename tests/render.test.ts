@@ -35,6 +35,16 @@ describe("editorial html", () => {
     expect(h).not.toContain("AI görseli");
   });
 
+  it("an info slide shows its own picture and credit, or the main one", () => {
+    const withOwn = { ...input, slideImages: [{ image: PIXEL, credit: "NASA/ESA" }, null] };
+    const first = slideHtml("info", withOwn, 1, 4);
+    expect(first).toContain("url('slide-1.jpg')");
+    expect(first).toContain("Görsel: NASA/ESA");
+    const second = slideHtml("info", withOwn, 2, 4);
+    expect(second).toContain("url('bg.jpg')");
+    expect(second).toContain("Görsel: NASA/JPL-Caltech");
+  });
+
   it("info slides carry no numeral (the counter at the top shows the position)", () => {
     expect(slideHtml("info", input, 2, 4)).not.toMatch(/class="num"|>ii.</);
   });
@@ -60,7 +70,8 @@ describe("renderCarousel", () => {
 
   it("renders cover + info slides + closing as 1080x1350 JPEGs under 8MB", async () => {
     dir = await mkdtemp(join(tmpdir(), "fc-render-"));
-    const files = await renderCarousel(input, dir);
+    const files = await renderCarousel({ ...input, slideImages: [{ image: PIXEL, credit: "NASA/ESA" }, null] }, dir);
+    await expect(stat(join(dir, "html", "slide-1.jpg"))).resolves.toBeTruthy();
     expect(files.map((f) => basename(f))).toEqual(["01.jpg", "02.jpg", "03.jpg", "04.jpg"]);
     for (const f of files) {
       const buf = await readFile(f);

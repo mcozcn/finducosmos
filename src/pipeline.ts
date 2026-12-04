@@ -8,9 +8,10 @@ import type { IssueClient } from "./github.js";
 import type { InstagramClient } from "./instagram.js";
 import type { NasaClient } from "./nasa.js";
 import type { renderCarousel } from "./render/render.js";
+import { reviewCards, type Review } from "./review.js";
 import { findSource } from "./sources.js";
 import { pickTopic, TopicRuleError } from "./topic.js";
-import { CATEGORY_LABEL_TR, type CarouselContent, type SourceMaterial, type TopicChoice } from "./types.js";
+import { CATEGORY_LABEL_TR, type CarouselContent, type SlideImage, type SourceMaterial, type TopicChoice } from "./types.js";
 import { writeVerifiedCarousel } from "./write.js";
 
 export interface PipelineDeps {
@@ -74,15 +75,35 @@ export async function runDailyPipeline(d: PipelineDeps): Promise<{ status: "skip
   if (!topic || !source) throw new Error(`No usable topic after ${MAX_TOPIC_TRIES} tries: ${failures.join("; ")}`);
 
   const { content, verification } = await writeVerifiedCarousel({ askJson: d.askJson, topic, source });
-  const caption = buildCaption(content, { credit: source.credit, sourceUrl: source.sourceUrl });
 
   const relDir = `posts/${date}`;
   const outDir = join(d.root, relDir);
   await mkdir(outDir, { recursive: true });
-  const files = await d.render({ content, category: topic.category, credit: source.credit, image: source.image }, outDir);
+
+  // Each info slide gets its own NASA picture when the search had enough; the rest reuse the main one.
+  let slideImages: (SlideImage | null)[] = content.slides.map((_, i) => source.extras[i] ?? null);
+  const renderNow = () => d.render({ content, category: topic.category, credit: source.credit, image: source.image, slideImages }, outDir);
+  let files = await renderNow();
+  let review = await checkCards(d.askJson, files, content);
+  const mismatched = (review?.imageMismatchCards ?? []).map((card) => card - 2).filter((i) => slideImages[i]);
+  if (mismatched.length) {
+    console.warn(`Reviewer says the picture does not fit info card(s) ${mismatched.map((i) => i + 2).join(", ")}; using the main image there`);
+    slideImages = slideImages.map((s, i) => (mismatched.includes(i) ? null : s));
+    files = await renderNow();
+    review = await checkCards(d.askJson, files, content);
+  }
+
+  const used = slideImages.filter((s) => s !== null);
+  const credits = [...new Set([source.credit, ...used.map((s) => s.credit)])];
+  const caption = buildCaption(content, { credit: credits.join(" · "), sourceUrl: source.sourceUrl });
   await writeFile(
     join(outDir, "content.json"),
-    JSON.stringify({ date, topic, source: { text: source.text, sourceUrl: source.sourceUrl, credit: source.credit }, content, verification, caption }, null, 2) + "\n",
+    JSON.stringify({
+      date, topic,
+      source: { text: source.text, sourceUrl: source.sourceUrl, credit: source.credit },
+      slideImages: slideImages.map((s) => (s ? { credit: s.credit, sourceUrl: s.sourceUrl } : null)),
+      content, verification, review, caption,
+    }, null, 2) + "\n",
   );
 
   await writeFile(join(outDir, "caption.txt"), caption + "\n");
@@ -99,7 +120,7 @@ export async function runDailyPipeline(d: PipelineDeps): Promise<{ status: "skip
   if (d.publishMode === "manual") {
     const issue = await d.issues!.create(
       `📸 ${date} · ${topic.titleTr}`,
-      issueBody({ content, topic, caption, urls, sourceUrl: source.sourceUrl }),
+      issueBody({ content, topic, caption, urls, sourceUrl: source.sourceUrl, review }),
     );
     const entry = { date, category: topic.category, title: topic.titleTr, status: "prepared" as const, issueUrl: issue.url };
     history.push(entry);
@@ -138,11 +159,33 @@ export async function runDailyPipeline(d: PipelineDeps): Promise<{ status: "skip
   return { status: "published", date, files };
 }
 
-export function issueBody(p: { content: CarouselContent; topic: TopicChoice; caption: string; urls: string[]; sourceUrl: string }): string {
+/** A failed check must not cost the day's post: it is reported in the issue instead. */
+async function checkCards(askJson: AskJson, files: string[], content: CarouselContent): Promise<Review | null> {
+  try {
+    return await reviewCards({ askJson, files, content });
+  } catch (err) {
+    console.warn(`Card review failed: ${(err as Error).message}`);
+    return null;
+  }
+}
+
+function reviewSection(review: Review | null | undefined): string[] {
+  if (review === undefined) return [];
+  if (review === null) return ["> ⚠️ **Otomatik görsel kontrol yapılamadı.** Paylaşmadan önce kartlara kendin bir göz at.", ""];
+  if (review.problems.length === 0) return ["> ✅ Otomatik görsel kontrol: sorun bulunmadı.", ""];
+  return [
+    "> ⚠️ **Otomatik görsel kontrol notları** — paylaşmadan önce bak:",
+    ...review.problems.map((p) => `> - Kart ${p.card}: ${p.detail}`),
+    "",
+  ];
+}
+
+export function issueBody(p: { content: CarouselContent; topic: TopicChoice; caption: string; urls: string[]; sourceUrl: string; review?: Review | null }): string {
   const cards = p.urls.map((u, i) => `**${i + 1}/${p.urls.length}**\n\n![Kart ${i + 1}](${u})`).join("\n\n");
   return [
     `**${p.content.title.replace(/\*/g, "")}** · ${CATEGORY_LABEL_TR[p.topic.category]}`,
     "",
+    ...reviewSection(p.review),
     "### Nasıl paylaşılır",
     `1. Aşağıdaki ${p.urls.length} kartı sırayla kaydet (telefonda görsele uzun bas → Kaydet).`,
     "2. Caption'ı kopyala (kutunun sağ üstündeki kopyala düğmesi).",

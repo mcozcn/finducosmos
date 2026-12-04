@@ -2,7 +2,7 @@ import { mkdir, writeFile } from "node:fs/promises";
 import { join, resolve } from "node:path";
 import { pathToFileURL } from "node:url";
 import { chromium, type Page } from "playwright";
-import { slideHtml, type RenderInput } from "./editorial.js";
+import { slideHtml, slideImageFile, type RenderInput } from "./editorial.js";
 
 /** Every face the slides use, checked with Turkish letters so a missing latin-ext subset is caught too. */
 export const REQUIRED_FONTS = [
@@ -31,6 +31,7 @@ export async function renderCarousel(input: RenderInput, outDir: string): Promis
   const htmlDir = join(dir, "html");
   await mkdir(htmlDir, { recursive: true });
   await writeFile(join(htmlDir, "bg.jpg"), input.image);
+  for (const [i, s] of (input.slideImages ?? []).entries()) if (s) await writeFile(join(htmlDir, slideImageFile(i + 1)), s.image);
 
   const kinds: ("cover" | "info" | "closing")[] = ["cover", ...input.content.slides.map(() => "info" as const), "closing"];
   const total = kinds.length;

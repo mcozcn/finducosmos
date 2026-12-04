@@ -183,3 +183,26 @@ describe("third-party rights", () => {
     expect(nasa.assetUrls).not.toHaveBeenCalledWith("https://x/CC.json");
   });
 });
+
+describe("extra pictures for info slides", () => {
+  const desc = "Saturn's rings are made mostly of water ice particles. ".repeat(5);
+  const item = (id: string, credit?: string) => ({ nasaId: id, title: id, description: desc, center: "JPL", credit, assetManifestUrl: `https://x/${id}.json` });
+
+  it("takes the main text from the first usable result and pictures from the next ones, up to 3", async () => {
+    const items = [item("A"), item("B", "NASA/ESA"), item("C"), item("D"), item("E"), item("F")];
+    const nasa = fakeNasa({ search: vi.fn(async () => items), assetUrls: vi.fn(async (m: string) => [m.replace(".json", "~large.jpg")]) });
+    const s = await findSource(topic(), { nasa, apod: null, sizeOf });
+    expect(s?.sourceUrl).toBe("https://images.nasa.gov/details/A");
+    expect(s?.extras.map((e) => e.sourceUrl)).toEqual(["B", "C", "D"].map((id) => `https://images.nasa.gov/details/${id}`));
+    expect(s?.extras[0].credit).toBe("NASA/ESA");
+    expect(nasa.assetUrls).not.toHaveBeenCalledWith("https://x/E.json");
+  });
+
+  it("skips results whose picture is too small and copes with none", async () => {
+    const items = [item("A"), item("B")];
+    const download = vi.fn(async (u: string) => (u.includes("B~") ? smallJpeg : bigJpeg));
+    const nasa = fakeNasa({ search: vi.fn(async () => items), assetUrls: vi.fn(async (m: string) => [m.replace(".json", "~large.jpg")]), download });
+    const s = await findSource(topic(), { nasa, apod: null, sizeOf });
+    expect(s?.extras).toEqual([]);
+  });
+});

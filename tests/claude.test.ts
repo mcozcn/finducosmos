@@ -26,6 +26,15 @@ describe("createAskJson (claude -p)", () => {
     expect(args).not.toContain("USER PROMPT");
   });
 
+  it("with readDirs, allows only the Read tool and only those folders", async () => {
+    const run = cli(ok(topic));
+    await createAskJson(run)({ schema: TopicSchema, system: "s", user: "u", readDirs: ["/tmp/posts/2026-12-05"] });
+    const [args] = run.mock.calls[0] as [string[], string];
+    expect(args[args.indexOf("--tools") + 1]).toBe("Read");
+    expect(args[args.indexOf("--allowedTools") + 1]).toBe("Read");
+    expect(args[args.indexOf("--add-dir") + 1]).toBe("/tmp/posts/2026-12-05");
+  });
+
   it("surfaces CLI errors such as an expired token", async () => {
     const ask = createAskJson(cli({ ...ok(null), is_error: true, terminal_reason: "api_error", result: "Failed to authenticate: OAuth session expired" }, 1));
     await expect(ask({ schema: TopicSchema, system: "s", user: "u" })).rejects.toThrow("Failed to authenticate");

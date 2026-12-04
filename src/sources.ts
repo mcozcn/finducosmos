@@ -1,11 +1,13 @@
 import { imageSize } from "image-size";
 import type { Apod, NasaClient } from "./nasa.js";
-import type { SourceMaterial, TopicChoice } from "./types.js";
+import type { SlideImage, SourceMaterial, TopicChoice } from "./types.js";
 
 const MIN_TEXT = 200;
 /** Slides are 1080x1350; a 720px short edge is upscaled at most ~1.9x, which still looks clean. */
 const MIN_SHORT_EDGE = 720;
 const MAX_CANDIDATES = 10;
+/** One extra picture per info slide (2-3 slides). */
+const MAX_EXTRAS = 3;
 
 type SizeOf = (b: Buffer) => { width?: number; height?: number };
 
@@ -80,6 +82,7 @@ export async function findSource(
       sourceUrl: apodPageUrl(a.date),
       credit: a.copyright ? `© ${a.copyright.replace(/\s+/g, " ").trim()}` : "NASA APOD",
       image: img,
+      extras: [],
     };
   }
 
@@ -93,34 +96,46 @@ export async function findSource(
     .slice(0, MAX_CANDIDATES);
   if (items.length === 0) return null;
 
-  const toSource = (it: (typeof items)[number], image: Buffer): SourceMaterial => ({
-    text: stripHtml(it.description),
-    sourceUrl: `https://images.nasa.gov/details/${it.nasaId}`,
-    credit: it.credit ?? (it.center ? `NASA/${it.center}` : "NASA"),
-    image,
-  });
+  const creditOf = (it: (typeof items)[number]) => it.credit ?? (it.center ? `NASA/${it.center}` : "NASA");
+  const pageOf = (it: (typeof items)[number]) => `https://images.nasa.gov/details/${it.nasaId}`;
 
-  for (const it of items) {
+  /** The first big enough JPEG of a candidate, or null. */
+  const imageOf = async (it: (typeof items)[number]): Promise<Buffer | null> => {
     let urls: string[];
     try {
       urls = imageCandidates(await deps.nasa.assetUrls(it.assetManifestUrl));
     } catch (err) {
       console.warn(`NASA ${it.nasaId}: asset manifest unusable (${(err as Error).message})`);
-      continue;
+      return null;
     }
     if (urls.length === 0) {
       console.warn(`NASA ${it.nasaId}: no ~large/~orig JPEG in the manifest`);
-      continue;
+      return null;
     }
     for (const url of urls) {
       try {
         const img = await deps.nasa.download(url);
-        if (bigEnough(img, sizeOf)) return toSource(it, img);
+        if (bigEnough(img, sizeOf)) return img;
         console.warn(`NASA ${it.nasaId}: ${url.split("/").pop()} is smaller than ${MIN_SHORT_EDGE}px`);
       } catch (err) {
         console.warn(`NASA ${it.nasaId}: download failed (${(err as Error).message})`);
       }
     }
+    return null;
+  };
+
+  for (let i = 0; i < items.length; i++) {
+    const main = items[i];
+    const image = await imageOf(main);
+    if (!image) continue;
+    // The text comes from the main item only; the later results just give each info slide its own picture.
+    const extras: SlideImage[] = [];
+    for (const it of items.slice(i + 1)) {
+      if (extras.length >= MAX_EXTRAS) break;
+      const img = await imageOf(it);
+      if (img) extras.push({ image: img, credit: creditOf(it), sourceUrl: pageOf(it) });
+    }
+    return { text: stripHtml(main.description), sourceUrl: pageOf(main), credit: creditOf(main), image, extras };
   }
   console.warn(`No NASA image of ${MIN_SHORT_EDGE}px+ for "${topic.searchQueryEn}"; trying another topic`);
   return null;
