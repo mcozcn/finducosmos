@@ -55,7 +55,10 @@ const STYLE = `
   .strip{position:relative;flex:1;min-height:160px;border-radius:8px;overflow:hidden;background:#000}
   .strip img{display:block;width:100%;height:100%;object-fit:cover}
   .shade-top{position:absolute;left:0;right:0;top:0;height:240px;background:linear-gradient(to bottom,rgba(3,4,10,.8),rgba(3,4,10,0))}
-  .foot span:first-child{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:860px}
+  .foot span{white-space:nowrap}
+  .foot span:first-child{overflow:hidden;text-overflow:ellipsis;min-width:0}
+  .foot span:last-child{flex-shrink:0;margin-left:32px}
+  .foot.small{font-size:22px;bottom:76px}
   .close-title{position:absolute;left:64px;right:64px;top:420px;font:400 132px/1.0 'Instrument Serif'}
   .close-sub{position:absolute;left:64px;right:64px;top:720px;font:400 40px/1.4 'Inter Tight';color:rgba(255,255,255,.86)}
 `;
@@ -65,9 +68,31 @@ function page(body: string): string {
   return `<!doctype html><html lang="tr"><head><meta charset="utf-8">${links}<style>${STYLE}</style></head><body><div class="slide">${body}</div></body></html>`;
 }
 
+/**
+ * Card-sized credit: drops labels such as "IRAC Image:" and merges repeated institutions, so
+ * "IRAC Image: NASA/JPL-Caltech/CfA · Visible Light Image: NASA/JPL-Caltech/DSS" becomes "NASA/JPL-Caltech/CfA/DSS".
+ * The caption keeps the full credit.
+ */
+export function shortCredit(credit: string): string {
+  const seen = new Set<string>();
+  const parts: string[] = [];
+  for (const piece of credit.split(/\s*·\s*/)) {
+    for (const p of piece.replace(/^[^:/]{1,40}:\s*/, "").split("/")) {
+      const t = p.trim();
+      if (t && !seen.has(t.toLowerCase())) { seen.add(t.toLowerCase()); parts.push(t); }
+    }
+  }
+  return parts.join("/") || credit;
+}
+
+/** Credits longer than this use the smaller footer so they fit on one line. */
+const CREDIT_LONG_CHARS = 44;
+
 export function slideHtml(kind: "cover" | "info" | "closing", input: RenderInput, index: number, total: number, crop?: Crop): string {
   const top = `<div class="top"><span lang="en">finducosmos</span><span>${pad(index + 1)} / ${pad(total)}</span></div>`;
-  const credit = escapeHtml(input.credit);
+  const short = shortCredit(input.credit);
+  const credit = escapeHtml(short);
+  const footClass = `foot${short.length > CREDIT_LONG_CHARS ? " small" : ""}`;
 
   if (kind === "cover") {
     return page(`
@@ -90,7 +115,7 @@ export function slideHtml(kind: "cover" | "info" | "closing", input: RenderInput
         <div class="strip"><img src="bg.jpg" alt="" style="${imgStyle}"></div>
       </div>
       <div class="rule"></div>
-      <div class="foot"><span>Görsel: ${credit}</span><span>→</span></div>`);
+      <div class="${footClass}"><span>Görsel: ${credit}</span><span>→</span></div>`);
   }
 
   return page(`
@@ -98,5 +123,5 @@ export function slideHtml(kind: "cover" | "info" | "closing", input: RenderInput
     <div class="close-title">Kaydet &amp; <em>takip et</em></div>
     <div class="close-sub">Her gün evrenden bir hikâye.<br>${escapeHtml(ACCOUNT_HANDLE)}</div>
     <div class="rule"></div>
-    <div class="foot"><span>Görsel: ${credit}</span><span>Kaynak: NASA</span></div>`);
+    <div class="${footClass}"><span>Görsel: ${credit}</span><span>Kaynak: NASA</span></div>`);
 }

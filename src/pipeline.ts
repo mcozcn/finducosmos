@@ -75,24 +75,21 @@ export async function runDailyPipeline(d: PipelineDeps): Promise<{ status: "skip
   }
   if (!topic || !source) throw new Error(`No usable topic after ${MAX_TOPIC_TRIES} tries: ${failures.join("; ")}`);
 
-  const { content, verification } = await writeVerifiedCarousel({ askJson: d.askJson, topic, source });
-
   const relDir = `posts/${date}`;
   const outDir = join(d.root, relDir);
   await mkdir(outDir, { recursive: true });
 
-  // Info slides show zoomed regions of the picture; a region the reviewer rejects falls back to the whole picture.
-  let fullImageSlides: number[] = [];
-  const renderNow = () => d.render({ content, category: topic.category, credit: source.credit, image: source.image, fullImageSlides }, outDir);
-  let files = await renderNow();
-  let review = await checkCards(d.askJson, files, content);
-  const bad = (review?.badPictureCards ?? []).map((card) => card - 2).filter((i) => i >= 0 && i < content.slides.length);
-  if (bad.length) {
-    console.warn(`Reviewer rejected the picture on card(s) ${bad.map((i) => i + 2).join(", ")}; showing the whole picture there`);
-    fullImageSlides = bad;
-    files = await renderNow();
-    review = await checkCards(d.askJson, files, content);
+  let made = await makeCards(d, topic, source, outDir);
+  if (made.review?.coverPictureBad) {
+    // The picture itself is flawed (e.g. a black mosaic gap): use the next suitable NASA item for the same topic.
+    console.warn(`Reviewer says the picture of ${source.sourceUrl} is defective; trying another NASA item for the same topic`);
+    const other = await findSource(topic, { nasa: d.nasa, apod: imageApod, sizeOf: d.sizeOf, excludeUrls: [source.sourceUrl] });
+    if (other) {
+      source = other;
+      made = await makeCards(d, topic, source, outDir);
+    }
   }
+  const { content, verification, files, review, fullImageSlides } = made;
 
   const caption = buildCaption(content, { credit: source.credit, sourceUrl: source.sourceUrl });
   await writeFile(
@@ -155,6 +152,23 @@ export async function runDailyPipeline(d: PipelineDeps): Promise<{ status: "skip
     throw err;
   }
   return { status: "published", date, files };
+}
+
+/** Writes and fact-checks the text, renders the cards and has them reviewed; a rejected crop falls back to the whole picture. */
+async function makeCards(d: PipelineDeps, topic: TopicChoice, source: SourceMaterial, outDir: string) {
+  const { content, verification } = await writeVerifiedCarousel({ askJson: d.askJson, topic, source });
+  let fullImageSlides: number[] = [];
+  const renderNow = () => d.render({ content, category: topic.category, credit: source.credit, image: source.image, fullImageSlides }, outDir);
+  let files = await renderNow();
+  let review = await checkCards(d.askJson, files, content);
+  const bad = (review?.badPictureCards ?? []).map((card) => card - 2).filter((i) => i >= 0 && i < content.slides.length);
+  if (bad.length && !review?.coverPictureBad) {
+    console.warn(`Reviewer rejected the picture on card(s) ${bad.map((i) => i + 2).join(", ")}; showing the whole picture there`);
+    fullImageSlides = bad;
+    files = await renderNow();
+    review = await checkCards(d.askJson, files, content);
+  }
+  return { content, verification, files, review, fullImageSlides };
 }
 
 /** A failed check must not cost the day's post: it is reported in the issue instead. */

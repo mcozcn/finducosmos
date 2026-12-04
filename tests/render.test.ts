@@ -3,7 +3,7 @@ import { mkdtemp, readFile, rm, stat } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { basename, join } from "node:path";
 import { imageSize } from "image-size";
-import { escapeHtml, emphasize, slideHtml, type RenderInput } from "../src/render/editorial.js";
+import { escapeHtml, emphasize, shortCredit, slideHtml, type RenderInput } from "../src/render/editorial.js";
 import { renderCarousel } from "../src/render/render.js";
 
 // 1x1 JPEG
@@ -41,6 +41,19 @@ describe("editorial html", () => {
     expect(zoomed).toContain("object-position:30% 70%");
     expect(zoomed).toContain("transform:scale(1.8)");
     expect(slideHtml("info", input, 2, 4)).toContain("transform:scale(1)");
+  });
+
+  it("shortCredit drops labels and merges repeated institutions", () => {
+    expect(shortCredit("IRAC Image: NASA/JPL-Caltech/Harvard-Smithsonian CfA/ESA/STScI · Visible Light Image: NASA/JPL-Caltech/Harvard-Smithsonian CfA/DSS"))
+      .toBe("NASA/JPL-Caltech/Harvard-Smithsonian CfA/ESA/STScI/DSS");
+    expect(shortCredit("NASA/JPL-Caltech/Space Science Institute")).toBe("NASA/JPL-Caltech/Space Science Institute");
+    expect(shortCredit("NASA APOD")).toBe("NASA APOD");
+  });
+
+  it("long credits use the smaller footer; short ones do not", () => {
+    const long = { ...input, credit: "IRAC Image: NASA/JPL-Caltech/Harvard-Smithsonian CfA/ESA/STScI · Visible Light Image: NASA/DSS" };
+    expect(slideHtml("closing", long, 3, 4)).toContain('class="foot small"');
+    expect(slideHtml("closing", input, 3, 4)).not.toContain('class="foot small"');
   });
 
   it("credit footers stay on one line and the cover has a shade behind the top bar", () => {

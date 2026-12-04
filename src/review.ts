@@ -10,6 +10,9 @@ export const ReviewSchema = z.object({
       detail: z.string().describe("What a reader would notice, in Turkish, one short sentence"),
     }))
     .describe("Only real problems a reader would notice; empty if the cards look right"),
+  coverPictureBad: z
+    .boolean()
+    .describe("true if the picture itself (as on the cover) has visible defects such as black blocks, missing patches, borders, labels or heavy artifacts"),
   badPictureCards: z
     .array(z.number().int())
     .describe("Info cards (1-based) whose picture area is mostly empty, blurry, shows defects such as black blocks, borders or labels, or shows a different object than the card's text describes"),

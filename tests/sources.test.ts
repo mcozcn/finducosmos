@@ -207,3 +207,18 @@ describe("one item per post", () => {
     expect((await findSource(topic(), { nasa, apod: null, sizeOf }))?.credit).toBe("NASA/ESA · STScI");
   });
 });
+
+describe("excludeUrls", () => {
+  it("skips an item already rejected for this topic", async () => {
+    const desc = "Saturn's rings are made mostly of water ice particles. ".repeat(5);
+    const items = ["A", "B"].map((id) => ({ nasaId: id, title: id, description: desc, center: "JPL", assetManifestUrl: `https://x/${id}.json` }));
+    const nasa = fakeNasa({ search: vi.fn(async () => items), assetUrls: vi.fn(async (m: string) => [m.replace(".json", "~large.jpg")]) });
+    const s = await findSource(topic(), { nasa, apod: null, sizeOf, excludeUrls: ["https://images.nasa.gov/details/A"] });
+    expect(s?.sourceUrl).toBe("https://images.nasa.gov/details/B");
+  });
+
+  it("drops APOD once its page was rejected", async () => {
+    const nasa = fakeNasa();
+    expect(await findSource(topic({ useApod: true, category: "apod" }), { nasa, apod, sizeOf, excludeUrls: ["https://apod.nasa.gov/apod/ap261120.html"] })).toBeNull();
+  });
+});

@@ -4,7 +4,7 @@ import { reviewCards } from "../src/review.js";
 
 describe("reviewCards", () => {
   it("asks Claude to open every card in the day's folder, with each info card's text", async () => {
-    const ask = vi.fn(async (_a: any) => ({ problems: [], badPictureCards: [] }));
+    const ask = vi.fn(async (_a: any) => ({ problems: [], coverPictureBad: false, badPictureCards: [] }));
     const dir = join("posts", "2026-12-05");
     const files = ["01.jpg", "02.jpg", "03.jpg"].map((f) => join(dir, f));
     const content = { title: "t", slides: [{ body: "Altıgen bir akım" }], caption: "c", hashtags: [] };

@@ -25,7 +25,7 @@ async function deps(over: Partial<PipelineDeps> = {}): Promise<PipelineDeps & { 
       return { category: "solar_system", titleTr: `Satürn ${topicCalls}`, searchQueryEn: "saturn", useApod: false };
     }
     if (keys.includes("slides")) return content;
-    if (keys.includes("badPictureCards")) return { problems: [], badPictureCards: [] };
+    if (keys.includes("badPictureCards")) return { problems: [], coverPictureBad: false, badPictureCards: [] };
     return { supported: true, unsupported: [] };
   });
   return {
@@ -192,7 +192,7 @@ describe("runDailyPipeline topic retries", () => {
           : { category: "solar_system", titleTr: "Satürn", searchQueryEn: "saturn", useApod: false };
       }
       if (keys.includes("slides")) return content;
-      if (keys.includes("badPictureCards")) return { problems: [], badPictureCards: [] };
+      if (keys.includes("badPictureCards")) return { problems: [], coverPictureBad: false, badPictureCards: [] };
       return { supported: true, unsupported: [] };
     });
     (d as any).sizeOf = (b: Buffer) => (b.toString() === "apod" ? { width: 600, height: 400 } : { width: 2000, height: 2000 });
@@ -275,11 +275,44 @@ describe("runDailyPipeline card review", () => {
     expect(body).toContain("sorun bulunmadı");
   });
 
+  it("switches to the next NASA item for the same topic when the picture itself is defective", async () => {
+    const d = await deps({ publishMode: "manual" } as any);
+    (d.nasa.search as any).mockImplementation(async () => [
+      { nasaId: "BAD", title: "t", description: "x".repeat(250), center: "JPL", assetManifestUrl: "m1" },
+      { nasaId: "GOOD", title: "t", description: "y".repeat(250), center: "GSFC", assetManifestUrl: "m2" },
+    ]);
+    let reviews = 0;
+    const base = (d.askJson as any).getMockImplementation();
+    (d.askJson as any).mockImplementation(async (a: any) => {
+      if (!isReview(a)) return base(a);
+      reviews++;
+      return reviews === 1
+        ? { problems: [{ card: 1, detail: "Görselde siyah blok var" }], coverPictureBad: true, badPictureCards: [2] }
+        : { problems: [], coverPictureBad: false, badPictureCards: [] };
+    });
+    await runDailyPipeline(d);
+    expect(d.render).toHaveBeenCalledTimes(2);
+    expect((d.render as any).mock.calls[1][0].credit).toBe("NASA/GSFC");
+    expect((d.render as any).mock.calls[0][0].fullImageSlides).toEqual([]);
+    const json = JSON.parse(await readFile(join(d.root, "posts/2026-11-21/content.json"), "utf8"));
+    expect(json.source.sourceUrl).toBe("https://images.nasa.gov/details/GOOD");
+  });
+
+  it("keeps the first picture and reports it when no other NASA item exists", async () => {
+    const d = await deps({ publishMode: "manual" } as any);
+    const base = (d.askJson as any).getMockImplementation();
+    (d.askJson as any).mockImplementation(async (a: any) =>
+      isReview(a) ? { problems: [{ card: 1, detail: "Görselde siyah blok var" }], coverPictureBad: true, badPictureCards: [] } : base(a));
+    expect((await runDailyPipeline(d)).status).toBe("prepared");
+    const [, body] = (d.issues!.create as any).mock.calls[0];
+    expect(body).toContain("Kart 1: Görselde siyah blok var");
+  });
+
   it("puts the reviewer's notes at the top of the issue", async () => {
     const d = await deps({ publishMode: "manual" } as any);
     const base = (d.askJson as any).getMockImplementation();
     (d.askJson as any).mockImplementation(async (a: any) =>
-      isReview(a) ? { problems: [{ card: 3, detail: "Metin görselin üstüne taşıyor" }], badPictureCards: [] } : base(a));
+      isReview(a) ? { problems: [{ card: 3, detail: "Metin görselin üstüne taşıyor" }], coverPictureBad: false, badPictureCards: [] } : base(a));
     await runDailyPipeline(d);
     const [, body] = (d.issues!.create as any).mock.calls[0];
     expect(body).toContain("Kart 3: Metin görselin üstüne taşıyor");

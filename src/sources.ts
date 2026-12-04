@@ -61,13 +61,14 @@ function apodPageUrl(date: string): string {
 
 export async function findSource(
   topic: TopicChoice,
-  deps: { nasa: NasaClient; apod: Apod | null; sizeOf?: SizeOf },
+  deps: { nasa: NasaClient; apod: Apod | null; sizeOf?: SizeOf; excludeUrls?: string[] },
 ): Promise<SourceMaterial | null> {
+  const excluded = new Set(deps.excludeUrls ?? []);
   const sizeOf = deps.sizeOf ?? ((b: Buffer) => imageSize(b));
 
   if (topic.useApod) {
     const a = deps.apod;
-    if (a?.media_type !== "image") return null;
+    if (a?.media_type !== "image" || excluded.has(apodPageUrl(a.date))) return null;
     // APOD is chosen for its picture: without a big enough one, drop it rather than invent an AI image.
     let img: Buffer;
     try {
@@ -90,6 +91,7 @@ export async function findSource(
 
   const items = (await deps.nasa.search(topic.searchQueryEn))
     .filter((it) => stripHtml(it.description).length >= MIN_TEXT)
+    .filter((it) => !excluded.has(`https://images.nasa.gov/details/${it.nasaId}`))
     .filter((it) => {
       if (!hasThirdPartyRights(it.description)) return true;
       console.warn(`NASA ${it.nasaId}: licensed or copyrighted by a third party; skipping`);
