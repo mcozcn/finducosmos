@@ -4,7 +4,8 @@ import type { CarouselContent } from "./types.js";
 
 const SYSTEM = `You are a strict fact checker. You compare Turkish Instagram slide text against an English NASA source text.
 A sentence is supported only if every fact in it (numbers, names, dates, causes, comparisons) is stated in or directly implied by the source.
-Rhetorical hooks, questions and calls to action without factual claims count as supported.`;
+Rhetorical hooks, questions and calls to action without factual claims count as supported.
+A faithful Turkish paraphrase of a stated fact is supported. Turkish number formatting (decimal comma, thousands dot: 43,2 = 43.2; 24.749 = 24,749) and unit conversions or rounding of numbers given in the source do not make a sentence unsupported.`;
 
 export async function verifyCarousel(args: {
   askJson: AskJson;

@@ -2,6 +2,10 @@
 
 Bu rehber bir kez yapılır. Sıra önemlidir.
 
+**İki paylaşım modu var** (repo değişkeni `PUBLISH_MODE`):
+- `manual` (varsayılan): Bot her gün kartları ve caption'ı hazırlar, repoda bir **issue** açar; sen telefondan kaydedip paylaşırsın. Instagram API'si, §2 ve §3 **gerekmez**. GitHub bildirimlerini açık tut (mobil uygulama ya da e-posta).
+- `instagram`: Bot kendisi paylaşır. §2 ve §3 gerekir; `PUBLISH_MODE=instagram` değişkenini ekle.
+
 ## 1. Anahtarları al
 
 | Secret | Nereden |
@@ -14,7 +18,7 @@ Bu rehber bir kez yapılır. Sıra önemlidir.
 `claude setup-token` tarayıcıda giriş yaptırır ve 1 yıl geçerli bir token yazdırır; hiçbir yere kaydetmez, kopyala.
 Token dolmadan yenile (takvime not al). Repoya ayrıca `ANTHROPIC_API_KEY` ekleme: ikisi birden varsa CLI API anahtarını kullanır.
 
-## 2. Instagram API (Instagram Login)
+## 2. Instagram API (Instagram Login) — yalnızca `instagram` modu
 
 1. Hesabın Creator veya Business olmalı (Ayarlar → Hesap türü).
 2. developers.facebook.com → **Uygulama oluştur** → kullanım: "Diğer" → tür: **Business**.
@@ -28,13 +32,13 @@ Token dolmadan yenile (takvime not al). Repoya ayrıca `ANTHROPIC_API_KEY` eklem
    Dönen `user_id` → `IG_USER_ID`. Token → `IG_ACCESS_TOKEN`.
 7. Uygulama "Development" modunda kalabilir; kendi hesabına paylaşım için yeterlidir.
 
-## 3. Token yenileme için PAT
+## 3. Token yenileme için PAT — yalnızca `instagram` modu
 
 github.com/settings/personal-access-tokens → **Fine-grained token** → yalnızca `finducosmos` reposu → Repository permissions → **Secrets: Read and write**. Süreyi 1 yıl seç; dolmadan yenile. → `GH_PAT`.
 
 ## 4. Secret'ları ekle
 
-Repo → Settings → Secrets and variables → Actions → **New repository secret**: `CLAUDE_CODE_OAUTH_TOKEN`, `GEMINI_API_KEY`, `NASA_API_KEY`, `IG_USER_ID`, `IG_ACCESS_TOKEN`, `GH_PAT`.
+Repo → Settings → Secrets and variables → Actions → **New repository secret**: `CLAUDE_CODE_OAUTH_TOKEN`, `GEMINI_API_KEY`, `NASA_API_KEY` (ve `instagram` modunda ayrıca `IG_USER_ID`, `IG_ACCESS_TOKEN`, `GH_PAT`).
 
 Ya da terminalden, her biri değeri gizli sorar:
 ```

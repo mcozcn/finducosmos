@@ -10,6 +10,7 @@ on:
         default: true
 permissions:
   contents: write
+  issues: write
 concurrency:
   group: daily-post
   cancel-in-progress: false
@@ -36,6 +37,9 @@ jobs:
       - run: npm run post
         env:
           DRY_RUN: ${{ github.event_name == 'workflow_dispatch' && inputs.dry_run || 'false' }}
+          # manual (default): open a GitHub issue to post by hand; instagram: post automatically.
+          PUBLISH_MODE: ${{ vars.PUBLISH_MODE || 'manual' }}
+          GITHUB_TOKEN: ${{ github.token }}
           CLAUDE_CODE_OAUTH_TOKEN: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
           NASA_API_KEY: ${{ secrets.NASA_API_KEY }}

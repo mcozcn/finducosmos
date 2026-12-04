@@ -2,7 +2,7 @@ import { describe, it, expect, vi, beforeEach, afterEach } from "vitest";
 import { mkdtemp, readFile, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { runDailyPipeline, type PipelineDeps } from "../src/pipeline.js";
+import { issueBody, runDailyPipeline, type PipelineDeps } from "../src/pipeline.js";
 
 const NOW = new Date("2026-11-21T16:00:00Z"); // 19:00 Istanbul
 const content = { title: "Başlık *x*", slides: [{ body: "a" }, { body: "b" }], caption: "c", hashtags: ["uzay", "a", "b", "c", "d", "e", "f", "g"] };
@@ -37,7 +37,9 @@ async function deps(over: Partial<PipelineDeps> = {}): Promise<PipelineDeps & { 
     },
     sizeOf: () => ({ width: 2000, height: 2000 }),
     imageModel: { generate: vi.fn(async () => Buffer.from("ai")) },
+    publishMode: "instagram",
     instagram: { publishCarousel: vi.fn(async () => ({ mediaId: "M1", permalink: "https://ig/p" })), refreshToken: vi.fn() },
+    issues: { create: vi.fn(async () => ({ url: "https://github.com/mcozcn/finducosmos/issues/7", number: 7 })) },
     render: vi.fn(async (_i: any, dir: string) => [join(dir, "01.jpg"), join(dir, "02.jpg"), join(dir, "03.jpg"), join(dir, "04.jpg")]),
     git: { commitAndPush: vi.fn(() => "abc123"), rawUrl: (r: string, s: string, p: string) => `https://raw/${r}/${s}/${p}`, waitForUrl: vi.fn(async () => {}) },
     repo: "mcozcn/finducosmos",
@@ -199,5 +201,47 @@ describe("runDailyPipeline topic retries", () => {
     (d.askJson as any).mockRejectedValueOnce(new Error("Claude refused (cyber)"));
     await expect(runDailyPipeline(d)).rejects.toThrow("Claude refused");
     expect(topicCalls(d)).toHaveLength(1);
+  });
+});
+
+describe("runDailyPipeline manual mode", () => {
+  it("commits the cards and caption, opens an issue, records the day as prepared, never touches Instagram", async () => {
+    const d = await deps({ publishMode: "manual" } as any);
+    const r = await runDailyPipeline(d);
+    expect(r).toMatchObject({ status: "prepared", issueUrl: "https://github.com/mcozcn/finducosmos/issues/7" });
+    expect(d.instagram!.publishCarousel).not.toHaveBeenCalled();
+    const [paths] = (d.git.commitAndPush as any).mock.calls[0];
+    expect(paths).toContain("posts/2026-11-21/caption.txt");
+    const [title, body] = (d.issues!.create as any).mock.calls[0];
+    expect(title).toContain("2026-11-21");
+    expect(title).toContain("Satürn 1");
+    expect(body).toContain("![Kart 1](https://raw/mcozcn/finducosmos/abc123/posts/2026-11-21/01.jpg)");
+    expect(body).toContain("![Kart 4](https://raw/mcozcn/finducosmos/abc123/posts/2026-11-21/04.jpg)");
+    expect(body).toContain("```text");
+    expect(body).toContain("#uzay");
+    const history = JSON.parse(await readFile(join(d.root, "history.json"), "utf8"));
+    expect(history).toEqual([{ date: "2026-11-21", category: "solar_system", title: "Satürn 1", status: "prepared", issueUrl: "https://github.com/mcozcn/finducosmos/issues/7" }]);
+    const order = (d.issues!.create as any).mock.invocationCallOrder[0];
+    for (const o of (d.git.waitForUrl as any).mock.invocationCallOrder) expect(o).toBeLessThan(order);
+  });
+
+  it("skips a day that is already prepared", async () => {
+    const d = await deps({ publishMode: "manual" } as any);
+    await writeFile(join(d.root, "history.json"), JSON.stringify([{ date: "2026-11-21", category: "apod", title: "x", status: "prepared", issueUrl: "u" }]));
+    expect((await runDailyPipeline(d)).status).toBe("skipped");
+    expect(d.issues!.create).not.toHaveBeenCalled();
+  });
+
+  it("writes caption.txt in a dry run and opens no issue", async () => {
+    const d = await deps({ publishMode: "manual", dryRun: true } as any);
+    await runDailyPipeline(d);
+    expect(await readFile(join(d.root, "posts/2026-11-21/caption.txt"), "utf8")).toContain("#uzay");
+    expect(d.issues!.create).not.toHaveBeenCalled();
+  });
+
+  it("marks AI images in the issue", () => {
+    const body = issueBody({ content: { title: "Bir *kara* delik", slides: [], caption: "c", hashtags: [] }, topic: { category: "black_holes", titleTr: "t", searchQueryEn: "q", useApod: false }, caption: "c", urls: ["u1", "u2"], sourceUrl: "s", aiImage: true });
+    expect(body).toContain("**Bir kara delik** · Kara Delikler");
+    expect(body).toContain("yapay zekâ");
   });
 });

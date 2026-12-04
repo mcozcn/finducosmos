@@ -1,24 +1,20 @@
 # Yapılacaklar
 
-Kod `main`'de hazır (99/99 test). Aşağıdakiler canlıya geçiş ve sonraki iyileştirmeler.
+Kod `main`'de hazır (107/107 test). Mod: `manual` — bot her gün bir issue açar, paylaşımı sen yaparsın. Aşağıdakiler canlıya geçiş ve sonraki iyileştirmeler.
 Ayrıntılı adımlar: [SETUP.md](SETUP.md) · Plan: [docs/superpowers/plans](docs/superpowers/plans/2026-11-20-daily-space-carousel.md)
 
 ## 1. Canlıya geçiş (sırayla)
 
-- [ ] Anahtarları al: `claude setup-token` → `CLAUDE_CODE_OAUTH_TOKEN`, `GEMINI_API_KEY`, `NASA_API_KEY` (SETUP.md §1)
-- [ ] Meta geliştirici uygulaması aç, izinleri ekle, Instagram token'ı ve `IG_USER_ID` al (SETUP.md §2)
-- [ ] Fine-grained `GH_PAT` oluştur: yalnızca bu repo, Secrets: read & write (SETUP.md §3)
-- [ ] Hepsini GitHub → Settings → Secrets and variables → Actions'a ekle (SETUP.md §4)
+- [x] Anahtarları al ve ekle: `CLAUDE_CODE_OAUTH_TOKEN`, `GEMINI_API_KEY`, `NASA_API_KEY` (SETUP.md §1, §4)
+- [ ] (Yalnızca `instagram` modu) Meta uygulaması, `IG_USER_ID`, `IG_ACCESS_TOKEN`, `GH_PAT` (SETUP.md §2–3)
 - [ ] `daily-post` workflow'unu `dry_run` işaretli çalıştır; artifact'taki kartlara ve `content.json`'a bak
 - [ ] Dry run'da şunları doğrula:
-  - [ ] Claude çağrısı (`claude -p`, abonelik token'ı) CI'da sorunsuz; ret / `max_tokens` durumunda net hata veriyor
+  - [x] Claude çağrısı (`claude -p`, abonelik token'ı) CI'da çalışıyor (2026-12-04)
   - [ ] Gemini yedek görseli çalışıyor (`gemini-2.5-flash-image`, 3:4 oran, `inlineData` dönüyor) — büyük NASA görseli olmayan bir konuyla en az bir kez zorla
   - [ ] Kartlarda Türkçe karakterler ve fontlar CI'da da doğru
 - [x] Repoyu public yap (Instagram görselleri herkese açık URL'den çeker)
-- [ ] `dry_run` işaretsiz ilk gerçek paylaşımı elle tetikle; Instagram'da ve `history.json` commit'inde kontrol et
-  - Instagram `raw.githubusercontent.com` adresini reddederse: `src/git.ts` → `rawUrl`'i GitHub Pages adresine çevir, Pages'i `main`'den aç
-- [ ] `refresh-ig-token` workflow'unu bir kez elle çalıştır, yeşil olduğunu gör
-- [ ] Repo değişkeni `ENABLE_SCHEDULE=true` → her gün 19:00'da otomatik paylaşım başlar
+- [ ] `dry_run` işaretsiz ilk çalıştırmayı elle tetikle; açılan issue'daki kartları ve caption'ı kontrol et, Instagram'da paylaş
+- [ ] Repo değişkeni `ENABLE_SCHEDULE=true` → her gün 19:00'da yeni issue açılır
 
 ## 2. Sonra yapılabilecek iyileştirmeler (acil değil)
 

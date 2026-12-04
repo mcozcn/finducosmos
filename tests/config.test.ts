@@ -29,3 +29,22 @@ describe("isDryRun", () => {
     expect(isDryRun()).toBe(false);
   });
 });
+
+describe("publishMode", () => {
+  it("defaults to manual and accepts instagram", async () => {
+    const { publishMode } = await import("../src/config.js");
+    const old = process.env.PUBLISH_MODE;
+    try {
+      delete process.env.PUBLISH_MODE;
+      expect(publishMode()).toBe("manual");
+      process.env.PUBLISH_MODE = "";
+      expect(publishMode()).toBe("manual");
+      process.env.PUBLISH_MODE = "instagram";
+      expect(publishMode()).toBe("instagram");
+      process.env.PUBLISH_MODE = "telegram";
+      expect(() => publishMode()).toThrow("PUBLISH_MODE");
+    } finally {
+      if (old === undefined) delete process.env.PUBLISH_MODE; else process.env.PUBLISH_MODE = old;
+    }
+  });
+});

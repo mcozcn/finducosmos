@@ -40,7 +40,7 @@ export async function writeCarousel(args: {
       `NASA SOURCE TEXT:\n${args.source.text}`,
     ];
     if (args.feedback?.length) {
-      parts.push(`A fact checker rejected these sentences as unsupported by the source. Remove or rewrite them using only the source:\n${args.feedback.map((f) => `- ${f}`).join("\n")}`);
+      parts.push(`A fact checker rejected these sentences as unsupported by the source. Drop the claims in them entirely; do not restate the same facts in other words. Fill the space with other facts that the source states plainly:\n${args.feedback.map((f) => `- ${f}`).join("\n")}`);
     }
     if (shapeFeedback.length) {
       parts.push(`Your previous draft broke these format rules. Fix them:\n${shapeFeedback.map((f) => `- ${f}`).join("\n")}`);
@@ -60,6 +60,8 @@ export async function writeCarousel(args: {
   return { ...c, hashtags: c.hashtags.slice(0, HASHTAGS_MAX) };
 }
 
+const MAX_WRITE_ATTEMPTS = 3;
+
 export interface Verification {
   supported: boolean;
   unsupported: string[];
@@ -71,12 +73,15 @@ export async function writeVerifiedCarousel(args: {
   topic: TopicChoice;
   source: SourceMaterial;
 }): Promise<{ content: CarouselContent; verification: Verification }> {
-  let feedback: string[] | undefined;
-  for (let attempt = 1; attempt <= 2; attempt++) {
-    const content = await writeCarousel({ ...args, feedback });
+  // Every rejected sentence stays in the feedback, so a rewrite cannot slip an earlier claim back in.
+  const rejected: string[] = [];
+  let last: string[] = [];
+  for (let attempt = 1; attempt <= MAX_WRITE_ATTEMPTS; attempt++) {
+    const content = await writeCarousel({ ...args, feedback: rejected.length ? [...rejected] : undefined });
     const v = await verifyCarousel({ askJson: args.askJson, content, sourceText: args.source.text });
     if (v.supported) return { content, verification: { supported: true, unsupported: v.unsupported, attempts: attempt } };
-    feedback = v.unsupported;
+    last = v.unsupported;
+    for (const s of v.unsupported) if (!rejected.includes(s)) rejected.push(s);
   }
-  throw new Error(`Carousel failed fact verification twice: ${feedback?.join(" | ")}`);
+  throw new Error(`Carousel failed fact verification ${MAX_WRITE_ATTEMPTS} times: ${last.join(" | ")}`);
 }

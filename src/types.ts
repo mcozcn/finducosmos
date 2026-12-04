@@ -21,9 +21,11 @@ export interface HistoryEntry {
   date: string; // YYYY-MM-DD, Europe/Istanbul
   category: Category;
   title: string;
-  status: "published";
-  mediaId: string;
+  /** published: posted to Instagram by the bot; prepared: handed over in a GitHub issue to post by hand. */
+  status: "published" | "prepared";
+  mediaId?: string;
   permalink?: string;
+  issueUrl?: string;
 }
 
 export interface TopicChoice {

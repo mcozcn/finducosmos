@@ -22,6 +22,12 @@ describe("verifyCarousel", () => {
     expect(user).toContain("- Satürn hakkında kısa bir yazı.");
   });
 
+  it("tells the checker that Turkish number formatting is not a mismatch", async () => {
+    const ask = vi.fn(async (_a: any) => ({ supported: true, unsupported: [] }));
+    await verifyCarousel({ askJson: ask as any, content, sourceText: "s" });
+    expect(ask.mock.calls[0][0].system).toContain("43,2 = 43.2");
+  });
+
   it("passes when the checker says supported with no sentences listed", async () => {
     const ask = vi.fn(async () => ({ supported: true, unsupported: [] }));
     expect(await verifyCarousel({ askJson: ask as any, content, sourceText: "s" })).toEqual({ supported: true, unsupported: [] });

@@ -18,6 +18,13 @@ export function requireEnv(name: string): string {
   return value;
 }
 
+/** "manual" (default): the bot prepares the post in a GitHub issue; "instagram": the bot posts itself. */
+export function publishMode(): "instagram" | "manual" {
+  const v = (process.env.PUBLISH_MODE ?? "").trim() || "manual";
+  if (v !== "instagram" && v !== "manual") throw new Error(`PUBLISH_MODE must be "manual" or "instagram", got "${v}"`);
+  return v;
+}
+
 /** Safe default: anything other than the literal "false" is a dry run. */
 export function isDryRun(): boolean {
   return process.env.DRY_RUN !== "false";

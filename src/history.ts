@@ -31,6 +31,7 @@ export function lastCategory(entries: HistoryEntry[]): Category | null {
   return entries.at(-1)?.category ?? null;
 }
 
+/** True when the day is already handled, whether posted by the bot or prepared for posting by hand. */
 export function isPublished(entries: HistoryEntry[], date: string): boolean {
-  return entries.some((e) => e.date === date && e.status === "published");
+  return entries.some((e) => e.date === date && (e.status === "published" || e.status === "prepared"));
 }

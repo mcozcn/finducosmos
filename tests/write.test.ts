@@ -78,12 +78,18 @@ describe("writeVerifiedCarousel", () => {
     expect((ask.mock.calls[2][0] as any).user).toContain("Buz Satürn'e yağıyor.");
   });
 
-  it("throws when verification fails twice", async () => {
+  it("throws after three failed verifications, keeping every rejected sentence in the feedback", async () => {
     const ask = vi.fn()
       .mockResolvedValueOnce(good)
       .mockResolvedValueOnce({ supported: false, unsupported: ["x"] })
       .mockResolvedValueOnce(good)
-      .mockResolvedValueOnce({ supported: false, unsupported: ["y"] });
-    await expect(writeVerifiedCarousel({ askJson: ask as any, topic, source })).rejects.toThrow("failed fact verification");
+      .mockResolvedValueOnce({ supported: false, unsupported: ["y"] })
+      .mockResolvedValueOnce(good)
+      .mockResolvedValueOnce({ supported: false, unsupported: ["z"] });
+    await expect(writeVerifiedCarousel({ askJson: ask as any, topic, source })).rejects.toThrow("failed fact verification 3 times: z");
+    const third = (ask.mock.calls[4][0] as any).user;
+    expect(third).toContain("- x");
+    expect(third).toContain("- y");
+    expect(third).toContain("do not restate");
   });
 });

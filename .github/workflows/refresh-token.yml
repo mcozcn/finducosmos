@@ -8,7 +8,8 @@ permissions:
 jobs:
   refresh:
     # Cron stays off until the repo variable ENABLE_SCHEDULE is set to "true" (see SETUP.md).
-    if: github.event_name != 'schedule' || vars.ENABLE_SCHEDULE == 'true'
+    # Only needed when the bot posts to Instagram itself (PUBLISH_MODE=instagram).
+    if: github.event_name != 'schedule' || (vars.ENABLE_SCHEDULE == 'true' && vars.PUBLISH_MODE == 'instagram')
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:

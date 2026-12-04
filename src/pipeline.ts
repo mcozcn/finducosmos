@@ -5,12 +5,13 @@ import type { AskJson } from "./claude.js";
 import { todayIstanbul } from "./config.js";
 import { isPublished, lastCategory, loadHistory, recentTitles, saveHistory } from "./history.js";
 import { generateFallbackImage, type ImageModel } from "./imagegen.js";
+import type { IssueClient } from "./github.js";
 import type { InstagramClient } from "./instagram.js";
 import type { NasaClient } from "./nasa.js";
 import type { renderCarousel } from "./render/render.js";
 import { findSource } from "./sources.js";
 import { pickTopic, TopicRuleError } from "./topic.js";
-import type { SourceMaterial, TopicChoice } from "./types.js";
+import { CATEGORY_LABEL_TR, type CarouselContent, type SourceMaterial, type TopicChoice } from "./types.js";
 import { writeVerifiedCarousel } from "./write.js";
 
 export interface PipelineDeps {
@@ -18,7 +19,10 @@ export interface PipelineDeps {
   nasa: NasaClient;
   sizeOf?: (b: Buffer) => { width?: number; height?: number };
   imageModel: ImageModel;
-  instagram: InstagramClient | null; // null allowed in dry run
+  /** instagram: the bot posts; manual: the bot opens a GitHub issue with the cards and caption to post by hand. */
+  publishMode: "instagram" | "manual";
+  instagram: InstagramClient | null; // needed only for a live instagram run
+  issues: IssueClient | null; // needed only for a live manual run
   render: typeof renderCarousel;
   git: {
     commitAndPush(paths: string[], message: string): string;
@@ -33,7 +37,7 @@ export interface PipelineDeps {
 
 const MAX_TOPIC_TRIES = 3;
 
-export async function runDailyPipeline(d: PipelineDeps): Promise<{ status: "skipped" | "dry_run" | "published"; date: string; files: string[] }> {
+export async function runDailyPipeline(d: PipelineDeps): Promise<{ status: "skipped" | "dry_run" | "published" | "prepared"; date: string; files: string[]; issueUrl?: string }> {
   const date = todayIstanbul(d.now);
   const historyPath = join(d.root, "history.json");
   const history = await loadHistory(historyPath);
@@ -85,17 +89,38 @@ export async function runDailyPipeline(d: PipelineDeps): Promise<{ status: "skip
     JSON.stringify({ date, topic, source: { text: source.text, sourceUrl: source.sourceUrl, credit: source.credit }, aiImage, content, verification, caption }, null, 2) + "\n",
   );
 
+  await writeFile(join(outDir, "caption.txt"), caption + "\n");
+
   if (d.dryRun) return { status: "dry_run", date, files };
-  if (!d.instagram) throw new Error("Instagram client missing for a live run");
+  if (d.publishMode === "instagram" && !d.instagram) throw new Error("Instagram client missing for a live run");
+  if (d.publishMode === "manual" && !d.issues) throw new Error("GitHub issue client missing for a manual run");
 
   const relFiles = files.map((f) => `${relDir}/${basename(f)}`);
-  const sha = d.git.commitAndPush([...relFiles, `${relDir}/content.json`], `post: ${date} ${topic.titleTr}`);
+  const sha = d.git.commitAndPush([...relFiles, `${relDir}/content.json`, `${relDir}/caption.txt`], `post: ${date} ${topic.titleTr}`);
   const urls = relFiles.map((p) => d.git.rawUrl(d.repo, sha, p));
   for (const u of urls) await d.git.waitForUrl(u);
 
+  if (d.publishMode === "manual") {
+    const issue = await d.issues!.create(
+      `📸 ${date} · ${topic.titleTr}`,
+      issueBody({ content, topic, caption, urls, sourceUrl: source.sourceUrl, aiImage }),
+    );
+    const entry = { date, category: topic.category, title: topic.titleTr, status: "prepared" as const, issueUrl: issue.url };
+    history.push(entry);
+    try {
+      await saveHistory(historyPath, history);
+      d.git.commitAndPush(["history.json"], `history: ${date} prepared`);
+    } catch (err) {
+      console.error(`::error::Opened ${issue.url} for ${date} but history push failed; add this entry to history.json by hand: ${JSON.stringify(entry)}`);
+      throw err;
+    }
+    console.log(`Ready to post: ${issue.url}`);
+    return { status: "prepared", date, files, issueUrl: issue.url };
+  }
+
   let published: { mediaId: string; permalink?: string };
   try {
-    published = await d.instagram.publishCarousel(urls, caption);
+    published = await d.instagram!.publishCarousel(urls, caption);
   } catch (err) {
     const e = err as { stage?: string; creationId?: string };
     if (e.stage === "publish") {
@@ -115,4 +140,30 @@ export async function runDailyPipeline(d: PipelineDeps): Promise<{ status: "skip
     throw err;
   }
   return { status: "published", date, files };
+}
+
+export function issueBody(p: { content: CarouselContent; topic: TopicChoice; caption: string; urls: string[]; sourceUrl: string; aiImage: boolean }): string {
+  const cards = p.urls.map((u, i) => `**${i + 1}/${p.urls.length}**\n\n![Kart ${i + 1}](${u})`).join("\n\n");
+  return [
+    `**${p.content.title.replace(/\*/g, "")}** · ${CATEGORY_LABEL_TR[p.topic.category]}`,
+    "",
+    "### Nasıl paylaşılır",
+    `1. Aşağıdaki ${p.urls.length} kartı sırayla kaydet (telefonda görsele uzun bas → Kaydet).`,
+    "2. Caption'ı kopyala (kutunun sağ üstündeki kopyala düğmesi).",
+    "3. Instagram → + → Gönderi → kartları 1'den başlayarak sırayla seç → caption'ı yapıştır → Paylaş.",
+    "4. Paylaştıktan sonra bu issue'yu kapat.",
+    ...(p.aiImage ? ["", "> ⚠️ Arka plan görseli yapay zekâ ile üretildi; caption'da bu not zaten var."] : []),
+    "",
+    "### Kartlar",
+    "",
+    cards,
+    "",
+    "### Caption",
+    "",
+    "```text",
+    p.caption,
+    "```",
+    "",
+    `Kaynak: ${p.sourceUrl}`,
+  ].join("\n");
 }
