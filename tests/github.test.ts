@@ -9,7 +9,7 @@ describe("createIssueClient", () => {
     const [url, init] = fetchFn.mock.calls[0];
     expect(url).toBe("https://api.github.com/repos/o/r/issues");
     expect((init.headers as Record<string, string>).authorization).toBe("Bearer T");
-    expect(JSON.parse(String(init.body))).toEqual({ title: "Başlık", body: "Gövde" });
+    expect(JSON.parse(String(init.body))).toEqual({ title: "Başlık", body: "Gövde", assignees: ["o"] });
   });
 
   it("does not retry a 403 (missing issues: write permission)", async () => {
