@@ -1,0 +1,51 @@
+{
+  "date": "2026-12-04",
+  "topic": {
+    "category": "solar_system",
+    "titleTr": "Satürn'ün Kuzey Kutbundaki Dev Altıgen Fırtına",
+    "searchQueryEn": "Saturn hexagon Cassini",
+    "useApod": false
+  },
+  "source": {
+    "text": "Saturn's cloud belts generally move around the planet in a circular path, but one feature is slightly different. The planet's wandering, hexagon-shaped polar jet stream breaks the mold -- a reminder that surprises lurk everywhere in the solar system. This atmospheric feature was first observed by the Voyager mission in the early 1980s, and was dubbed \"the hexagon.\" Cassini's visual and infrared mapping spectrometer was first to spy the hexagon during the mission, since it could see the feature's outline while the pole was still immersed in wintry darkness. The hexagon became visible to Cassini's imaging cameras as sunlight returned to the northern hemisphere. This view looks toward the northern hemisphere of Saturn -- in summer when this view was acquired -- from above 65 degrees north latitude. The image was taken with the Cassini spacecraft wide-angle camera on June 28, 2017 using a spectral filter which preferentially admits wavelengths of near-infrared light centered at 752 nanometers. The view was acquired at a distance of approximately 536,000 miles (862,000 kilometers) from Saturn. Image scale is 32 miles (52 kilometers) per pixel. The Cassini spacecraft ended its mission on Sept. 15, 2017. https://photojournal.jpl.nasa.gov/catalog/PIA21348",
+    "sourceUrl": "https://images.nasa.gov/details/PIA21348",
+    "credit": "NASA/JPL-Caltech/Space Science Institute"
+  },
+  "content": {
+    "title": "Satürn'ün kutbunda *altıgen* şekilli bir jet akımı var",
+    "slides": [
+      {
+        "heading": "Kalıbı kıran bir akım 🪐",
+        "body": "Satürn'ün bulut kuşakları genellikle gezegenin çevresinde dairesel bir yolda ilerler. Ama kuzey kutbundaki gezgin jet akımı altıgen şeklindedir!"
+      },
+      {
+        "heading": "İlk kez Voyager gördü 🔭",
+        "body": "Bu atmosfer yapısı ilk kez 1980'lerin başında Voyager görevi tarafından gözlendi ve kısaca \"altıgen\" diye adlandırıldı."
+      },
+      {
+        "heading": "Cassini karanlıkta bile seçti 🌑",
+        "body": "Cassini'nin spektrometresi, kutup kış karanlığındayken altıgenin hatlarını gördü. Güneş ışığı geri döndüğünde kameralar da onu görebildi."
+      }
+    ],
+    "caption": "Gezegenler hep düzenli şekiller mi çizer? Satürn bu soruya şaşırtıcı bir yanıt veriyor. 🪐\n\nSatürn'ün bulut kuşakları genellikle dairesel bir yol izler. Kuzey kutbundaki gezgin jet akımı ise altıgen şeklindedir. NASA'ya göre bu, Güneş Sistemi'nin her köşesinde sürprizler olabileceğini hatırlatıyor.\n\nBu görüntü Cassini uzay aracının geniş açılı kamerasıyla 28 Haziran 2017'de çekildi. Fotoğraf, o sırada yaz yaşayan kuzey yarımküreye 65 derece kuzey enleminin üzerinden bakıyor. Çekimde, merkezi 752 nanometre olan yakın kızılötesi ışığı geçiren bir filtre kullanıldı. Cassini, Satürn'den yaklaşık 862.000 kilometre uzaktaydı ve görüntüde her piksel yaklaşık 52 kilometreye karşılık geliyor.\n\nCassini görevini 15 Eylül 2017'de tamamladı. Sence Güneş Sistemi'nde bizi bekleyen başka hangi sürprizler var? Yorumlarda buluşalım!",
+    "hashtags": [
+      "Satürn",
+      "Saturn",
+      "UzayBilimi",
+      "Astronomi",
+      "Cassini",
+      "Voyager",
+      "NASA",
+      "SaturnHexagon",
+      "Gezegenler",
+      "SpaceExploration",
+      "GüneşSistemi"
+    ]
+  },
+  "verification": {
+    "supported": true,
+    "unsupported": [],
+    "attempts": 1
+  },
+  "caption": "Gezegenler hep düzenli şekiller mi çizer? Satürn bu soruya şaşırtıcı bir yanıt veriyor. 🪐\n\nSatürn'ün bulut kuşakları genellikle dairesel bir yol izler. Kuzey kutbundaki gezgin jet akımı ise altıgen şeklindedir. NASA'ya göre bu, Güneş Sistemi'nin her köşesinde sürprizler olabileceğini hatırlatıyor.\n\nBu görüntü Cassini uzay aracının geniş açılı kamerasıyla 28 Haziran 2017'de çekildi. Fotoğraf, o sırada yaz yaşayan kuzey yarımküreye 65 derece kuzey enleminin üzerinden bakıyor. Çekimde, merkezi 752 nanometre olan yakın kızılötesi ışığı geçiren bir filtre kullanıldı. Cassini, Satürn'den yaklaşık 862.000 kilometre uzaktaydı ve görüntüde her piksel yaklaşık 52 kilometreye karşılık geliyor.\n\nCassini görevini 15 Eylül 2017'de tamamladı. Sence Güneş Sistemi'nde bizi bekleyen başka hangi sürprizler var? Yorumlarda buluşalım!\n📷 NASA/JPL-Caltech/Space Science Institute\nKaynak: https://images.nasa.gov/details/PIA21348\nKaydet & takip et → @finducosmos\n\n#uzay #astronomi #space #nasa #evren #Satürn #Saturn #UzayBilimi #Cassini #Voyager #SaturnHexagon #Gezegenler #SpaceExploration #GüneşSistemi"
+}
