@@ -1,18 +1,25 @@
-import { readFile, writeFile } from "node:fs/promises";
+import { readFile, rename, writeFile } from "node:fs/promises";
 import { HISTORY_WINDOW } from "./config.js";
 import type { Category, HistoryEntry } from "./types.js";
 
 export async function loadHistory(path: string): Promise<HistoryEntry[]> {
+  let text: string;
   try {
-    return JSON.parse(await readFile(path, "utf8")) as HistoryEntry[];
+    text = await readFile(path, "utf8");
   } catch (err) {
     if ((err as NodeJS.ErrnoException).code === "ENOENT") return [];
     throw err;
   }
+  const data: unknown = JSON.parse(text);
+  if (!Array.isArray(data)) throw new Error(`${path} must hold a JSON array of entries`);
+  return data as HistoryEntry[];
 }
 
 export async function saveHistory(path: string, entries: HistoryEntry[]): Promise<void> {
-  await writeFile(path, JSON.stringify(entries, null, 2) + "\n", "utf8");
+  // Write beside the target, then rename: a crash mid-write cannot leave a truncated history.
+  const tmp = `${path}.${process.pid}.tmp`;
+  await writeFile(tmp, JSON.stringify(entries, null, 2) + "\n", "utf8");
+  await rename(tmp, path);
 }
 
 /** Entries are appended chronologically; newest is last. */

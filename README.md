@@ -11,5 +11,5 @@ Kurulum: [SETUP.md](SETUP.md) · Tasarım: [docs/superpowers/specs](docs/superpo
 ```bash
 npm ci && npx playwright install chromium
 npm test
-DRY_RUN=true GITHUB_REPOSITORY=mcozcn/finducosmos ANTHROPIC_API_KEY=… GEMINI_API_KEY=… NASA_API_KEY=… npm run post
+DRY_RUN=true ANTHROPIC_API_KEY=… GEMINI_API_KEY=… NASA_API_KEY=… npm run post
 ```

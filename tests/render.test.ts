@@ -1,7 +1,7 @@
-import { describe, it, expect } from "vitest";
-import { mkdtemp, readFile, stat } from "node:fs/promises";
+import { describe, it, expect, afterEach } from "vitest";
+import { mkdtemp, readFile, rm, stat } from "node:fs/promises";
 import { tmpdir } from "node:os";
-import { join } from "node:path";
+import { basename, join } from "node:path";
 import { imageSize } from "image-size";
 import { escapeHtml, emphasize, slideHtml, type RenderInput } from "../src/render/editorial.js";
 import { renderCarousel } from "../src/render/render.js";
@@ -36,6 +36,11 @@ describe("editorial html", () => {
     expect(h).toContain("AI görseli");
   });
 
+  it("info slide strip carries the AI badge only for AI images", () => {
+    expect(slideHtml("info", input, 1, 4)).toMatch(/<div class="strip"><div class="badge">AI görseli<\/div><\/div>/);
+    expect(slideHtml("info", { ...input, aiImage: false }, 1, 4)).not.toContain("AI görseli");
+  });
+
   it("info slide uses roman numerals", () => {
     expect(slideHtml("info", input, 2, 4)).toContain("ii.");
   });
@@ -56,10 +61,13 @@ describe("editorial html", () => {
 });
 
 describe("renderCarousel", () => {
+  let dir = "";
+  afterEach(async () => { if (dir) await rm(dir, { recursive: true, force: true }); });
+
   it("renders cover + info slides + closing as 1080x1350 JPEGs under 8MB", async () => {
-    const dir = await mkdtemp(join(tmpdir(), "fc-render-"));
+    dir = await mkdtemp(join(tmpdir(), "fc-render-"));
     const files = await renderCarousel(input, dir);
-    expect(files.map((f) => f.split("/").pop())).toEqual(["01.jpg", "02.jpg", "03.jpg", "04.jpg"]);
+    expect(files.map((f) => basename(f))).toEqual(["01.jpg", "02.jpg", "03.jpg", "04.jpg"]);
     for (const f of files) {
       const buf = await readFile(f);
       expect(imageSize(buf)).toMatchObject({ width: 1080, height: 1350, type: "jpg" });

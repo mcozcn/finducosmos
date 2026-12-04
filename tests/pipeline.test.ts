@@ -1,14 +1,21 @@
-import { describe, it, expect, vi } from "vitest";
-import { mkdtemp, readFile, writeFile } from "node:fs/promises";
+import { describe, it, expect, vi, beforeEach, afterEach } from "vitest";
+import { mkdtemp, readFile, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { runDailyPipeline, type PipelineDeps } from "../src/pipeline.js";
 
 const NOW = new Date("2026-11-21T16:00:00Z"); // 19:00 Istanbul
-const content = { title: "Başlık *x*", slides: [{ body: "a" }, { body: "b" }], caption: "c", hashtags: ["uzay"] };
+const content = { title: "Başlık *x*", slides: [{ body: "a" }, { body: "b" }], caption: "c", hashtags: ["uzay", "a", "b", "c", "d", "e", "f", "g"] };
+const roots: string[] = [];
+beforeEach(() => { vi.spyOn(console, "warn").mockImplementation(() => {}); });
+afterEach(async () => {
+  vi.restoreAllMocks();
+  await Promise.all(roots.splice(0).map((r) => rm(r, { recursive: true, force: true })));
+});
 
 async function deps(over: Partial<PipelineDeps> = {}): Promise<PipelineDeps & { root: string }> {
   const root = await mkdtemp(join(tmpdir(), "fc-pipe-"));
+  roots.push(root);
   await writeFile(join(root, "history.json"), "[]");
   let topicCalls = 0;
   const askJson = vi.fn(async ({ schema }: any) => {
@@ -131,9 +138,66 @@ describe("runDailyPipeline", () => {
   it("tries a new topic when NASA has no source text, up to 3 times", async () => {
     const d = await deps();
     (d.nasa.search as any).mockResolvedValue([]);
-    await expect(runDailyPipeline(d)).rejects.toThrow("No NASA source found after 3 topics");
+    await expect(runDailyPipeline(d)).rejects.toThrow("No usable topic after 3 tries");
     expect(d.nasa.search).toHaveBeenCalledTimes(3);
     const topicPrompts = (d.askJson as any).mock.calls.map((c: any) => c[0]).filter((a: any) => Object.keys(a.schema.shape).includes("searchQueryEn")).map((a: any) => a.user);
     expect(topicPrompts[1]).toContain("Satürn 1");
+  });
+});
+
+describe("runDailyPipeline topic retries", () => {
+  const topicCalls = (d: PipelineDeps) =>
+    (d.askJson as any).mock.calls.map((c: any) => c[0]).filter((a: any) => Object.keys(a.schema.shape).includes("searchQueryEn"));
+
+  it("asks for another topic when the model repeats a recent title, and excludes it", async () => {
+    const d = await deps();
+    await writeFile(join(d.root, "history.json"), JSON.stringify([{ date: "2026-11-20", category: "scale", title: "Satürn 1", status: "published", mediaId: "M0" }]));
+    const r = await runDailyPipeline(d);
+    expect(r.status).toBe("published");
+    const prompts = topicCalls(d);
+    expect(prompts).toHaveLength(2);
+    expect(JSON.parse(await readFile(join(d.root, "history.json"), "utf8")).at(-1).title).toBe("Satürn 2");
+  });
+
+  it("gives up after 3 rule-breaking topics and lists why", async () => {
+    const d = await deps();
+    await writeFile(join(d.root, "history.json"), JSON.stringify([{ date: "2026-11-20", category: "solar_system", title: "x", status: "published", mediaId: "M0" }]));
+    const err = await runDailyPipeline(d).catch((e) => e);
+    expect(err.message).toContain("No usable topic after 3 tries");
+    expect(err.message).toContain("same category as yesterday");
+    expect(topicCalls(d)).toHaveLength(3);
+  });
+
+  it("does not offer APOD again after its image turned out too small", async () => {
+    const d = await deps();
+    (d.nasa.apod as any).mockResolvedValue({ date: "2026-11-21", title: "Tiny Nebula", explanation: "x".repeat(300), url: "https://apod/small.jpg", media_type: "image" });
+    let n = 0;
+    (d.askJson as any).mockImplementation(async ({ schema }: any) => {
+      const keys = Object.keys(schema.shape);
+      if (keys.includes("searchQueryEn")) {
+        n++;
+        return n === 1
+          ? { category: "apod", titleTr: "Minik Bulutsu", searchQueryEn: "nebula", useApod: true }
+          : { category: "solar_system", titleTr: "Satürn", searchQueryEn: "saturn", useApod: false };
+      }
+      if (keys.includes("slides")) return content;
+      return { supported: true, unsupported: [] };
+    });
+    (d as any).sizeOf = (b: Buffer) => (b.toString() === "apod" ? { width: 600, height: 400 } : { width: 2000, height: 2000 });
+    (d.nasa.download as any).mockImplementation(async (u: string) => Buffer.from(u.includes("apod") ? "apod" : "img"));
+    const r = await runDailyPipeline(d);
+    expect(r.status).toBe("published");
+    const prompts = topicCalls(d).map((a: any) => a.user);
+    expect(prompts[0]).toContain("Tiny Nebula");
+    expect(prompts[1]).not.toContain("Tiny Nebula");
+    expect(prompts[1]).toContain("useApod must be false");
+    expect(d.imageModel.generate).not.toHaveBeenCalled();
+  });
+
+  it("rethrows errors that are not topic rule breaks without retrying", async () => {
+    const d = await deps();
+    (d.askJson as any).mockRejectedValueOnce(new Error("Claude refused (cyber)"));
+    await expect(runDailyPipeline(d)).rejects.toThrow("Claude refused");
+    expect(topicCalls(d)).toHaveLength(1);
   });
 });

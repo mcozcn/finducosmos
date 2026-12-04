@@ -1,6 +1,6 @@
 # Yapılacaklar
 
-Kod `main`'de hazır (59/59 test). Aşağıdakiler canlıya geçiş ve sonraki iyileştirmeler.
+Kod `main`'de hazır (92/92 test). Aşağıdakiler canlıya geçiş ve sonraki iyileştirmeler.
 Ayrıntılı adımlar: [SETUP.md](SETUP.md) · Plan: [docs/superpowers/plans](docs/superpowers/plans/2026-11-20-daily-space-carousel.md)
 
 ## 1. Canlıya geçiş (sırayla)
@@ -22,19 +22,21 @@ Ayrıntılı adımlar: [SETUP.md](SETUP.md) · Plan: [docs/superpowers/plans](do
 
 ## 2. Sonra yapılabilecek iyileştirmeler (acil değil)
 
-Son incelemede "bekleyebilir" olarak işaretlenenler. Hiçbiri yanlış paylaşıma yol açmaz; çoğu sadece o günü kırmızı yapar.
+Son incelemede "bekleyebilir" olarak işaretlenenler. Hepsi yapıldı (2026-12-04).
 
-- [ ] `pickTopic` kural ihlalinde (tekrar eden başlık vb.) günü düşürmek yerine 3 konu denemesi döngüsüne dahil et
-- [ ] Slayt sayısı / 180 karakter hatasını da doğrulama gibi bir kez yeniden yazdır
-- [ ] `withRetry`: 4xx gibi kalıcı hataları tekrar deneme; Gemini güvenlik engelinde sebebi (`finishReason`) hataya ekle
-- [ ] Atlanan NASA adayları için `console.warn` ile log
-- [ ] `stripHtml` HTML entity'lerini (`&amp;`, `&#39;`) çözsün
-- [ ] NASA asset eşleşmesi büyük/küçük harf duyarsız olsun (`.JPG`), `~large` önce denensin (bant genişliği)
-- [ ] APOD seçilip görseli küçük çıkarsa Gemini'ye düşmek yerine APOD'u aday dışı bırak
-- [ ] Caption gövdesindeki `#etiket`leri de 30 sınırına say; hashtag sayısını 8–12'ye zorla
-- [ ] `history.json` atomik yazılsın (geçici dosya + rename) ve okurken dizi olduğu doğrulansın
-- [ ] Render'da fontların gerçekten yüklendiğini `document.fonts.check` ile doğrula
-- [ ] "AI görseli" rozetini bilgi slaytındaki şeride de ekle
-- [ ] Yerel dry run `GITHUB_REPOSITORY` istemesin; aynı gün tekrar çalışmada "nothing to commit" durumunu tolere et
-- [ ] `package.json`'a `engines: { node: ">=24" }` ekle
-- [ ] Test boşlukları: `verifyCarousel` için doğrudan test, publish'te ağ/zaman aşımı hatası testi, test geçici klasörlerini temizleme
+Notlar: hashtag sayısı 8–12 dışındaysa bir kez yeniden yazdırılır; yine tutmazsa fazlası kırpılır, gün düşmez. Windows'ta testlerin geçmesi için pipeline'daki yol ayırıcı hatası da düzeltildi.
+
+- [x] `pickTopic` kural ihlalinde (tekrar eden başlık vb.) günü düşürmek yerine 3 konu denemesi döngüsüne dahil et
+- [x] Slayt sayısı / 180 karakter hatasını da doğrulama gibi bir kez yeniden yazdır
+- [x] `withRetry`: 4xx gibi kalıcı hataları tekrar deneme; Gemini güvenlik engelinde sebebi (`finishReason`) hataya ekle
+- [x] Atlanan NASA adayları için `console.warn` ile log
+- [x] `stripHtml` HTML entity'lerini (`&amp;`, `&#39;`) çözsün
+- [x] NASA asset eşleşmesi büyük/küçük harf duyarsız olsun (`.JPG`), `~large` önce denensin (bant genişliği)
+- [x] APOD seçilip görseli küçük çıkarsa Gemini'ye düşmek yerine APOD'u aday dışı bırak
+- [x] Caption gövdesindeki `#etiket`leri de 30 sınırına say; hashtag sayısını 8–12'ye zorla
+- [x] `history.json` atomik yazılsın (geçici dosya + rename) ve okurken dizi olduğu doğrulansın
+- [x] Render'da fontların gerçekten yüklendiğini `document.fonts.check` ile doğrula
+- [x] "AI görseli" rozetini bilgi slaytındaki şeride de ekle
+- [x] Yerel dry run `GITHUB_REPOSITORY` istemesin; aynı gün tekrar çalışmada "nothing to commit" durumunu tolere et
+- [x] `package.json`'a `engines: { node: ">=24" }` ekle
+- [x] Test boşlukları: `verifyCarousel` için doğrudan test, publish'te ağ/zaman aşımı hatası testi, test geçici klasörlerini temizleme

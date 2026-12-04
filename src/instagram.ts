@@ -1,5 +1,5 @@
 import { IG_API_VERSION } from "./config.js";
-import { withRetry } from "./retry.js";
+import { httpError, withRetry } from "./retry.js";
 
 export interface InstagramClient {
   publishCarousel(imageUrls: string[], caption: string): Promise<{ mediaId: string; permalink?: string }>;
@@ -27,13 +27,17 @@ export function createInstagramClient(opts: {
           ? await fetchFn(`${url}?${new URLSearchParams(all)}`, { signal })
           : await fetchFn(url, { method: "POST", body: new URLSearchParams(all), signal });
       const text = await res.text();
-      let json: T & { error?: { message?: string } };
+      let json: T & { error?: { message?: string; is_transient?: boolean } };
       try {
         json = JSON.parse(text);
       } catch {
-        throw new Error(`Instagram ${label}: HTTP ${res.status}`);
+        throw httpError(`Instagram ${label}: HTTP ${res.status}`, res.status);
       }
-      if (!res.ok || json.error) throw new Error(`Instagram ${label}: ${json.error?.message ?? `HTTP ${res.status}`}`);
+      if (!res.ok || json.error) {
+        // Graph API marks errors worth retrying with is_transient, whatever the HTTP code.
+        const transient = json.error?.is_transient;
+        throw httpError(`Instagram ${label}: ${json.error?.message ?? `HTTP ${res.status}`}`, res.status, transient === undefined ? undefined : !transient);
+      }
       return json;
     }, { label: `Instagram ${label}`, baseMs: 2000, attempts });
   }

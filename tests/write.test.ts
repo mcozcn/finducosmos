@@ -7,7 +7,7 @@ const source: SourceMaterial = { text: "Saturn's rings are made of ice.", source
 const good: CarouselContent = {
   title: "Satürn'ün halkaları *yavaşça* yok oluyor",
   slides: [{ body: "Halkalar buzdan oluşur." }, { body: "Buz Satürn'e yağıyor." }],
-  caption: "Satürn hakkında.", hashtags: ["uzay", "saturn"],
+  caption: "Satürn hakkında.", hashtags: ["uzay", "saturn", "halka", "gezegen", "nasa", "cassini", "buz", "evren"],
 };
 
 describe("writeCarousel", () => {
@@ -20,11 +20,39 @@ describe("writeCarousel", () => {
     expect(user).toContain("Buz Satürn'e yağıyor.");
   });
 
-  it("rejects slide counts outside 2-3 and bodies over 180 chars", async () => {
+  it("rejects slide counts outside 2-3 and bodies over 180 chars after one rewrite", async () => {
     const one = vi.fn(async (_args: any) => ({ ...good, slides: [{ body: "a" }] }));
     await expect(writeCarousel({ askJson: one as any, topic, source })).rejects.toThrow("2-3 slides");
+    expect(one).toHaveBeenCalledTimes(2);
     const long = vi.fn(async (_args: any) => ({ ...good, slides: [{ body: "a".repeat(181) }, { body: "b" }] }));
     await expect(writeCarousel({ askJson: long as any, topic, source })).rejects.toThrow("180");
+    expect(long).toHaveBeenCalledTimes(2);
+  });
+
+  it("asks for one rewrite naming the broken rule, and accepts a fixed draft", async () => {
+    const ask = vi.fn()
+      .mockResolvedValueOnce({ ...good, slides: [{ body: "a".repeat(200) }, { body: "b" }] })
+      .mockResolvedValueOnce(good);
+    await expect(writeCarousel({ askJson: ask as any, topic, source })).resolves.toEqual(good);
+    expect((ask.mock.calls[1][0] as any).user).toContain("exceeds 180 characters");
+  });
+
+  it("asks once for 8-12 hashtags, then trims extras instead of failing", async () => {
+    const many = Array.from({ length: 20 }, (_, i) => `t${i}`);
+    const ask = vi.fn(async (_args: any) => ({ ...good, hashtags: many }));
+    const warn = vi.spyOn(console, "warn").mockImplementation(() => {});
+    const c = await writeCarousel({ askJson: ask as any, topic, source });
+    expect(ask).toHaveBeenCalledTimes(2);
+    expect((ask.mock.calls[1][0] as any).user).toContain("Hashtags must be 8-12");
+    expect(c.hashtags).toHaveLength(12);
+    warn.mockRestore();
+  });
+
+  it("accepts too few hashtags after the rewrite (core tags are added by the caption)", async () => {
+    const ask = vi.fn(async (_args: any) => ({ ...good, hashtags: ["uzay"] }));
+    const warn = vi.spyOn(console, "warn").mockImplementation(() => {});
+    await expect(writeCarousel({ askJson: ask as any, topic, source })).resolves.toMatchObject({ hashtags: ["uzay"] });
+    warn.mockRestore();
   });
 });
 

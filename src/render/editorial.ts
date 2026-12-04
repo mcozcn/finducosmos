@@ -52,7 +52,8 @@ const STYLE = `
   .heading{font:500 30px/1.2 'Inter Tight';letter-spacing:.14em;text-transform:uppercase;color:#f1d7a6}
   .body{font:400 64px/1.28 'Instrument Serif';padding-right:16px}
   .body.long{font-size:54px}
-  .strip{flex:1;min-height:160px;border-radius:8px;background:center/cover no-repeat url("bg.jpg")}
+  .strip{position:relative;flex:1;min-height:160px;border-radius:8px;background:center/cover no-repeat url("bg.jpg")}
+  .strip .badge{top:16px;right:16px;font-size:22px;padding:10px 14px}
   .close-title{position:absolute;left:64px;right:64px;top:420px;font:400 132px/1.0 'Instrument Serif'}
   .close-sub{position:absolute;left:64px;right:64px;top:720px;font:400 40px/1.4 'Inter Tight';color:rgba(255,255,255,.86)}
 `;
@@ -83,7 +84,7 @@ export function slideHtml(kind: "cover" | "info" | "closing", input: RenderInput
         <div class="num">${ROMAN[index - 1]}.</div>
         ${slide.heading ? `<div class="heading">${escapeHtml(slide.heading)}</div>` : ""}
         <div class="body${slide.body.length > BODY_LONG_CHARS ? " long" : ""}">${emphasize(slide.body)}</div>
-        <div class="strip"></div>
+        <div class="strip">${input.aiImage ? `<div class="badge">AI görseli</div>` : ""}</div>
       </div>
       <div class="rule"></div>
       <div class="foot"><span>Görsel: ${credit}</span><span>→</span></div>`);

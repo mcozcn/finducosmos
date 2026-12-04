@@ -15,7 +15,8 @@ const result = await runDailyPipeline({
   instagram: dryRun ? null : createInstagramClient({ userId: requireEnv("IG_USER_ID"), token: requireEnv("IG_ACCESS_TOKEN") }),
   render: renderCarousel,
   git: { commitAndPush, rawUrl, waitForUrl: (u) => waitForUrl(u) },
-  repo: requireEnv("GITHUB_REPOSITORY"),
+  // A dry run never builds image URLs, so a local run does not need the Actions variable.
+  repo: dryRun ? (process.env.GITHUB_REPOSITORY ?? "local/dry-run") : requireEnv("GITHUB_REPOSITORY"),
   now: new Date(),
   root: process.cwd(),
   dryRun,

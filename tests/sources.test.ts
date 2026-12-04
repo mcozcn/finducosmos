@@ -1,6 +1,6 @@
-import { describe, it, expect, vi } from "vitest";
+import { describe, it, expect, vi, beforeEach, afterEach } from "vitest";
 import { readFileSync } from "node:fs";
-import { findSource, stripHtml } from "../src/sources.js";
+import { findSource, imageCandidates, stripHtml } from "../src/sources.js";
 import { createNasaClient, type Apod, type NasaClient } from "../src/nasa.js";
 import type { TopicChoice } from "../src/types.js";
 
@@ -25,9 +25,27 @@ function fakeNasa(over: Partial<NasaClient> = {}): NasaClient {
 const topic = (o: Partial<TopicChoice> = {}): TopicChoice =>
   ({ category: "solar_system", titleTr: "Satürn", searchQueryEn: "saturn rings", useApod: false, ...o });
 
+beforeEach(() => { vi.spyOn(console, "warn").mockImplementation(() => {}); });
+afterEach(() => { vi.restoreAllMocks(); });
+
 describe("stripHtml", () => {
   it("removes tags and collapses whitespace", () => {
     expect(stripHtml("<p>Hello <b>world</b></p>\n\n x")).toBe("Hello world x");
+  });
+
+  it("decodes named and numeric HTML entities, leaving unknown ones", () => {
+    expect(stripHtml("Rock &amp; ice&#39;s &quot;rings&quot;&nbsp;&#x2013; &#8212; &copy;")).toBe(`Rock & ice's "rings" – — &copy;`);
+  });
+
+  it("keeps an escaped tag as text instead of stripping it", () => {
+    expect(stripHtml("a &lt;b&gt; c")).toBe("a <b> c");
+  });
+});
+
+describe("imageCandidates", () => {
+  it("tries ~large before ~orig, case-insensitively, and ignores other sizes", () => {
+    expect(imageCandidates(["https://x/a~thumb.jpg", "https://x/a~ORIG.JPG", "https://x/a~large.jpeg", "https://x/a~orig.tif"]))
+      .toEqual(["https://x/a~large.jpeg", "https://x/a~ORIG.JPG"]);
   });
 });
 
@@ -41,14 +59,31 @@ describe("findSource", () => {
     expect(nasa.download).toHaveBeenCalledWith(apod.hdurl);
   });
 
-  it("skips results whose description is under 200 chars and prefers ~orig", async () => {
+  it("skips results whose description is under 200 chars and takes ~large when it is big enough", async () => {
     const nasa = fakeNasa();
     const s = await findSource(topic(), { nasa, apod: null, sizeOf });
     expect(s?.text.startsWith("Saturn's rings are made")).toBe(true);
     expect(s?.credit).toBe("NASA/JPL-Caltech/Space Science Institute");
     expect(s?.sourceUrl).toBe("https://images.nasa.gov/details/PIA21046");
-    expect(nasa.download).toHaveBeenCalledWith("https://x/a~orig.jpg");
+    expect(nasa.download).toHaveBeenCalledTimes(1);
+    expect(nasa.download).toHaveBeenCalledWith("https://x/a~large.jpg");
     expect(s?.image).toBe(bigJpeg);
+  });
+
+  it("falls back to ~orig when ~large is too small", async () => {
+    const download = vi.fn(async (u: string) => (u.includes("~large") ? smallJpeg : bigJpeg));
+    const nasa = fakeNasa({ download });
+    const s = await findSource(topic(), { nasa, apod: null, sizeOf });
+    expect(download.mock.calls.map((c) => c[0])).toEqual(["https://x/a~large.jpg", "https://x/a~orig.jpg"]);
+    expect(s?.image).toBe(bigJpeg);
+  });
+
+  it("warns about each skipped candidate", async () => {
+    const nasa = fakeNasa({ download: vi.fn(async () => smallJpeg) });
+    await findSource(topic(), { nasa, apod: null, sizeOf });
+    const warned = (console.warn as any).mock.calls.map((c: any) => String(c[0])).join("\n");
+    expect(warned).toContain("PIA21046");
+    expect(warned).toContain("AI image");
   });
 
   it("keeps the text but returns image null when every image is too small", async () => {
@@ -105,20 +140,21 @@ describe("findSource resilience", () => {
     expect(s?.image).toBe(bigJpeg);
   });
 
-  it("keeps APOD text with image null when the APOD download throws", async () => {
+  it("drops APOD (returns null) when its download throws", async () => {
     const nasa = fakeNasa({ download: vi.fn(async () => { throw new Error("HTTP 500"); }) });
-    const s = await findSource(topic({ useApod: true, category: "apod" }), { nasa, apod, sizeOf });
-    expect(s?.text).toContain("stellar nursery");
-    expect(s?.image).toBeNull();
+    expect(await findSource(topic({ useApod: true, category: "apod" }), { nasa, apod, sizeOf })).toBeNull();
   });
 
-  it("skips a video APOD and uses the NASA Image Library search path", async () => {
+  it("drops APOD (returns null) instead of falling back to AI when its image is small", async () => {
+    const nasa = fakeNasa({ download: vi.fn(async () => smallJpeg) });
+    expect(await findSource(topic({ useApod: true, category: "apod" }), { nasa, apod, sizeOf })).toBeNull();
+    expect(nasa.search).not.toHaveBeenCalled();
+  });
+
+  it("returns null for an APOD topic when today's APOD is a video", async () => {
     const nasa = fakeNasa();
     const videoApod = { ...apod, media_type: "video" };
-    const s = await findSource(topic({ useApod: true, category: "apod" }), { nasa, apod: videoApod, sizeOf });
-    expect(nasa.download).not.toHaveBeenCalledWith(apod.hdurl);
-    expect(nasa.download).not.toHaveBeenCalledWith(apod.url);
-    expect(nasa.search).toHaveBeenCalledWith("saturn rings");
-    expect(s?.sourceUrl).toBe("https://images.nasa.gov/details/PIA21046");
+    expect(await findSource(topic({ useApod: true, category: "apod" }), { nasa, apod: videoApod, sizeOf })).toBeNull();
+    expect(nasa.download).not.toHaveBeenCalled();
   });
 });

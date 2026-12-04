@@ -8,8 +8,26 @@ const MAX_CANDIDATES = 10;
 
 type SizeOf = (b: Buffer) => { width?: number; height?: number };
 
+const NAMED_ENTITIES: Record<string, string> = { amp: "&", lt: "<", gt: ">", quot: '"', apos: "'", nbsp: " " };
+
+export function decodeEntities(s: string): string {
+  return s.replace(/&(#x[0-9a-f]+|#\d+|[a-z]+);/gi, (whole, name: string) => {
+    if (name[0] === "#") {
+      const code = name[1].toLowerCase() === "x" ? parseInt(name.slice(2), 16) : parseInt(name.slice(1), 10);
+      return code > 0 && code <= 0x10ffff ? String.fromCodePoint(code) : whole;
+    }
+    return NAMED_ENTITIES[name.toLowerCase()] ?? whole;
+  });
+}
+
 export function stripHtml(s: string): string {
-  return s.replace(/<[^>]*>/g, " ").replace(/\s+/g, " ").trim();
+  return decodeEntities(s.replace(/<[^>]*>/g, " ")).replace(/\s+/g, " ").trim();
+}
+
+/** Smallest first: ~large is usually enough and much lighter than ~orig. */
+export function imageCandidates(urls: string[]): string[] {
+  const pick = (re: RegExp) => urls.find((u) => re.test(u));
+  return [pick(/~large\.jpe?g$/i), pick(/~orig\.jpe?g$/i)].filter((u): u is string => u !== undefined);
 }
 
 function bigEnough(buf: Buffer, sizeOf: SizeOf): boolean {
@@ -32,14 +50,20 @@ export async function findSource(
 ): Promise<SourceMaterial | null> {
   const sizeOf = deps.sizeOf ?? ((b: Buffer) => imageSize(b));
 
-  if (topic.useApod && deps.apod?.media_type === "image") {
+  if (topic.useApod) {
     const a = deps.apod;
-    let img: Buffer | null = null;
+    if (a?.media_type !== "image") return null;
+    // APOD is chosen for its picture: without a big enough one, drop it rather than invent an AI image.
+    let img: Buffer;
     try {
-      const downloaded = await deps.nasa.download(a.hdurl ?? a.url);
-      img = bigEnough(downloaded, sizeOf) ? downloaded : null;
-    } catch {
-      img = null; // keep the APOD text even when its image cannot be fetched
+      img = await deps.nasa.download(a.hdurl ?? a.url);
+    } catch (err) {
+      console.warn(`APOD image could not be downloaded: ${(err as Error).message}`);
+      return null;
+    }
+    if (!bigEnough(img, sizeOf)) {
+      console.warn(`APOD image is smaller than ${MIN_SHORT_EDGE}px on its short edge; skipping APOD`);
+      return null;
     }
     return {
       text: stripHtml(a.explanation),
@@ -62,15 +86,27 @@ export async function findSource(
   });
 
   for (const it of items) {
+    let urls: string[];
     try {
-      const urls = await deps.nasa.assetUrls(it.assetManifestUrl);
-      const best = urls.find((u) => u.includes("~orig.jpg")) ?? urls.find((u) => u.includes("~large.jpg"));
-      if (!best) continue;
-      const img = await deps.nasa.download(best);
-      if (bigEnough(img, sizeOf)) return toSource(it, img);
-    } catch {
-      // This candidate's manifest or image is unusable; try the next one.
+      urls = imageCandidates(await deps.nasa.assetUrls(it.assetManifestUrl));
+    } catch (err) {
+      console.warn(`NASA ${it.nasaId}: asset manifest unusable (${(err as Error).message})`);
+      continue;
+    }
+    if (urls.length === 0) {
+      console.warn(`NASA ${it.nasaId}: no ~large/~orig JPEG in the manifest`);
+      continue;
+    }
+    for (const url of urls) {
+      try {
+        const img = await deps.nasa.download(url);
+        if (bigEnough(img, sizeOf)) return toSource(it, img);
+        console.warn(`NASA ${it.nasaId}: ${url.split("/").pop()} is smaller than ${MIN_SHORT_EDGE}px`);
+      } catch (err) {
+        console.warn(`NASA ${it.nasaId}: download failed (${(err as Error).message})`);
+      }
     }
   }
+  console.warn(`No NASA image of ${MIN_SHORT_EDGE}px+ for "${topic.searchQueryEn}"; the slides will use an AI image`);
   return toSource(items[0], null);
 }

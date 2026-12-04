@@ -6,6 +6,14 @@ const SYSTEM = `You choose one topic per day for a Turkish-language Instagram pa
 Audience: curious general public in Turkey. Topics must be things NASA has published images and descriptions about.
 Prefer surprising, concrete, visual topics. Write titleTr in natural Turkish.`;
 
+/** The model broke a topic rule; asking again (with the title excluded) can fix it. */
+export class TopicRuleError extends Error {
+  constructor(message: string, readonly topic: TopicChoice) {
+    super(message);
+    this.name = "TopicRuleError";
+  }
+}
+
 export async function pickTopic(args: {
   askJson: AskJson;
   recent: string[];
@@ -26,9 +34,9 @@ export async function pickTopic(args: {
 
   const t = await args.askJson({ schema: TopicSchema, system: SYSTEM, user });
 
-  if (t.category === args.last) throw new Error(`Topic uses the same category as yesterday: ${t.category}`);
-  if (t.useApod && !args.apodTitle) throw new Error("Topic wants APOD but there is no image APOD today");
+  if (t.category === args.last) throw new TopicRuleError(`Topic uses the same category as yesterday: ${t.category}`, t);
+  if (t.useApod && !args.apodTitle) throw new TopicRuleError("Topic wants APOD but there is no image APOD today", t);
   const norm = (s: string) => s.trim().toLocaleLowerCase("tr");
-  if (banned.some((b) => norm(b) === norm(t.titleTr))) throw new Error(`Topic repeats a recent title: ${t.titleTr}`);
+  if (banned.some((b) => norm(b) === norm(t.titleTr))) throw new TopicRuleError(`Topic repeats a recent title: ${t.titleTr}`, t);
   return t;
 }

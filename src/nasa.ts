@@ -1,4 +1,4 @@
-import { withRetry } from "./retry.js";
+import { httpError, withRetry } from "./retry.js";
 
 export interface Apod {
   date: string; title: string; explanation: string; url: string;
@@ -18,8 +18,8 @@ export interface NasaClient {
 export function createNasaClient(apiKey: string, fetchFn: typeof fetch = fetch): NasaClient {
   const getJson = (url: string, label: string) =>
     withRetry(async () => {
-      const res = await fetchFn(url);
-      if (!res.ok) throw new Error(`HTTP ${res.status} for ${new URL(url).pathname}`);
+      const res = await fetchFn(url, { signal: AbortSignal.timeout(30_000) });
+      if (!res.ok) throw httpError(`HTTP ${res.status} for ${new URL(url).pathname}`, res.status);
       return res.json();
     }, { label });
 
@@ -46,7 +46,7 @@ export function createNasaClient(apiKey: string, fetchFn: typeof fetch = fetch):
     async download(url) {
       return withRetry(async () => {
         const res = await fetchFn(url, { signal: AbortSignal.timeout(60_000) });
-        if (!res.ok) throw new Error(`HTTP ${res.status} downloading image`);
+        if (!res.ok) throw httpError(`HTTP ${res.status} downloading image`, res.status);
         return Buffer.from(await res.arrayBuffer());
       }, { label: "NASA image download" });
     },

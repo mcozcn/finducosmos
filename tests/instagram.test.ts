@@ -72,6 +72,37 @@ describe("publish failures", () => {
     expect(calls.filter((c) => c.url.pathname.endsWith("/media_publish"))).toHaveLength(1);
   });
 
+  it("tags a network failure at media_publish with stage publish and does not retry it", async () => {
+    const { fn, calls } = publishFake(() => { throw new TypeError("fetch failed"); });
+    const ig = createInstagramClient({ userId: "U1", token: "T", fetchFn: fn, pollMs: 1 });
+    const err = await ig.publishCarousel(["a", "b"], "c").catch((e) => e);
+    expect(err.stage).toBe("publish");
+    expect(err.creationId).toBe("car");
+    expect(err.message).toContain("fetch failed");
+    expect(calls.filter((c) => c.url.pathname.endsWith("/media_publish"))).toHaveLength(1);
+  });
+
+  it("tags a timeout at media_publish with stage publish", async () => {
+    const { fn } = publishFake(() => { throw new DOMException("The operation was aborted due to timeout", "TimeoutError"); });
+    const ig = createInstagramClient({ userId: "U1", token: "T", fetchFn: fn, pollMs: 1 });
+    const err = await ig.publishCarousel(["a", "b"], "c").catch((e) => e);
+    expect(err.stage).toBe("publish");
+    expect(err.message).toContain("timeout");
+  });
+
+  it("does not retry a permanent 4xx while creating items", async () => {
+    let creates = 0;
+    const fn = (async (input: string | URL) => {
+      if (String(input).includes("/media")) creates++;
+      return new Response(JSON.stringify({ error: { message: "Invalid image URL", is_transient: false } }), { status: 400 });
+    }) as typeof fetch;
+    const ig = createInstagramClient({ userId: "U1", token: "T", fetchFn: fn, pollMs: 1 });
+    const err = await ig.publishCarousel(["a", "b"], "c").catch((e) => e);
+    expect(err.message).toContain("Invalid image URL");
+    expect(err.stage).toBeUndefined();
+    expect(creates).toBe(1);
+  });
+
   it("does not retry an ERROR container status", async () => {
     const { fn, calls } = publishFake(() => new Response("{}"), "ERROR");
     const ig = createInstagramClient({ userId: "U1", token: "T", fetchFn: fn, pollMs: 1 });

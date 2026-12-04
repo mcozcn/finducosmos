@@ -41,3 +41,21 @@ describe("buildCaption", () => {
     for (const h of CORE_HASHTAGS) expect(c).toContain(`#${h}`);
   });
 });
+
+describe("buildCaption hashtag budget", () => {
+  const count = (c: string) => (c.match(/#[\p{L}\p{N}_]+/gu) ?? []).length;
+
+  it("counts #tags in the caption body toward the 30-tag limit", () => {
+    const body = Array.from({ length: 25 }, (_, i) => `#b${i}`).join(" ");
+    const c = buildCaption({ ...base, caption: body, hashtags: Array.from({ length: 12 }, (_, i) => `t${i}`) }, { credit: "NASA", sourceUrl: "u", aiImage: false });
+    expect(count(c)).toBe(30);
+    expect(c).toContain("#uzay"); // core tags come first
+  });
+
+  it("drops the footer tag line when the body already uses all 30", () => {
+    const body = Array.from({ length: 30 }, (_, i) => `#b${i}`).join(" ");
+    const c = buildCaption({ ...base, caption: body }, { credit: "NASA", sourceUrl: "u", aiImage: false });
+    expect(count(c)).toBe(30);
+    expect(c.endsWith("@finducosmos")).toBe(true);
+  });
+});
