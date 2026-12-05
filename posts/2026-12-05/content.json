@@ -56,14 +56,87 @@
   "review": {
     "problems": [
       {
-        "card": 3,
-        "detail": "Görsel alanı neredeyse boş: metinde anlatılan Dünya noktası ve ışık huzmesi görünmüyor, sadece karanlık bir gökyüzü parçası var."
+        "card": 2,
+        "detail": "Görselde Güneş'in yanındaki küçük gezegen adları (Earth, Venus, Mercury, Mars) üst üste binmiş ve okunmuyor."
       }
     ],
     "coverPictureBad": false,
-    "badPictureCards": [
-      3
-    ]
+    "badPictureCards": []
   },
-  "caption": "Işık huzmesinin içindeki o minicik mavi noktayı görüyor musun? İşte orası Dünya. 🌍\n\nUzaktaki Dünya'yı Voyager'ın kameralarıyla fotoğraflama fikri, Voyager görüntüleme bilimcisi Carl Sagan'a ait. Sagan, aile portresi görüntülerinin çekilebilmesinde de kritik bir rol oynadı. \"Soluk Mavi Nokta\" adı da onun 1994'te yayımlanan kitabının adından geliyor.\n\nBu fotoğraf neden görevin başında çekilmedi? Çünkü iç gezegenler Güneş'e çok yakın görünüyordu ve Güneş, kameralara zarar verecek kadar parlaktı. Voyager 1'in bulunduğu yerden bakınca Dünya ile Güneş arasında sadece birkaç derece vardı.\n\nGördüğün sürüm, fotoğrafın 30. yılı için modern yazılımlarla yeniden işlendi. Görüntüyü JPL mühendisi Kevin M. Gill işledi, fotoğrafın asıl planlayıcılarından Candy Hansen ve William Kosmann da katkı verdi. Teknik olarak bu bir \"yanlış renkli\" görüntü: filtre görüntüleri kırmızı, yeşil ve maviye eşlendi.\n\nBildiğimiz her şey o tek noktanın içinde. Sence bu fotoğraf insana ne hissettiriyor? ✨\n📷 NASA/JPL-Caltech\nKaynak: https://images.nasa.gov/details/PIA23645\nKaydet & takip et → @finducosmos\n\n#uzay #astronomi #space #nasa #evren #SolukMaviNokta #PaleBlueDot #Voyager1 #CarlSagan #GüneşSistemi #Dünya #astronomy #JPL"
+  "caption": "Işık huzmesinin içindeki o minicik mavi noktayı görüyor musun? İşte orası Dünya. 🌍\n\nUzaktaki Dünya'yı Voyager'ın kameralarıyla fotoğraflama fikri, Voyager görüntüleme bilimcisi Carl Sagan'a ait. Sagan, aile portresi görüntülerinin çekilebilmesinde de kritik bir rol oynadı. \"Soluk Mavi Nokta\" adı da onun 1994'te yayımlanan kitabının adından geliyor.\n\nBu fotoğraf neden görevin başında çekilmedi? Çünkü iç gezegenler Güneş'e çok yakın görünüyordu ve Güneş, kameralara zarar verecek kadar parlaktı. Voyager 1'in bulunduğu yerden bakınca Dünya ile Güneş arasında sadece birkaç derece vardı.\n\nGördüğün sürüm, fotoğrafın 30. yılı için modern yazılımlarla yeniden işlendi. Görüntüyü JPL mühendisi Kevin M. Gill işledi, fotoğrafın asıl planlayıcılarından Candy Hansen ve William Kosmann da katkı verdi. Teknik olarak bu bir \"yanlış renkli\" görüntü: filtre görüntüleri kırmızı, yeşil ve maviye eşlendi.\n\nBildiğimiz her şey o tek noktanın içinde. Sence bu fotoğraf insana ne hissettiriyor? ✨\n📷 NASA/JPL-Caltech · NASA/JPL\nKaynak: https://images.nasa.gov/details/PIA23645\nKaydet & takip et → @finducosmos\n\n#uzay #astronomi #space #nasa #evren #SolukMaviNokta #PaleBlueDot #Voyager1 #CarlSagan #GüneşSistemi #Dünya #astronomy #JPL",
+  "slidePictures": [
+    {
+      "pick": "PIA23681",
+      "reason": "Simulated view of Voyager 1's perspective when it took the Family Portrait series.",
+      "sourceUrl": "https://images.nasa.gov/details/PIA23681",
+      "credit": "NASA/JPL-Caltech",
+      "searches": [
+        "Voyager 1 family portrait",
+        "solar system family portrait mosaic",
+        "Voyager artist concept"
+      ],
+      "offered": [
+        "PIA23681",
+        "PIA01400",
+        "PIA21839",
+        "PIA04927",
+        "PIA22921",
+        "PIA17049",
+        "PIA04495",
+        "PIA13892"
+      ]
+    },
+    {
+      "pick": "cover-whole",
+      "reason": "The original Pale Blue Dot frame showing Earth as a sub-pixel speck in a scattered sunbeam.",
+      "searches": [
+        "Pale Blue Dot Voyager",
+        "Earth from Voyager 1",
+        "Earth from deep space"
+      ],
+      "offered": [
+        "PIA00452",
+        "PIA23681",
+        "jsc2025e034097",
+        "PIA17172",
+        "PIA01967",
+        "PIA00013",
+        "PIA17046",
+        "PIA02228",
+        "PIA00454",
+        "NHQ201709050020",
+        "PIA15019",
+        "PIA20542",
+        "PIA19298",
+        "05pd0135",
+        "05pd0131",
+        "05pd0134"
+      ]
+    },
+    {
+      "pick": "PIA04495",
+      "reason": "Artist concept of Voyager with its antenna pointing to Earth, fitting its final images before the cameras went dark.",
+      "sourceUrl": "https://images.nasa.gov/details/PIA04495",
+      "credit": "NASA/JPL",
+      "searches": [
+        "Pale Blue Dot 1990",
+        "Voyager 1 final images",
+        "Voyager spacecraft artist concept"
+      ],
+      "offered": [
+        "PIA23681",
+        "ARC-1979-A79-7079",
+        "PIA21890",
+        "KSC-2011-1713",
+        "KSC-2011-1712",
+        "KSC-2011-1721",
+        "PIA17049",
+        "PIA04495",
+        "PIA21839",
+        "PIA13892",
+        "PIA17048",
+        "PIA16485"
+      ]
+    }
+  ]
 }
