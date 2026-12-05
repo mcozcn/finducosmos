@@ -8,7 +8,7 @@ import type { IssueClient } from "./github.js";
 import type { InstagramClient } from "./instagram.js";
 import type { NasaClient } from "./nasa.js";
 import type { renderCarousel } from "./render/render.js";
-import { assignRegions } from "./render/editorial.js";
+import { chooseSlidePictures, type SlidePictureChoice } from "./pictures.js";
 import { reviewCards, type Review } from "./review.js";
 import { findSource } from "./sources.js";
 import { pickTopic, TopicRuleError } from "./topic.js";
@@ -98,16 +98,21 @@ export async function runDailyPipeline(d: PipelineDeps): Promise<{ status: "skip
   if (!attempt) throw new Error(`No usable topic after ${MAX_TOPIC_TRIES} tries: ${failures.join("; ")}`);
   const { topic, source, made } = attempt;
   // The cards on disk belong to the last attempt; the fallback may be an earlier one, so render it again.
-  if (attempt !== chosen) await d.render({ content: made.content, category: topic.category, credit: source.credit, image: source.image, rejectedRegions: made.rejectedRegions }, outDir);
-  const { content, verification, files, review, rejectedRegions } = made;
+  if (attempt !== chosen) {
+    await d.render({
+      content: made.content, category: topic.category, credit: source.credit, image: source.image,
+      slidePictures: made.pictures.map((p) => p.picture),
+    }, outDir);
+  }
+  const { content, verification, files, review, pictures } = made;
 
-  const caption = buildCaption(content, { credit: source.credit, sourceUrl: source.sourceUrl });
+  const caption = buildCaption(content, { credit: slideCredits(source, pictures), sourceUrl: source.sourceUrl });
   await writeFile(
     join(outDir, "content.json"),
     JSON.stringify({
       date, topic,
       source: { text: source.text, sourceUrl: source.sourceUrl, credit: source.credit },
-      content, verification, rejectedRegions, review, caption,
+      content, verification, slidePictures: pictures.map((p) => p.meta), review, caption,
     }, null, 2) + "\n",
   );
 
@@ -167,20 +172,39 @@ export async function runDailyPipeline(d: PipelineDeps): Promise<{ status: "skip
 /** Writes and fact-checks the text, renders the cards and has them reviewed; a rejected crop falls back to the whole picture. */
 async function makeCards(d: PipelineDeps, topic: TopicChoice, source: SourceMaterial, outDir: string) {
   const { content, verification } = await writeVerifiedCarousel({ askJson: d.askJson, topic, source });
-  const rejectedRegions: number[] = [];
-  const renderNow = () => d.render({ content, category: topic.category, credit: source.credit, image: source.image, rejectedRegions }, outDir);
+  return { content, verification, ...(await illustrate(d, topic, source, content, outDir)) };
+}
+
+/**
+ * Picks a picture for each info slide (another NASA picture, or the cover whole or in detail), renders the cards
+ * and has them reviewed; any picture the reviewer rejects falls back to the whole cover picture once.
+ */
+export async function illustrate(
+  d: Pick<PipelineDeps, "askJson" | "nasa" | "sizeOf" | "render">,
+  topic: TopicChoice, source: SourceMaterial, content: CarouselContent, outDir: string,
+) {
+  const pictures: SlidePictureChoice[] = await chooseSlidePictures({ askJson: d.askJson, nasa: d.nasa, sizeOf: d.sizeOf, content, source });
+  const renderNow = () => d.render({
+    content, category: topic.category, credit: source.credit, image: source.image,
+    slidePictures: pictures.map((p) => p.picture),
+  }, outDir);
   let files = await renderNow();
   let review = await checkCards(d.askJson, files, content);
   const bad = (review?.badPictureCards ?? []).map((card) => card - 2).filter((i) => i >= 0 && i < content.slides.length);
   if (bad.length && !review?.coverPictureBad) {
-    // Move the rejected slides to the next unused regions of the same picture (not the whole picture, which repeats the cover).
-    const used = assignRegions(content.slides.length, rejectedRegions);
-    for (const i of bad) if (used[i] >= 0) rejectedRegions.push(used[i]);
-    console.warn(`Reviewer rejected the picture on card(s) ${bad.map((i) => i + 2).join(", ")}; using other regions of the picture`);
+    // Anything rejected falls back to the cover picture as a whole: always on topic, never an empty crop.
+    for (const i of bad) {
+      if (pictures[i].picture.kind !== "whole") pictures[i] = { picture: { kind: "whole" }, meta: { pick: "cover-whole", reason: `reviewer rejected the ${pictures[i].meta.pick} picture` } };
+    }
+    console.warn(`Reviewer rejected the picture on card(s) ${bad.map((i) => i + 2).join(", ")}; using other pictures there`);
     files = await renderNow();
     review = await checkCards(d.askJson, files, content);
   }
-  return { content, verification, files, review, rejectedRegions };
+  return { files, review, pictures };
+}
+
+export function slideCredits(source: SourceMaterial, pictures: SlidePictureChoice[]): string {
+  return [...new Set([source.credit, ...pictures.flatMap((p) => (p.meta.credit ? [p.meta.credit] : []))])].join(" · ");
 }
 
 /** A failed check must not cost the day's post: it is reported in the issue instead. */

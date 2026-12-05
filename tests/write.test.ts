@@ -102,6 +102,14 @@ describe("emoji on slides", () => {
     expect(stripEmoji("Şişli, ığdır: 1980'ler — %50")).toBe("Şişli, ığdır: 1980'ler — %50");
   });
 
+  it("keeps each slide's image searches and tells the writer not to say 'this image'", async () => {
+    const ask = vi.fn(async (_a: any) => ({ ...good, slides: [{ body: "a", imageQueriesEn: ["voyager 1"] }, { body: "b" }] }));
+    const c = await writeCarousel({ askJson: ask as any, topic, source });
+    expect(c.slides[0].imageQueriesEn).toEqual(["voyager 1"]);
+    expect(c.slides[1]).toEqual({ body: "b" });
+    expect((ask.mock.calls[0][0] as any).system).toContain("bu görüntüde");
+  });
+
   it("writeCarousel removes emoji from title, headings and bodies but keeps the caption", async () => {
     const ask = vi.fn(async (_a: any) => ({
       ...good,

@@ -2,7 +2,7 @@ import { mkdir, writeFile } from "node:fs/promises";
 import { join, resolve } from "node:path";
 import { pathToFileURL } from "node:url";
 import { chromium, type Page } from "playwright";
-import { assignRegions, REGION_COUNT, slideHtml, type Crop, type RenderInput } from "./editorial.js";
+import { slideHtml, slidePictureFile, type Crop, type RenderInput } from "./editorial.js";
 
 /** Every face the slides use, checked with Turkish letters so a missing latin-ext subset is caught too. */
 export const REQUIRED_FONTS = [
@@ -83,14 +83,17 @@ export async function renderCarousel(input: RenderInput, outDir: string): Promis
   const htmlDir = join(dir, "html");
   await mkdir(htmlDir, { recursive: true });
   await writeFile(join(htmlDir, "bg.jpg"), input.image);
+  for (const [i, p] of (input.slidePictures ?? []).entries()) if (p.kind === "own") await writeFile(join(htmlDir, slidePictureFile(i + 1)), p.image);
 
   const kinds: ("cover" | "info" | "closing")[] = ["cover", ...input.content.slides.map(() => "info" as const), "closing"];
   const total = kinds.length;
   const browser = await chromium.launch();
   try {
     const page = await browser.newPage({ viewport: { width: 1080, height: 1350 }, deviceScaleFactor: 1 });
-    const crops = await infoCrops(page, input.image, REGION_COUNT);
-    const regions = assignRegions(input.content.slides.length, input.rejectedRegions);
+    // Only "detail" slides take regions of the cover picture, each a different one; "whole" shows all of it.
+    const detailSlides = input.content.slides.map((_, i) => i).filter((i) => (input.slidePictures?.[i]?.kind ?? "detail") === "detail");
+    const crops = await infoCrops(page, input.image, detailSlides.length);
+    const regions = input.content.slides.map((_, i) => detailSlides.indexOf(i));
     const out: string[] = [];
     for (let i = 0; i < total; i++) {
       const htmlPath = join(htmlDir, `${String(i + 1).padStart(2, "0")}.html`);

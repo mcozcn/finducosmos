@@ -26,6 +26,7 @@ async function deps(over: Partial<PipelineDeps> = {}): Promise<PipelineDeps & { 
     }
     if (keys.includes("slides")) return content;
     if (keys.includes("badPictureCards")) return { problems: [], coverPictureBad: false, badPictureCards: [] };
+    if (keys.includes("choices")) return { choices: [] };
     return { supported: true, unsupported: [] };
   });
   return {
@@ -193,6 +194,7 @@ describe("runDailyPipeline topic retries", () => {
       }
       if (keys.includes("slides")) return content;
       if (keys.includes("badPictureCards")) return { problems: [], coverPictureBad: false, badPictureCards: [] };
+    if (keys.includes("choices")) return { choices: [] };
       return { supported: true, unsupported: [] };
     });
     (d as any).sizeOf = (b: Buffer) => (b.toString() === "apod" ? { width: 600, height: 400 } : { width: 2000, height: 2000 });
@@ -270,7 +272,7 @@ describe("runDailyPipeline card review", () => {
     });
     await runDailyPipeline(d);
     expect(d.render).toHaveBeenCalledTimes(2);
-    expect((d.render as any).mock.calls[1][0].rejectedRegions).toEqual([1]);
+    expect((d.render as any).mock.calls[1][0].slidePictures.map((p: any) => p.kind)).toEqual(["detail", "whole"]);
     const [, body] = (d.issues!.create as any).mock.calls[0];
     expect(body).toContain("sorun bulunmadı");
   });
@@ -293,7 +295,6 @@ describe("runDailyPipeline card review", () => {
     await runDailyPipeline(d);
     expect(d.render).toHaveBeenCalledTimes(2);
     expect((d.render as any).mock.calls[1][0].credit).toBe("NASA/GSFC");
-    expect((d.render as any).mock.calls[0][0].rejectedRegions).toEqual([]);
     const json = JSON.parse(await readFile(join(d.root, "posts/2026-11-21/content.json"), "utf8"));
     expect(json.source.sourceUrl).toBe("https://images.nasa.gov/details/GOOD");
   });
@@ -368,5 +369,35 @@ describe("runDailyPipeline card review", () => {
     const call = (d.askJson as any).mock.calls.map((c: any) => c[0]).find(isReview);
     expect(call.readDirs).toEqual([join(d.root, "posts/2026-11-21")]);
     expect(call.user).toContain("01.jpg");
+  });
+});
+
+describe("runDailyPipeline slide pictures", () => {
+  it("gives a slide the NASA picture the editor picked, with its credit on the card and in the caption", async () => {
+    const d = await deps({ publishMode: "manual" } as any);
+    const withQueries = { ...content, slides: [{ body: "a", imageQueriesEn: ["voyager family portrait"] }, { body: "b" }] };
+    (d.nasa.search as any).mockImplementation(async (q: string) =>
+      q === "voyager family portrait"
+        ? [{ nasaId: "PIA23681", title: "Voyager 1 Perspective for Family Portrait", description: "Simulated view", center: "JPL", credit: "NASA/JPL-Caltech", assetManifestUrl: "m-portrait" }]
+        : [{ nasaId: "N1", title: "t", description: "x".repeat(250), center: "JPL", assetManifestUrl: "m" }]);
+    const base = (d.askJson as any).getMockImplementation();
+    (d.askJson as any).mockImplementation(async (a: any) => {
+      const keys = Object.keys(a.schema.shape);
+      if (keys.includes("slides")) return withQueries;
+      if (keys.includes("choices")) {
+        expect(a.user).toContain("candidate PIA23681: Voyager 1 Perspective for Family Portrait");
+        return { choices: [{ slide: 1, pick: "PIA23681", reason: "Aile portresi bakış açısı" }, { slide: 2, pick: "cover-whole", reason: "boş fotoğraf" }] };
+      }
+      return base(a);
+    });
+    await runDailyPipeline(d);
+    const pics = (d.render as any).mock.calls[0][0].slidePictures;
+    expect(pics[0]).toMatchObject({ kind: "own", credit: "NASA/JPL-Caltech" });
+    expect(pics[1]).toEqual({ kind: "whole" });
+    expect(d.nasa.assetUrls).toHaveBeenCalledWith("m-portrait");
+    const caption = await readFile(join(d.root, "posts/2026-11-21/caption.txt"), "utf8");
+    expect(caption).toContain("📷 NASA/JPL · NASA/JPL-Caltech");
+    const json = JSON.parse(await readFile(join(d.root, "posts/2026-11-21/content.json"), "utf8"));
+    expect(json.slidePictures[0]).toMatchObject({ pick: "PIA23681", sourceUrl: "https://images.nasa.gov/details/PIA23681" });
   });
 });

@@ -6,18 +6,17 @@ export interface RenderInput {
   category: Category;
   credit: string;
   image: Buffer;
-  /** Regions (indexes into the REGION_COUNT candidates) the reviewer rejected; slides move on to the next ones. */
-  rejectedRegions?: number[];
+  /** What each info slide shows; missing entries show a detail of the cover picture. */
+  slidePictures?: SlidePicture[];
 }
 
-/** Candidate regions computed per picture; info slides take them in order, skipping rejected ones. */
-export const REGION_COUNT = 6;
+/** own: another NASA picture chosen for the slide; whole: the cover picture; detail: a zoomed region of it. */
+export type SlidePicture = { kind: "own"; image: Buffer; credit: string } | { kind: "whole" } | { kind: "detail" };
 
-/** Region index for each info slide, or -1 (whole picture) once the candidates run out. */
-export function assignRegions(slides: number, rejected: number[] = []): number[] {
-  const free = Array.from({ length: REGION_COUNT }, (_, i) => i).filter((i) => !rejected.includes(i));
-  return Array.from({ length: slides }, (_, i) => free[i] ?? -1);
-}
+/** File name of info slide n's own picture (1-based), written next to the HTML by render.ts. */
+export const slidePictureFile = (n: number) => `slide-${n}.jpg`;
+
+
 
 /** A zoomed region of the main picture: centre in % of the picture, zoom 1 = whole picture. */
 export interface Crop { x: number; y: number; zoom: number }
@@ -113,18 +112,22 @@ export function slideHtml(kind: "cover" | "info" | "closing", input: RenderInput
 
   if (kind === "info") {
     const slide = input.content.slides[index - 1];
-    // Each info slide shows its own region of the same picture, so text and picture are always about the same object.
-    const c = crop ?? { x: 50, y: 50, zoom: 1 };
+    const pic = input.slidePictures?.[index - 1];
+    const own = pic?.kind === "own" ? pic : null;
+    const c = own ? { x: 50, y: 50, zoom: 1 } : crop ?? { x: 50, y: 50, zoom: 1 };
+    const src = own ? slidePictureFile(index) : "bg.jpg";
+    const slideShort = own ? shortCredit(own.credit) : short;
+    const slideFoot = `foot${slideShort.length > CREDIT_LONG_CHARS ? " small" : ""}`;
     const imgStyle = `object-position:${c.x}% ${c.y}%;transform-origin:${c.x}% ${c.y}%;transform:scale(${c.zoom})`;
     return page(`
       ${top}
       <div class="info">
         ${slide.heading ? `<div class="heading">${escapeHtml(slide.heading)}</div>` : ""}
         <div class="body${slide.body.length > BODY_LONG_CHARS ? " long" : ""}">${emphasize(slide.body)}</div>
-        <div class="strip"><img src="bg.jpg" alt="" style="${imgStyle}"></div>
+        <div class="strip"><img src="${src}" alt="" style="${imgStyle}"></div>
       </div>
       <div class="rule"></div>
-      <div class="${footClass}"><span>Görsel: ${credit}</span><span>→</span></div>`);
+      <div class="${slideFoot}"><span>Görsel: ${escapeHtml(slideShort)}</span><span>→</span></div>`);
   }
 
   return page(`

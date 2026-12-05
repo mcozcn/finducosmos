@@ -45,6 +45,8 @@ export interface SourceMaterial {
 export interface Slide {
   heading?: string;
   body: string;
+  /** English NASA Image Library searches for a picture of exactly what this slide says. */
+  imageQueriesEn?: string[];
 }
 
 export interface CarouselContent {

@@ -11,7 +11,13 @@ export const TopicSchema = z.object({
 export const CarouselSchema = z.object({
   title: z.string().describe("Turkish cover headline, max 70 chars; wrap exactly one word in *asterisks* for emphasis"),
   slides: z
-    .array(z.object({ heading: z.string().optional(), body: z.string() }))
+    .array(z.object({
+      heading: z.string().optional(),
+      body: z.string(),
+      imageQueriesEn: z
+        .array(z.string())
+        .describe("1-2 short English NASA Image Library searches (2-5 words) for a picture of exactly what this slide talks about"),
+    }))
     .describe("2 or 3 Turkish info slides; each body max 180 characters"),
   caption: z.string().describe("Turkish Instagram caption body, 300-900 characters, no hashtags"),
   hashtags: z.array(z.string()).describe("8-12 hashtags without '#', mixed Turkish and English"),

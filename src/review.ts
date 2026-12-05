@@ -29,7 +29,7 @@ Report only things a reader would notice as wrong or odd:
 - a cover picture that is a collage or diagram: several panels separated by lines, or a line running through the title
 - two info cards showing the same picture area
 - wrong or missing image credit lines
-The info cards deliberately show zoomed regions of the cover picture; that is not repetition.
+Info cards may show the cover picture, a zoomed region of it, or a different NASA picture chosen for that card's text; judge whether each fits its own card.
 Do not report taste preferences. Write each problem in Turkish.`;
 
 export async function reviewCards(args: { askJson: AskJson; files: string[]; content: CarouselContent }): Promise<Review> {

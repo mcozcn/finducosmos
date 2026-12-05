@@ -2,6 +2,7 @@ import { httpError, withRetry } from "./retry.js";
 
 export interface IssueClient {
   create(title: string, body: string): Promise<{ url: string; number: number }>;
+  update(issueNumber: number, body: string): Promise<void>;
 }
 
 /**
@@ -30,5 +31,20 @@ export function createIssueClient(opts: { repo: string; token: string; assignee?
         const json = (await res.json()) as { html_url: string; number: number };
         return { url: json.html_url, number: json.number };
       }, { label: "GitHub issue", baseMs: 2000 }),
+    update: (issueNumber, body) =>
+      withRetry(async () => {
+        const res = await fetchFn(`https://api.github.com/repos/${opts.repo}/issues/${issueNumber}`, {
+          method: "PATCH",
+          headers: {
+            authorization: `Bearer ${opts.token}`,
+            accept: "application/vnd.github+json",
+            "content-type": "application/json",
+            "x-github-api-version": "2022-11-28",
+          },
+          body: JSON.stringify({ body }),
+          signal: AbortSignal.timeout(30_000),
+        });
+        if (!res.ok) throw httpError(`GitHub issue update: HTTP ${res.status} ${(await res.text()).slice(0, 200)}`, res.status);
+      }, { label: "GitHub issue update", baseMs: 2000 }),
   };
 }

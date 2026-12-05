@@ -19,3 +19,14 @@ describe("createIssueClient", () => {
     expect(fetchFn).toHaveBeenCalledTimes(1);
   });
 });
+
+describe("issue update", () => {
+  it("PATCHes the body of the given issue", async () => {
+    const fetchFn = vi.fn(async (_u: string, _i: RequestInit) => new Response("{}", { status: 200 }));
+    await createIssueClient({ repo: "o/r", token: "T", fetchFn: fetchFn as any }).update(2, "Yeni gövde");
+    const [url, init] = fetchFn.mock.calls[0];
+    expect(url).toBe("https://api.github.com/repos/o/r/issues/2");
+    expect(init.method).toBe("PATCH");
+    expect(JSON.parse(String(init.body))).toEqual({ body: "Yeni gövde" });
+  });
+});

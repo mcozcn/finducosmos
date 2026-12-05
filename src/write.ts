@@ -8,6 +8,7 @@ Use ONLY facts stated in the provided NASA source text. Do not add any number, d
 If the source does not support a detail, leave it out rather than guessing.
 Tone: curious, clear, friendly; natural Turkish; no clickbait lies.
 No emoji anywhere in the title, slide headings or slide bodies. The caption may use at most two emoji.
+Each info slide gets its own picture, so do not write "this image" / "bu görüntüde" on info slides; give each slide image searches for a picture of exactly what it says.
 Structure: a hook headline for the cover, then 2-3 short info slides that each teach one idea, building on each other.`;
 
 const MAX_BODY = 180;
@@ -61,7 +62,11 @@ export async function writeCarousel(args: {
   return {
     ...c,
     title: stripEmoji(c.title),
-    slides: c.slides.map((s) => ({ ...(s.heading ? { heading: stripEmoji(s.heading) } : {}), body: stripEmoji(s.body) })),
+    slides: c.slides.map((s) => ({
+      ...(s.heading ? { heading: stripEmoji(s.heading) } : {}),
+      body: stripEmoji(s.body),
+      ...(s.imageQueriesEn?.length ? { imageQueriesEn: s.imageQueriesEn } : {}),
+    })),
     hashtags: c.hashtags.slice(0, HASHTAGS_MAX),
   };
 }

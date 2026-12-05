@@ -8,6 +8,10 @@ on:
         description: "Render only, do not publish"
         type: boolean
         default: true
+      redo_date:
+        description: "Optional YYYY-MM-DD: re-pick pictures and re-render that day's cards (same text), update its issue"
+        type: string
+        default: ""
 permissions:
   contents: write
   issues: write
@@ -39,6 +43,7 @@ jobs:
           DRY_RUN: ${{ github.event_name == 'workflow_dispatch' && inputs.dry_run || 'false' }}
           # manual (default): open a GitHub issue to post by hand; instagram: post automatically.
           PUBLISH_MODE: ${{ vars.PUBLISH_MODE || 'manual' }}
+          REDO_DATE: ${{ github.event_name == 'workflow_dispatch' && inputs.redo_date || '' }}
           GITHUB_TOKEN: ${{ github.token }}
           CLAUDE_CODE_OAUTH_TOKEN: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
           NASA_API_KEY: ${{ secrets.NASA_API_KEY }}

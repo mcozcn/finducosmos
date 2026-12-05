@@ -17,7 +17,7 @@ describe("reviewCards", () => {
     expect(a.system).toContain("stray or meaningless characters");
     expect(a.system).toContain("emoji");
     expect(a.system).toContain("different object than the text describes");
-    expect(a.system).toContain("not repetition");
+    expect(a.system).toContain("judge whether each fits its own card");
     expect(a.system).toContain("collage");
   });
 });

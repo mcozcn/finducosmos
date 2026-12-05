@@ -7,7 +7,7 @@ const MIN_TEXT = 200;
 const MIN_SHORT_EDGE = 720;
 const MAX_CANDIDATES = 10;
 
-type SizeOf = (b: Buffer) => { width?: number; height?: number };
+export type SizeOf = (b: Buffer) => { width?: number; height?: number };
 
 const NAMED_ENTITIES: Record<string, string> = { amp: "&", lt: "<", gt: ">", quot: '"', apos: "'", nbsp: " " };
 
@@ -103,30 +103,7 @@ export async function findSource(
   const creditOf = (it: (typeof items)[number]) => cleanCredit(it.credit ?? (it.center ? `NASA/${it.center}` : "NASA"));
   const pageOf = (it: (typeof items)[number]) => `https://images.nasa.gov/details/${it.nasaId}`;
 
-  /** The first big enough JPEG of a candidate, or null. */
-  const imageOf = async (it: (typeof items)[number]): Promise<Buffer | null> => {
-    let urls: string[];
-    try {
-      urls = imageCandidates(await deps.nasa.assetUrls(it.assetManifestUrl));
-    } catch (err) {
-      console.warn(`NASA ${it.nasaId}: asset manifest unusable (${(err as Error).message})`);
-      return null;
-    }
-    if (urls.length === 0) {
-      console.warn(`NASA ${it.nasaId}: no ~large/~orig JPEG in the manifest`);
-      return null;
-    }
-    for (const url of urls) {
-      try {
-        const img = await deps.nasa.download(url);
-        if (bigEnough(img, sizeOf)) return img;
-        console.warn(`NASA ${it.nasaId}: ${url.split("/").pop()} is smaller than ${MIN_SHORT_EDGE}px`);
-      } catch (err) {
-        console.warn(`NASA ${it.nasaId}: download failed (${(err as Error).message})`);
-      }
-    }
-    return null;
-  };
+  const imageOf = (it: (typeof items)[number]) => downloadPicture(it.nasaId, it.assetManifestUrl, deps.nasa, sizeOf);
 
   // Text and picture always come from the same item: other results of a search show related but different objects.
   for (const it of items) {
@@ -135,4 +112,53 @@ export async function findSource(
   }
   console.warn(`No NASA image of ${MIN_SHORT_EDGE}px+ for "${topic.searchQueryEn}"; trying another topic`);
   return null;
+}
+
+/** The first big enough JPEG of a NASA library item, or null. */
+export async function downloadPicture(id: string, manifestUrl: string, nasa: NasaClient, sizeOf: SizeOf = (b) => imageSize(b)): Promise<Buffer | null> {
+  let urls: string[];
+  try {
+    urls = imageCandidates(await nasa.assetUrls(manifestUrl));
+  } catch (err) {
+    console.warn(`NASA ${id}: asset manifest unusable (${(err as Error).message})`);
+    return null;
+  }
+  if (urls.length === 0) {
+    console.warn(`NASA ${id}: no ~large/~orig JPEG in the manifest`);
+    return null;
+  }
+  for (const url of urls) {
+    try {
+      const img = await nasa.download(url);
+      if (bigEnough(img, sizeOf)) return img;
+      console.warn(`NASA ${id}: ${url.split("/").pop()} is smaller than ${MIN_SHORT_EDGE}px`);
+    } catch (err) {
+      console.warn(`NASA ${id}: download failed (${(err as Error).message})`);
+    }
+  }
+  return null;
+}
+
+export interface PictureCandidate {
+  id: string;
+  title: string;
+  description: string;
+  credit: string;
+  sourceUrl: string;
+  manifestUrl: string;
+}
+
+/** Public-domain NASA library items for a picture search; nothing is downloaded yet. */
+export async function searchPictures(query: string, nasa: NasaClient, limit: number): Promise<PictureCandidate[]> {
+  return (await nasa.search(query))
+    .filter((it) => it.description && !hasThirdPartyRights(it.description))
+    .slice(0, limit)
+    .map((it) => ({
+      id: it.nasaId,
+      title: stripHtml(it.title ?? ""),
+      description: stripHtml(it.description),
+      credit: cleanCredit(it.credit ?? (it.center ? `NASA/${it.center}` : "NASA")),
+      sourceUrl: `https://images.nasa.gov/details/${it.nasaId}`,
+      manifestUrl: it.assetManifestUrl,
+    }));
 }
