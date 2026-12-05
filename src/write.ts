@@ -8,7 +8,7 @@ Use ONLY facts stated in the provided NASA source text. Do not add any number, d
 If the source does not support a detail, leave it out rather than guessing.
 Tone: curious, clear, friendly; natural Turkish; no clickbait lies.
 No emoji anywhere in the title, slide headings or slide bodies. The caption may use at most two emoji.
-Each info slide gets its own picture, so do not write "this image" / "bu görüntüde" on info slides; give each slide image searches for a picture of exactly what it says.
+Each info slide gets its own picture, so do not write "this image" / "bu görüntüde" on info slides; give each slide 2-3 varied image searches (one specific, one broader; for a spacecraft or mission also '<name> artist concept') for a picture of exactly what it says.
 Structure: a hook headline for the cover, then 2-3 short info slides that each teach one idea, building on each other.`;
 
 const MAX_BODY = 180;

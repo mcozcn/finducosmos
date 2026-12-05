@@ -32,7 +32,7 @@ Never use the same candidate for two slides. Prefer variety only when the pictur
 const QuerySchema = z.object({
   slides: z.array(z.object({
     slide: z.number().int().describe("1-based info slide number"),
-    searches: z.array(z.string()).describe("1-2 short English NASA Image Library searches (2-5 words)"),
+    searches: z.array(z.string()).describe("2-3 varied English NASA Image Library searches (2-5 words each): one specific, one broader; for a spacecraft or mission also one like '<name> artist concept'"),
   })),
 });
 
@@ -42,7 +42,7 @@ async function withImageQueries(askJson: AskJson, content: CarouselContent): Pro
   try {
     const { slides } = await askJson({
       schema: QuerySchema,
-      system: "For each Turkish slide, give 1-2 short English NASA Image Library searches for a picture of exactly what the slide talks about.",
+      system: "For each Turkish slide, give 2-3 varied English NASA Image Library searches (2-5 words each): one specific, one broader; for a spacecraft or mission also one like '<name> artist concept', for a picture of exactly what the slide talks about.",
       user: content.slides.map((s, i) => `SLIDE ${i + 1}: ${[s.heading, s.body].filter(Boolean).join(" — ")}`).join("\n"),
     });
     return {
@@ -57,8 +57,8 @@ async function withImageQueries(askJson: AskJson, content: CarouselContent): Pro
 
 export interface SlidePictureChoice {
   picture: SlidePicture;
-  /** For content.json and the caption. */
-  meta: { pick: string; reason: string; sourceUrl?: string; credit?: string };
+  /** For content.json and the caption; replaced = the pick the reviewer rejected before this one. */
+  meta: { pick: string; reason: string; sourceUrl?: string; credit?: string; replaced?: string };
 }
 
 export interface SlidePictures {
@@ -85,7 +85,7 @@ export async function chooseSlidePictures(args: {
   const perSlide: PictureCandidate[][] = [];
   for (const s of slides) {
     const found: PictureCandidate[] = [];
-    for (const q of (s.imageQueriesEn ?? []).slice(0, 2)) {
+    for (const q of (s.imageQueriesEn ?? []).slice(0, 3)) {
       try {
         for (const c of await searchPictures(q, args.nasa, PER_QUERY)) {
           if (!seen.has(c.sourceUrl)) { seen.add(c.sourceUrl); found.push(c); }
@@ -142,6 +142,10 @@ export async function chooseSlidePictures(args: {
   }
   return {
     pictures,
-    replace: async (i) => (await next(i)) ?? whole("reviewer rejected the picture"),
+    replace: async (i) => {
+      const replaced = pictures[i]?.meta.pick;
+      const r = (await next(i)) ?? whole("reviewer rejected the picture");
+      return { ...r, meta: { ...r.meta, ...(replaced ? { replaced } : {}) } };
+    },
   };
 }

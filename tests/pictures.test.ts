@@ -79,7 +79,7 @@ describe("chooseSlidePictures", () => {
     const n = nasa({ "family portrait": [item("A"), item("B")] });
     const chosen = await chooseSlidePictures({ askJson: asker([{ slide: 1, picks: ["A", "B"], reason: "" }]) as any, nasa: n, sizeOf, content, source });
     expect(chosen.pictures[0].meta.pick).toBe("A");
-    expect((await chosen.replace(0)).meta.pick).toBe("B");
+    const second = await chosen.replace(0);`n    expect(second.meta).toMatchObject({ pick: "B", replaced: "A" });
     expect((await chosen.replace(0)).picture.kind).toBe("whole");
   });
 
