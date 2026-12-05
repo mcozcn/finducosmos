@@ -58,7 +58,7 @@ Actions → daily-post → Run workflow → `dry_run` **işaretsiz**. Instagram'
 
 ## 8. Günlük otomasyonu aç
 
-Settings → Secrets and variables → Actions → **Variables** → `ENABLE_SCHEDULE` = `true`. Artık her gün 19:00'da paylaşır. Kapatmak için `false` yap.
+Settings → Secrets and variables → Actions → **Variables** → `ENABLE_SCHEDULE` = `true`. Artık her gün 16:00 civarında paylaşımı hazırlar (GitHub zamanlanmış işleri bazen geciktirir). Kapatmak için `false` yap.
 
 ## Sorun giderme
 

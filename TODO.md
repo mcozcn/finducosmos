@@ -13,7 +13,7 @@ Ayrıntılı adımlar: [SETUP.md](SETUP.md) · Plan: [docs/superpowers/plans](do
   - [x] Kartlarda Türkçe karakterler ve fontlar CI'da da doğru
 - [x] Repoyu public yap (Instagram görselleri herkese açık URL'den çeker)
 - [x] `dry_run` işaretsiz ilk çalıştırmayı elle tetikle; açılan issue'daki kartları ve caption'ı kontrol et, Instagram'da paylaş
-- [x] Repo değişkeni `ENABLE_SCHEDULE=true` (2026-12-04) → her gün 19:00'da yeni issue açılır
+- [x] Repo değişkeni `ENABLE_SCHEDULE=true` (2026-12-04) → her gün 16:00 civarında yeni issue açılır
 
 ## 2. Sonra yapılabilecek iyileştirmeler (acil değil)
 
