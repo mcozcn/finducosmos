@@ -44,12 +44,19 @@ describe("chooseSlidePictures", () => {
     const { pictures } = await chooseSlidePictures({ askJson: ask as any, nasa: n, sizeOf, content, source });
     const call = choiceCall(ask);
     expect(call.user).not.toContain("candidate MAIN");
-    expect(call.user.match(/candidate B:/g)).toHaveLength(1);
+    expect(call.user.match(/candidate B:/g)).toHaveLength(2); // offered to both slides, used once
     expect(call.user).not.toContain("candidate CC");
     expect(call.user).toContain("SLIDE 3: Bir piksel\n  (no candidates)");
     expect(call.system).toContain("different object that is merely related is wrong");
     expect(pictures.map((p) => p.picture.kind)).toEqual(["own", "own", "whole"]);
     expect(pictures[0].meta).toMatchObject({ pick: "A", sourceUrl: "https://images.nasa.gov/details/A", credit: "NASA/JPL" });
+  });
+
+  it("uses a candidate offered to two slides only once", async () => {
+    const n = nasa({ "family portrait": [item("B")], "voyager spacecraft": [item("B"), item("C")] });
+    const ask = asker([{ slide: 1, picks: ["B"], reason: "" }, { slide: 2, picks: ["B", "C"], reason: "" }]);
+    const { pictures } = await chooseSlidePictures({ askJson: ask as any, nasa: n, sizeOf, content, source });
+    expect(pictures.map((p) => p.meta.pick)).toEqual(["B", "C", "cover-detail"]);
   });
 
   it("moves down the ranked list when a pick is unknown, already used or too small", async () => {

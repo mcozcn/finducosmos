@@ -91,9 +91,10 @@ export async function chooseSlidePictures(args: {
 }): Promise<SlidePictures> {
   const slides = (await withImageQueries(args.askJson, args.content)).slides;
 
-  // Candidates per slide, never the cover's own item, each id offered once.
-  const seen = new Set<string>([args.source.sourceUrl]);
-  const search = async (queries: string[]): Promise<PictureCandidate[]> => {
+  // Candidates per slide, never the cover's own item. A candidate may be offered to several slides
+  // (the editor decides where it fits best) but is used on one slide only.
+  const search = async (queries: string[], already: PictureCandidate[] = []): Promise<PictureCandidate[]> => {
+    const seen = new Set<string>([args.source.sourceUrl, ...already.map((c) => c.sourceUrl)]);
     const found: PictureCandidate[] = [];
     for (const q of queries.slice(0, 3)) {
       try {
@@ -170,7 +171,7 @@ export async function chooseSlidePictures(args: {
       });
       const fresh = (searches ?? []).filter((q) => !searched[i].includes(q));
       searched[i].push(...fresh);
-      const found = await search(fresh);
+      const found = (await search(fresh, perSlide[i])).filter((c) => !used.has(c.id));
       if (!found.length) return null;
       perSlide[i].push(...found);
       for (const c of found) byId.set(c.id, c);
