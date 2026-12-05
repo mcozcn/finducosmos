@@ -114,3 +114,35 @@ describe("image searches for slides written without them", () => {
     expect(pictures.map((p) => p.picture.kind)).toEqual(["own", "detail"]);
   });
 });
+
+describe("second picture search", () => {
+  const asks = (choices: object[], retrySearches: string[], retryPicks: string[]) => vi.fn(async (a: any) => {
+    const keys = Object.keys(a.schema.shape);
+    if (keys.includes("searches")) return { searches: retrySearches };
+    if (keys.includes("slides")) return { slides: [] };
+    return a.user.includes("SLIDE 2:") ? { choices } : { choices: [{ slide: 1, picks: retryPicks, reason: "ikinci tur" }] };
+  });
+
+  it("searches again for a slide that would show the whole cover a second time", async () => {
+    const n = nasa({ "voyager artist concept": [item("VAC")] });
+    const ask = asks([{ slide: 1, picks: ["cover-whole"], reason: "" }, { slide: 2, picks: ["cover-whole"], reason: "" }], ["voyager artist concept"], ["VAC"]);
+    const { pictures } = await chooseSlidePictures({ askJson: ask as any, nasa: n, sizeOf, content, source });
+    expect(pictures.map((p) => p.meta.pick)).toEqual(["cover-whole", "VAC", "cover-detail"]);
+    expect(pictures[1].meta.searches).toEqual(["voyager spacecraft", "voyager artist concept"]);
+    expect(pictures[1].meta.offered).toEqual(["VAC"]);
+  });
+
+  it("keeps the whole cover when the second search finds nothing", async () => {
+    const ask = asks([{ slide: 1, picks: ["cover-whole"], reason: "" }, { slide: 2, picks: ["cover-whole"], reason: "" }], ["nothing here"], []);
+    const { pictures } = await chooseSlidePictures({ askJson: ask as any, nasa: nasa({}), sizeOf, content, source });
+    expect(pictures.map((p) => p.picture.kind)).toEqual(["whole", "whole", "detail"]);
+  });
+
+  it("is also tried when the reviewer rejects a slide's last listed picture", async () => {
+    const n = nasa({ "family portrait": [item("A")], "voyager artist concept": [item("VAC")] });
+    const ask = asks([{ slide: 1, picks: ["A"], reason: "" }, { slide: 2, picks: ["cover-whole"], reason: "" }], ["voyager artist concept"], ["VAC"]);
+    const chosen = await chooseSlidePictures({ askJson: ask as any, nasa: n, sizeOf, content, source });
+    expect(chosen.pictures[0].meta.pick).toBe("A");
+    expect((await chosen.replace(0)).meta).toMatchObject({ pick: "VAC", replaced: "A" });
+  });
+});

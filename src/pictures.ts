@@ -57,9 +57,20 @@ async function withImageQueries(askJson: AskJson, content: CarouselContent): Pro
 
 export interface SlidePictureChoice {
   picture: SlidePicture;
-  /** For content.json and the caption; replaced = the pick the reviewer rejected before this one. */
-  meta: { pick: string; reason: string; sourceUrl?: string; credit?: string; replaced?: string };
+  /**
+   * For content.json and the caption. replaced: the pick the reviewer rejected before this one;
+   * searches / offered: what was searched and which candidates the editor saw, to see why a slide got its picture.
+   */
+  meta: { pick: string; reason: string; sourceUrl?: string; credit?: string; replaced?: string; searches?: string[]; offered?: string[] };
 }
+
+const RetrySchema = z.object({
+  searches: z.array(z.string()).describe("2-3 new English NASA Image Library searches (2-5 words each)"),
+});
+
+const RETRY_SYSTEM = `The earlier NASA Image Library searches for this Turkish slide found no usable picture.
+Give 2-3 NEW, different searches for a picture of exactly what the slide talks about: the spacecraft, instrument, mission or object itself,
+an artist concept of it ("<name> artist concept"), or a diagram of it. Do not repeat the earlier searches.`;
 
 export interface SlidePictures {
   pictures: SlidePictureChoice[];
@@ -82,10 +93,9 @@ export async function chooseSlidePictures(args: {
 
   // Candidates per slide, never the cover's own item, each id offered once.
   const seen = new Set<string>([args.source.sourceUrl]);
-  const perSlide: PictureCandidate[][] = [];
-  for (const s of slides) {
+  const search = async (queries: string[]): Promise<PictureCandidate[]> => {
     const found: PictureCandidate[] = [];
-    for (const q of (s.imageQueriesEn ?? []).slice(0, 3)) {
+    for (const q of queries.slice(0, 3)) {
       try {
         for (const c of await searchPictures(q, args.nasa, PER_QUERY)) {
           if (!seen.has(c.sourceUrl)) { seen.add(c.sourceUrl); found.push(c); }
@@ -94,18 +104,21 @@ export async function chooseSlidePictures(args: {
         console.warn(`Picture search "${q}" failed: ${(err as Error).message}`);
       }
     }
-    perSlide.push(found);
-  }
+    return found;
+  };
+  const searched = slides.map((s) => (s.imageQueriesEn ?? []).slice(0, 3));
+  const perSlide: PictureCandidate[][] = [];
+  for (const q of searched) perSlide.push(await search(q));
 
-  const user = [
-    `COVER PICTURE (source text): ${args.source.text.slice(0, 700)}`,
-    ...slides.map((s, i) => [
-      `SLIDE ${i + 1}: ${[s.heading, s.body].filter(Boolean).join(" — ")}`,
-      ...(perSlide[i].length
-        ? perSlide[i].map((c) => `  candidate ${c.id}: ${c.title} — ${c.description.slice(0, 350)}`)
-        : ["  (no candidates)"]),
-    ].join("\n")),
-  ].join("\n\n");
+  const slideText = (i: number) => [slides[i].heading, slides[i].body].filter(Boolean).join(" — ");
+  const cover = `COVER PICTURE (source text): ${args.source.text.slice(0, 700)}`;
+  const listing = (n: number, i: number) => [
+    `SLIDE ${n}: ${slideText(i)}`,
+    ...(perSlide[i].length
+      ? perSlide[i].map((c) => `  candidate ${c.id}: ${c.title} — ${c.description.slice(0, 350)}`)
+      : ["  (no candidates)"]),
+  ].join("\n");
+  const user = [cover, ...slides.map((_, i) => listing(i + 1, i))].join("\n\n");
 
   let choices: z.infer<typeof PictureChoiceSchema>["choices"] | null = null;
   try {
@@ -114,7 +127,7 @@ export async function chooseSlidePictures(args: {
     console.warn(`Picture choice failed: ${(err as Error).message}`);
   }
 
-  const byId = new Map(perSlide.flat().map((c) => [c.id, c]));
+  const byId = new Map<string, PictureCandidate>(perSlide.flat().map((c) => [c.id, c]));
   const pictures: SlidePictureChoice[] = [];
   const used = new Set<string>();
   const queue = slides.map((_, i) => [...(choices?.find((c) => c.slide === i + 1)?.picks ?? [])]);
@@ -142,16 +155,53 @@ export async function chooseSlidePictures(args: {
     return null;
   };
 
+  /**
+   * Second chance for slide i, once: new searches (spacecraft, artist concept, diagram), then the editor picks again
+   * for this slide only. Null when that finds nothing usable either.
+   */
+  const retried = new Set<number>();
+  const retry = async (i: number): Promise<SlidePictureChoice | null> => {
+    if (retried.has(i)) return null;
+    retried.add(i);
+    try {
+      const { searches } = await args.askJson({
+        schema: RetrySchema, system: RETRY_SYSTEM,
+        user: `SLIDE: ${slideText(i)}\nEarlier searches: ${searched[i].join("; ") || "(none)"}`,
+      });
+      const fresh = (searches ?? []).filter((q) => !searched[i].includes(q));
+      searched[i].push(...fresh);
+      const found = await search(fresh);
+      if (!found.length) return null;
+      perSlide[i].push(...found);
+      for (const c of found) byId.set(c.id, c);
+      const r = await args.askJson({ schema: PictureChoiceSchema, system: SYSTEM, user: [cover, listing(1, i)].join("\n\n") });
+      const ch = r.choices?.find((c) => c.slide === 1);
+      // Only real candidates here: the cover options were already considered for this slide.
+      queue[i] = (ch?.picks ?? []).filter((p) => p !== COVER_WHOLE && p !== COVER_DETAIL);
+      reasons[i] = ch?.reason ?? reasons[i];
+      return await next(i);
+    } catch (err) {
+      console.warn(`Second picture search for slide ${i + 1} failed: ${(err as Error).message}`);
+      return null;
+    }
+  };
+
   for (let i = 0; i < slides.length; i++) {
-    // No editor answer: a detail of the cover; options that all failed: the whole cover (always on topic).
-    pictures.push(!choices || !queue[i].length ? detail("no picture chosen") : (await next(i)) ?? whole("no listed picture could be used"));
+    if (!choices || !queue[i].length) { pictures.push(detail("no picture chosen")); continue; }
+    let r = await next(i);
+    // Nothing usable, or the whole cover again: search once more for this slide before settling.
+    if (!r || (r.picture.kind === "whole" && wholeElsewhere(i))) r = (await retry(i)) ?? r;
+    pictures.push(r ?? whole("no listed picture could be used"));
   }
+  const withTrace = (i: number, r: SlidePictureChoice): SlidePictureChoice =>
+    ({ ...r, meta: { ...r.meta, searches: [...searched[i]], offered: perSlide[i].map((c) => c.id) } });
+  pictures.forEach((r, i) => { pictures[i] = withTrace(i, r); });
   return {
     pictures,
     replace: async (i) => {
       const replaced = pictures[i]?.meta.pick;
-      const r = (await next(i)) ?? whole("reviewer rejected the picture");
-      return { ...r, meta: { ...r.meta, ...(replaced ? { replaced } : {}) } };
+      const r = (await next(i)) ?? (await retry(i)) ?? whole("reviewer rejected the picture");
+      return withTrace(i, { ...r, meta: { ...r.meta, ...(replaced ? { replaced } : {}) } });
     },
   };
 }
