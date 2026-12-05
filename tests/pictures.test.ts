@@ -48,6 +48,7 @@ describe("chooseSlidePictures", () => {
     expect(call.user).not.toContain("candidate CC");
     expect(call.user).toContain("SLIDE 3: Bir piksel\n  (no candidates)");
     expect(call.system).toContain("different object that is merely related is wrong");
+    expect(call.system).toContain("artist concept of Voyager 1");
     expect(pictures.map((p) => p.picture.kind)).toEqual(["own", "own", "whole"]);
     expect(pictures[0].meta).toMatchObject({ pick: "A", sourceUrl: "https://images.nasa.gov/details/A", credit: "NASA/JPL" });
   });

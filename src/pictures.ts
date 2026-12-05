@@ -24,7 +24,8 @@ export const PictureChoiceSchema = z.object({
 
 const SYSTEM = `You are the picture editor of a Turkish Instagram carousel about space. Each info slide needs the picture that best shows what that slide says.
 For each slide list up to 3 options, best first (later ones are used if an earlier picture cannot be downloaded or is rejected). Options:
-- a candidate id, only if its title and description show that the picture depicts exactly what the slide talks about (the same object, spacecraft, event, or a diagram/simulation of it). A picture of a different object that is merely related is wrong: it would mislead readers.
+- a candidate id, if its title and description show that the picture depicts what the slide talks about: the same object, the spacecraft or instrument the slide is about (a photo or an artist concept of it), the event, or a diagram/simulation of it. Example: a slide about Voyager 1 switching its cameras off fits an artist concept of Voyager 1.
+  A picture of a different object that is merely related is wrong (e.g. another nebula under text about the Eagle Nebula): it would mislead readers.
 - "${COVER_DETAIL}": a zoomed region of the cover picture, only if the cover picture is rich in detail across its area.
 - "${COVER_WHOLE}": the cover picture as a whole, when nothing fits better (always right for a mostly empty picture such as a tiny dot in dark space).
 Never use the same candidate for two slides. The cover picture is already the first card, so use "${COVER_WHOLE}" for at most one slide and list candidates before it whenever one fits.`;
@@ -175,7 +176,8 @@ export async function chooseSlidePictures(args: {
       if (!found.length) return null;
       perSlide[i].push(...found);
       for (const c of found) byId.set(c.id, c);
-      const r = await args.askJson({ schema: PictureChoiceSchema, system: SYSTEM, user: [cover, listing(1, i)].join("\n\n") });
+      const note = "The cover picture is already shown on another card. Pick the best candidate that shows this slide's subject (object, spacecraft, instrument, event or diagram); list none only if every candidate shows a different object.";
+      const r = await args.askJson({ schema: PictureChoiceSchema, system: SYSTEM, user: [cover, listing(1, i), note].join("\n\n") });
       const ch = r.choices?.find((c) => c.slide === 1);
       // Only real candidates here: the cover options were already considered for this slide.
       queue[i] = (ch?.picks ?? []).filter((p) => p !== COVER_WHOLE && p !== COVER_DETAIL);
