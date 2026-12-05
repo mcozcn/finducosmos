@@ -386,7 +386,7 @@ describe("runDailyPipeline slide pictures", () => {
       if (keys.includes("slides")) return withQueries;
       if (keys.includes("choices")) {
         expect(a.user).toContain("candidate PIA23681: Voyager 1 Perspective for Family Portrait");
-        return { choices: [{ slide: 1, pick: "PIA23681", reason: "Aile portresi bakış açısı" }, { slide: 2, pick: "cover-whole", reason: "boş fotoğraf" }] };
+        return { choices: [{ slide: 1, picks: ["PIA23681"], reason: "Aile portresi bakış açısı" }, { slide: 2, picks: ["cover-whole"], reason: "boş fotoğraf" }] };
       }
       return base(a);
     });

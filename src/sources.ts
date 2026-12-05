@@ -45,10 +45,10 @@ export function imageCandidates(urls: string[]): string[] {
   return [pick(/~large\.jpe?g$/i), pick(/~orig\.jpe?g$/i)].filter((u): u is string => u !== undefined);
 }
 
-function bigEnough(buf: Buffer, sizeOf: SizeOf): boolean {
+function bigEnough(buf: Buffer, sizeOf: SizeOf, min = MIN_SHORT_EDGE): boolean {
   try {
     const { width = 0, height = 0 } = sizeOf(buf);
-    return Math.min(width, height) >= MIN_SHORT_EDGE;
+    return Math.min(width, height) >= min;
   } catch {
     return false; // unrecognised image data counts as not big enough
   }
@@ -115,7 +115,9 @@ export async function findSource(
 }
 
 /** The first big enough JPEG of a NASA library item, or null. */
-export async function downloadPicture(id: string, manifestUrl: string, nasa: NasaClient, sizeOf: SizeOf = (b) => imageSize(b)): Promise<Buffer | null> {
+export async function downloadPicture(
+  id: string, manifestUrl: string, nasa: NasaClient, sizeOf: SizeOf = (b) => imageSize(b), minShortEdge = MIN_SHORT_EDGE,
+): Promise<Buffer | null> {
   let urls: string[];
   try {
     urls = imageCandidates(await nasa.assetUrls(manifestUrl));
@@ -130,8 +132,8 @@ export async function downloadPicture(id: string, manifestUrl: string, nasa: Nas
   for (const url of urls) {
     try {
       const img = await nasa.download(url);
-      if (bigEnough(img, sizeOf)) return img;
-      console.warn(`NASA ${id}: ${url.split("/").pop()} is smaller than ${MIN_SHORT_EDGE}px`);
+      if (bigEnough(img, sizeOf, minShortEdge)) return img;
+      console.warn(`NASA ${id}: ${url.split("/").pop()} is smaller than ${minShortEdge}px`);
     } catch (err) {
       console.warn(`NASA ${id}: download failed (${(err as Error).message})`);
     }

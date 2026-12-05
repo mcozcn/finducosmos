@@ -24,7 +24,7 @@ async function setup(dryRun: boolean) {
   const askJson = vi.fn(async (a: any) => {
     const keys = Object.keys(a.schema.shape);
     if (keys.includes("slides")) return { slides: [{ slide: 1, searches: ["voyager family portrait"] }] };
-    if (keys.includes("choices")) return { choices: [{ slide: 1, pick: "PIA23681", reason: "portre" }, { slide: 2, pick: "cover-whole", reason: "boş" }] };
+    if (keys.includes("choices")) return { choices: [{ slide: 1, picks: ["PIA23681"], reason: "portre" }, { slide: 2, picks: ["cover-whole"], reason: "boş" }] };
     return { problems: [], coverPictureBad: false, badPictureCards: [] };
   });
   const d: any = {

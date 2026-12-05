@@ -15,7 +15,7 @@ export const ReviewSchema = z.object({
     .describe("true if the picture itself (as on the cover) has visible defects such as black blocks, missing patches, borders, labels or heavy artifacts, or is a collage/diagram of several panels separated by lines"),
   badPictureCards: z
     .array(z.number().int())
-    .describe("Info cards (1-based) whose picture area is mostly empty, blurry, shows defects such as black blocks, borders or labels, or shows a different object than the card's text describes"),
+    .describe("Info cards (1-based) whose picture area is mostly empty, blurry, shows defects such as black blocks, or shows a different object than the card's text describes (labelled diagrams that illustrate the text are fine)"),
 });
 export type Review = z.infer<typeof ReviewSchema>;
 
@@ -25,7 +25,7 @@ Report only things a reader would notice as wrong or odd:
 - stray or meaningless characters, symbols, numbering or HTML; broken Turkish letters (ş ğ ı İ ç ö ü)
 - text that is cut off, overflows, overlaps lines or the picture, or is hard to read against the picture (including the small top bar)
 - emoji or decorations that look out of place
-- a picture that shows a different object than the text describes, or a picture area that is empty, blurry or has defects (black blocks, borders, labels)
+- a picture that shows a different object than the text describes, or a picture area that is empty, blurry or has defects (black blocks, broken borders). On info cards, labels, diagrams and simulations are fine when they illustrate the card's text.
 - a cover picture that is a collage or diagram: several panels separated by lines, or a line running through the title
 - two info cards showing the same picture area
 - wrong or missing image credit lines

@@ -183,7 +183,8 @@ export async function illustrate(
   d: Pick<PipelineDeps, "askJson" | "nasa" | "sizeOf" | "render">,
   topic: TopicChoice, source: SourceMaterial, content: CarouselContent, outDir: string,
 ) {
-  const pictures: SlidePictureChoice[] = await chooseSlidePictures({ askJson: d.askJson, nasa: d.nasa, sizeOf: d.sizeOf, content, source });
+  const chosen = await chooseSlidePictures({ askJson: d.askJson, nasa: d.nasa, sizeOf: d.sizeOf, content, source });
+  const pictures: SlidePictureChoice[] = chosen.pictures;
   const renderNow = () => d.render({
     content, category: topic.category, credit: source.credit, image: source.image,
     slidePictures: pictures.map((p) => p.picture),
@@ -192,10 +193,8 @@ export async function illustrate(
   let review = await checkCards(d.askJson, files, content);
   const bad = (review?.badPictureCards ?? []).map((card) => card - 2).filter((i) => i >= 0 && i < content.slides.length);
   if (bad.length && !review?.coverPictureBad) {
-    // Anything rejected falls back to the cover picture as a whole: always on topic, never an empty crop.
-    for (const i of bad) {
-      if (pictures[i].picture.kind !== "whole") pictures[i] = { picture: { kind: "whole" }, meta: { pick: "cover-whole", reason: `reviewer rejected the ${pictures[i].meta.pick} picture` } };
-    }
+    // A rejected picture gives way to the editor's next option for that slide, then to the whole cover picture.
+    for (const i of bad) pictures[i] = await chosen.replace(i);
     console.warn(`Reviewer rejected the picture on card(s) ${bad.map((i) => i + 2).join(", ")}; using other pictures there`);
     files = await renderNow();
     review = await checkCards(d.askJson, files, content);

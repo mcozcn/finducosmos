@@ -11,17 +11,20 @@ export const COVER_DETAIL = "cover-detail";
 
 const PER_QUERY = 6;
 
+/** The slide strip is smaller than the cover, so slide pictures may be smaller too. */
+const SLIDE_MIN_SHORT_EDGE = 600;
+
 export const PictureChoiceSchema = z.object({
   choices: z.array(z.object({
     slide: z.number().int().describe("1-based info slide number"),
-    pick: z.string().describe(`A candidate id, or "${COVER_DETAIL}" or "${COVER_WHOLE}"`),
-    reason: z.string().describe("One short sentence: what the picture shows and why it fits the slide"),
+    picks: z.array(z.string()).describe(`Up to 3 options, best first: candidate ids, then optionally "${COVER_DETAIL}" or "${COVER_WHOLE}"`),
+    reason: z.string().describe("One short sentence: what the first pick shows and why it fits the slide"),
   })),
 });
 
 const SYSTEM = `You are the picture editor of a Turkish Instagram carousel about space. Each info slide needs the picture that best shows what that slide says.
-For each slide pick ONE of:
-- a candidate id, only if its title and description show that the picture depicts exactly what the slide talks about (the same object, spacecraft, event or diagram). A picture of a different object that is merely related is wrong: it would mislead readers.
+For each slide list up to 3 options, best first (later ones are used if an earlier picture cannot be downloaded or is rejected). Options:
+- a candidate id, only if its title and description show that the picture depicts exactly what the slide talks about (the same object, spacecraft, event, or a diagram/simulation of it). A picture of a different object that is merely related is wrong: it would mislead readers.
 - "${COVER_DETAIL}": a zoomed region of the cover picture, only if the cover picture is rich in detail across its area.
 - "${COVER_WHOLE}": the cover picture as a whole, when nothing fits better (always right for a mostly empty picture such as a tiny dot in dark space).
 Never use the same candidate for two slides. Prefer variety only when the picture still fits.`;
@@ -58,16 +61,24 @@ export interface SlidePictureChoice {
   meta: { pick: string; reason: string; sourceUrl?: string; credit?: string };
 }
 
-/** Finds and picks a picture for every info slide; falls back to the cover picture whenever a pick cannot be used. */
+export interface SlidePictures {
+  pictures: SlidePictureChoice[];
+  /** The next option for slide i (0-based) after its picture was rejected; the whole cover picture once options run out. */
+  replace(i: number): Promise<SlidePictureChoice>;
+}
+
+const whole = (reason: string): SlidePictureChoice => ({ picture: { kind: "whole" }, meta: { pick: COVER_WHOLE, reason } });
+const detail = (reason: string): SlidePictureChoice => ({ picture: { kind: "detail" }, meta: { pick: COVER_DETAIL, reason } });
+
+/** Finds and picks a picture for every info slide, keeping the editor's ranked options for later replacements. */
 export async function chooseSlidePictures(args: {
   askJson: AskJson;
   nasa: NasaClient;
   sizeOf?: SizeOf;
   content: CarouselContent;
   source: SourceMaterial;
-}): Promise<SlidePictureChoice[]> {
+}): Promise<SlidePictures> {
   const slides = (await withImageQueries(args.askJson, args.content)).slides;
-  const fallback = (reason: string): SlidePictureChoice => ({ picture: { kind: "detail" }, meta: { pick: COVER_DETAIL, reason } });
 
   // Candidates per slide, never the cover's own item, each id offered once.
   const seen = new Set<string>([args.source.sourceUrl]);
@@ -96,30 +107,41 @@ export async function chooseSlidePictures(args: {
     ].join("\n")),
   ].join("\n\n");
 
-  let choices: z.infer<typeof PictureChoiceSchema>["choices"];
+  let choices: z.infer<typeof PictureChoiceSchema>["choices"] | null = null;
   try {
     ({ choices } = await args.askJson({ schema: PictureChoiceSchema, system: SYSTEM, user }));
   } catch (err) {
     console.warn(`Picture choice failed: ${(err as Error).message}`);
-    return slides.map(() => fallback("picture choice failed"));
   }
 
   const byId = new Map(perSlide.flat().map((c) => [c.id, c]));
   const used = new Set<string>();
-  const out: SlidePictureChoice[] = [];
+  const queue = slides.map((_, i) => [...(choices?.find((c) => c.slide === i + 1)?.picks ?? [])]);
+  const reasons = slides.map((_, i) => choices?.find((c) => c.slide === i + 1)?.reason ?? "");
+
+  /** Takes slide i's next usable option; null when none is left. */
+  const next = async (i: number): Promise<SlidePictureChoice | null> => {
+    while (queue[i].length) {
+      const pick = queue[i].shift()!;
+      if (pick === COVER_WHOLE) return whole(reasons[i]);
+      if (pick === COVER_DETAIL) return detail(reasons[i]);
+      const cand = byId.get(pick);
+      if (!cand || used.has(cand.id)) continue;
+      used.add(cand.id);
+      const image = await downloadPicture(cand.id, cand.manifestUrl, args.nasa, args.sizeOf, SLIDE_MIN_SHORT_EDGE);
+      if (!image) continue;
+      return { picture: { kind: "own", image, credit: cand.credit }, meta: { pick: cand.id, reason: reasons[i], sourceUrl: cand.sourceUrl, credit: cand.credit } };
+    }
+    return null;
+  };
+
+  const pictures: SlidePictureChoice[] = [];
   for (let i = 0; i < slides.length; i++) {
-    const ch = choices.find((c) => c.slide === i + 1);
-    if (!ch) { out.push(fallback("no choice")); continue; }
-    if (ch.pick === COVER_WHOLE) { out.push({ picture: { kind: "whole" }, meta: { pick: ch.pick, reason: ch.reason } }); continue; }
-    const cand = byId.get(ch.pick);
-    if (!cand || used.has(cand.id)) { out.push({ picture: { kind: "detail" }, meta: { pick: COVER_DETAIL, reason: ch.reason } }); continue; }
-    used.add(cand.id);
-    const image = await downloadPicture(cand.id, cand.manifestUrl, args.nasa, args.sizeOf);
-    if (!image) { out.push(fallback(`${cand.id} could not be used`)); continue; }
-    out.push({
-      picture: { kind: "own", image, credit: cand.credit },
-      meta: { pick: cand.id, reason: ch.reason, sourceUrl: cand.sourceUrl, credit: cand.credit },
-    });
+    // No editor answer: a detail of the cover; options that all failed: the whole cover (always on topic).
+    pictures.push(!choices || !queue[i].length ? detail("no picture chosen") : (await next(i)) ?? whole("no listed picture could be used"));
   }
-  return out;
+  return {
+    pictures,
+    replace: async (i) => (await next(i)) ?? whole("reviewer rejected the picture"),
+  };
 }
