@@ -63,6 +63,17 @@ describe("chooseSlidePictures", () => {
     expect(pictures[1].meta.pick).toBe("cover-detail");
   });
 
+  it("shows the whole cover on one slide at most when another option is listed", async () => {
+    const n = nasa({ "family portrait": [item("A")], "voyager spacecraft": [item("V")] });
+    const ask = asker([
+      { slide: 1, picks: ["cover-whole"], reason: "" },
+      { slide: 2, picks: ["cover-whole", "V"], reason: "" },
+    ]);
+    const { pictures } = await chooseSlidePictures({ askJson: ask as any, nasa: n, sizeOf, content, source });
+    expect(pictures.map((p) => p.meta.pick)).toEqual(["cover-whole", "V", "cover-detail"]);
+    expect(choiceCall(ask).system).toContain("at most one slide");
+  });
+
   it("accepts a 640 px picture for a slide", async () => {
     const n = nasa({ "family portrait": [item("A")] }, { A: mid });
     const { pictures } = await chooseSlidePictures({ askJson: asker([{ slide: 1, picks: ["A"], reason: "" }]) as any, nasa: n, sizeOf, content, source });
@@ -79,7 +90,8 @@ describe("chooseSlidePictures", () => {
     const n = nasa({ "family portrait": [item("A"), item("B")] });
     const chosen = await chooseSlidePictures({ askJson: asker([{ slide: 1, picks: ["A", "B"], reason: "" }]) as any, nasa: n, sizeOf, content, source });
     expect(chosen.pictures[0].meta.pick).toBe("A");
-    const second = await chosen.replace(0);`n    expect(second.meta).toMatchObject({ pick: "B", replaced: "A" });
+    const second = await chosen.replace(0);
+    expect(second.meta).toMatchObject({ pick: "B", replaced: "A" });
     expect((await chosen.replace(0)).picture.kind).toBe("whole");
   });
 

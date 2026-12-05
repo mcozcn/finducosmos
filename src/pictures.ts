@@ -27,7 +27,7 @@ For each slide list up to 3 options, best first (later ones are used if an earli
 - a candidate id, only if its title and description show that the picture depicts exactly what the slide talks about (the same object, spacecraft, event, or a diagram/simulation of it). A picture of a different object that is merely related is wrong: it would mislead readers.
 - "${COVER_DETAIL}": a zoomed region of the cover picture, only if the cover picture is rich in detail across its area.
 - "${COVER_WHOLE}": the cover picture as a whole, when nothing fits better (always right for a mostly empty picture such as a tiny dot in dark space).
-Never use the same candidate for two slides. Prefer variety only when the picture still fits.`;
+Never use the same candidate for two slides. The cover picture is already the first card, so use "${COVER_WHOLE}" for at most one slide and list candidates before it whenever one fits.`;
 
 const QuerySchema = z.object({
   slides: z.array(z.object({
@@ -115,15 +115,22 @@ export async function chooseSlidePictures(args: {
   }
 
   const byId = new Map(perSlide.flat().map((c) => [c.id, c]));
+  const pictures: SlidePictureChoice[] = [];
   const used = new Set<string>();
   const queue = slides.map((_, i) => [...(choices?.find((c) => c.slide === i + 1)?.picks ?? [])]);
   const reasons = slides.map((_, i) => choices?.find((c) => c.slide === i + 1)?.reason ?? "");
 
-  /** Takes slide i's next usable option; null when none is left. */
+  /** Whether some slide other than i already shows the whole cover picture. */
+  const wholeElsewhere = (i: number) => pictures.some((p, j) => j !== i && p.picture.kind === "whole");
+
+  /** Takes slide i's next usable option; null when none is left. The whole cover is shown on one slide at most. */
   const next = async (i: number): Promise<SlidePictureChoice | null> => {
     while (queue[i].length) {
       const pick = queue[i].shift()!;
-      if (pick === COVER_WHOLE) return whole(reasons[i]);
+      if (pick === COVER_WHOLE) {
+        if (wholeElsewhere(i) && queue[i].length) continue;
+        return whole(reasons[i]);
+      }
       if (pick === COVER_DETAIL) return detail(reasons[i]);
       const cand = byId.get(pick);
       if (!cand || used.has(cand.id)) continue;
@@ -135,7 +142,6 @@ export async function chooseSlidePictures(args: {
     return null;
   };
 
-  const pictures: SlidePictureChoice[] = [];
   for (let i = 0; i < slides.length; i++) {
     // No editor answer: a detail of the cover; options that all failed: the whole cover (always on topic).
     pictures.push(!choices || !queue[i].length ? detail("no picture chosen") : (await next(i)) ?? whole("no listed picture could be used"));
