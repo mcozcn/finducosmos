@@ -66,9 +66,9 @@
   "slidePictures": [
     {
       "pick": "PIA09109",
-      "reason": "Hubble's famous image of the Pillars of Creation in the Eagle Nebula (M16), which is exactly what the slide names.",
+      "reason": "Hubble's famous image of the Pillars of Creation in the Eagle Nebula, the region the slide introduces.",
       "sourceUrl": "https://images.nasa.gov/details/PIA09109",
-      "credit": "NASA/JPL-Caltech/STScI/ Institut dAstrophysique Spatiale",
+      "credit": "NASA/JPL-Caltech/STScI/Institut d'Astrophysique Spatiale",
       "replaced": "9514774",
       "searches": [
         "Pillars of Creation Eagle Nebula",
@@ -93,7 +93,7 @@
     },
     {
       "pick": "cover-detail",
-      "reason": "None of the candidates shows the Eagle Nebula, so a zoomed part of the detailed WISE infrared cover shows the glowing, see-through dust the slide describes.",
+      "reason": "A zoomed part of the WISE infrared cover image shows the glowing dust of the Eagle Nebula itself; every candidate shows a different nebula.",
       "searches": [
         "Eagle Nebula infrared WISE",
         "Pillars of Creation infrared",
@@ -112,7 +112,7 @@
     },
     {
       "pick": "cover-whole",
-      "reason": "Artist concept of the WISE spacecraft, the wide-field telescope whose broad view the slide is about.",
+      "reason": "An artist concept of the WISE spacecraft, the wide-field survey telescope the slide is about.",
       "replaced": "PIA12011",
       "searches": [
         "WISE spacecraft artist concept",
@@ -132,20 +132,9 @@
     }
   ],
   "review": {
-    "problems": [
-      {
-        "card": 2,
-        "detail": "Alttaki panel görsel alanının altından kesilmiş; panelin çerçevesi ve eğik kutu yarım kalıyor."
-      },
-      {
-        "card": 2,
-        "detail": "Görsel kredisinde kesme işareti eksik: \"dAstrophysique\" yerine \"d'Astrophysique\" yazmalı."
-      }
-    ],
+    "problems": [],
     "coverPictureBad": false,
-    "badPictureCards": [
-      2
-    ]
+    "badPictureCards": []
   },
-  "caption": "Yaratılış Sütunları'nı çoğumuz Hubble ve James Webb'in o keskin görüntülerinden tanıyoruz. Peki sütunların etrafında neler var? 🔭\n\nNASA'nın WISE teleskobu, insan gözünün göremediği daha uzun dalga boylarını, yani kızılötesi ışığı algılıyor. Onun verileriyle Kartal Bulutsusu'nun tozlu yüzü bütünüyle görülebiliyor. Sütunların kendisi bu geniş manzarada soluk, sarımsı yeşil küçük bir yapı olarak kalıyor.\n\nRenklerin anlamı şöyle: Mavi ve camgöbeği 3,4 ve 4,6 mikronluk kızılötesi ışığı, yeşil ve kırmızı ise daha uzun dalga boyları olan 12 ve 22 mikronu gösteriyor. Tozun yaydığı ışık yeşil, sarı ve kırmızı tonlarda görünüyor.\n\nVeriler, WISE'ın 2009-2011 yılları arasındaki ana görevinden geliyor. NASA, 2013'te uzay aracını uyku modundan çıkardı ve Dünya'ya yakın cisimleri izlemek için kullanmaya başladı. Görevin adı da NEOWISE oldu. Yine de bu eski veriler, Güneş Sistemi dışındaki cisimleri ve bölgeleri incelemek için gökbilimcilerin işine yaramaya devam ediyor.\n\nSence en çarpıcı olan hangisi: keskin yakın plan mı, geniş manzara mı?\n📷 NASA/JPL-Caltech · NASA/JPL-Caltech/STScI/ Institut dAstrophysique Spatiale\nKaynak: https://images.nasa.gov/details/PIA25433\nKaydet & takip et → @finducosmos\n\n#uzay #astronomi #space #nasa #evren #YaratılışSütunları #KartalBulutsusu #PillarsOfCreation #EagleNebula #WISE #NEOWISE #kızılötesi #infrared #nebula"
+  "caption": "Yaratılış Sütunları'nı çoğumuz Hubble ve James Webb'in o keskin görüntülerinden tanıyoruz. Peki sütunların etrafında neler var? 🔭\n\nNASA'nın WISE teleskobu, insan gözünün göremediği daha uzun dalga boylarını, yani kızılötesi ışığı algılıyor. Onun verileriyle Kartal Bulutsusu'nun tozlu yüzü bütünüyle görülebiliyor. Sütunların kendisi bu geniş manzarada soluk, sarımsı yeşil küçük bir yapı olarak kalıyor.\n\nRenklerin anlamı şöyle: Mavi ve camgöbeği 3,4 ve 4,6 mikronluk kızılötesi ışığı, yeşil ve kırmızı ise daha uzun dalga boyları olan 12 ve 22 mikronu gösteriyor. Tozun yaydığı ışık yeşil, sarı ve kırmızı tonlarda görünüyor.\n\nVeriler, WISE'ın 2009-2011 yılları arasındaki ana görevinden geliyor. NASA, 2013'te uzay aracını uyku modundan çıkardı ve Dünya'ya yakın cisimleri izlemek için kullanmaya başladı. Görevin adı da NEOWISE oldu. Yine de bu eski veriler, Güneş Sistemi dışındaki cisimleri ve bölgeleri incelemek için gökbilimcilerin işine yaramaya devam ediyor.\n\nSence en çarpıcı olan hangisi: keskin yakın plan mı, geniş manzara mı?\n📷 NASA/JPL-Caltech · NASA/JPL-Caltech/STScI/Institut d'Astrophysique Spatiale\nKaynak: https://images.nasa.gov/details/PIA25433\nKaydet & takip et → @finducosmos\n\n#uzay #astronomi #space #nasa #evren #YaratılışSütunları #KartalBulutsusu #PillarsOfCreation #EagleNebula #WISE #NEOWISE #kızılötesi #infrared #nebula"
 }
