@@ -118,7 +118,9 @@ export function slideHtml(kind: "cover" | "info" | "closing", input: RenderInput
     const src = own ? slidePictureFile(index) : "bg.jpg";
     const slideShort = own ? shortCredit(own.credit) : short;
     const slideFoot = `foot${slideShort.length > CREDIT_LONG_CHARS ? " small" : ""}`;
-    const imgStyle = `object-position:${c.x}% ${c.y}%;transform-origin:${c.x}% ${c.y}%;transform:scale(${c.zoom})`;
+    // A picture chosen for the slide is shown whole (panels, labels and diagrams must not be cut); the cover may be cropped.
+    const fit = own ? "object-fit:contain;" : "";
+    const imgStyle = `${fit}object-position:${c.x}% ${c.y}%;transform-origin:${c.x}% ${c.y}%;transform:scale(${c.zoom})`;
     return page(`
       ${top}
       <div class="info">

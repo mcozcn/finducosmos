@@ -39,6 +39,8 @@ describe("editorial html", () => {
     const own = { ...input, slidePictures: [{ kind: "own" as const, image: PIXEL, credit: "NASA/JPL-Caltech/Voyager" }] };
     const h = slideHtml("info", own, 1, 4, { x: 30, y: 70, zoom: 1.8 });
     expect(h).toContain('src="slide-1.jpg"');
+    expect(h).toContain("object-fit:contain");
+    expect(slideHtml("info", input, 1, 4)).not.toContain("object-fit:contain");
     expect(h).toContain("transform:scale(1)");
     expect(h).toContain("Görsel: NASA/JPL-Caltech/Voyager");
     expect(slideHtml("info", own, 2, 4)).toContain('src="bg.jpg"');

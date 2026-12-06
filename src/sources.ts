@@ -36,7 +36,12 @@ export function hasThirdPartyRights(description: string): boolean {
 
 /** NASA credit fields sometimes carry HTML line breaks between several credits. */
 export function cleanCredit(s: string): string {
-  return stripHtml(s.replace(/<br\s*\/?>/gi, " · ")).replace(/(\s*·\s*)+/g, " · ").replace(/^ · | · $/g, "");
+  return stripHtml(s.replace(/<br\s*\/?>/gi, " · "))
+    .replace(/(\s*·\s*)+/g, " · ")
+    .replace(/^ · | · $/g, "")
+    .replace(/\/\s+/g, "/")
+    // NASA records sometimes drop the French elision apostrophe: "Institut dAstrophysique" -> "d'Astrophysique".
+    .replace(/\bd(?=[AEIOUÉ][a-zé])/g, "d'");
 }
 
 /** Smallest first: ~large is usually enough and much lighter than ~orig. */

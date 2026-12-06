@@ -199,6 +199,8 @@ describe("one item per post", () => {
     expect(cleanCredit("IRAC Image: NASA/JPL-Caltech<br />Visible Light Image: NASA/DSS")).toBe("IRAC Image: NASA/JPL-Caltech · Visible Light Image: NASA/DSS");
     expect(cleanCredit("<br>NASA/JPL<br/>")).toBe("NASA/JPL");
     expect(cleanCredit("NASA/JPL-Caltech/Space Science Institute")).toBe("NASA/JPL-Caltech/Space Science Institute");
+    expect(cleanCredit("NASA/JPL-Caltech/STScI/ Institut dAstrophysique Spatiale")).toBe("NASA/JPL-Caltech/STScI/Institut d'Astrophysique Spatiale");
+    expect(cleanCredit("NASA/ESA/Hubble Heritage")).toBe("NASA/ESA/Hubble Heritage");
   });
 
   it("uses the cleaned credit for the source", async () => {
