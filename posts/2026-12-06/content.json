@@ -1,0 +1,151 @@
+{
+  "date": "2026-12-06",
+  "topic": {
+    "category": "stars_galaxies",
+    "titleTr": "Yaratılış Sütunları: Yıldızların Doğduğu Dev Gaz ve Toz Kuleleri",
+    "searchQueryEn": "Pillars of Creation Webb",
+    "useApod": false
+  },
+  "source": {
+    "text": "The dusty face of the Eagle Nebula and its surroundings are revealed in this image based on data from NASA's Wide Field Survey Explorer (WISE). WISE detects infrared light, or a range of wavelengths longer than what the human eye can see. This large star forming region is about 5,700 light years away from Earth and is most famous for being home to the the \"Pillars of Creation,\" a region famously imaged by NASA's Hubble and James Webb space telescopes. The WISE data reveals the entire structure of the nebula surrounding the pillars, which themselves can be seen as a faint yellow-green feature inside the white circle. While the WISE view of the \"Pillars\" is not as sharp as those taken by Webb and Hubble, the telescope's wide field of view allows us to explore the extended nebula around it. When viewed in visible light, the dust is dark and opaque. In these infrared wavelengths, the dust becomes more translucent, and emits infrared light, shown in green, yellow, and red in this image. The data used in this image came from WISE's primary mission which ran from 2009 to 2011. In 2013, NASA took the spacecraft out of hibernation and began using it to track and study near-Earth objects. The mission and the spacecraft were renamed NEOWISE. However, the data is still being used by astronomers to study objects and regions outside our solar system. Blue and cyan are used to represent infrared light at wavelengths of 3.4 and 4.6 microns, while green and red display longer wavelengths of 12 and 22 microns, respectively. Animation available at https://photojournal.jpl.nasa.gov/catalog/PIA25433",
+    "sourceUrl": "https://images.nasa.gov/details/PIA25433",
+    "credit": "NASA/JPL-Caltech"
+  },
+  "content": {
+    "title": "Yaratılış Sütunları'nı saran *gizli* bulutsu",
+    "slides": [
+      {
+        "heading": "Yıldızların doğduğu bir bölge",
+        "body": "Kartal Bulutsusu, Dünya'dan yaklaşık 5.700 ışık yılı uzakta, büyük bir yıldız oluşum bölgesi. En ünlü parçası, Hubble ve James Webb'in görüntülediği Yaratılış Sütunları.",
+        "imageQueriesEn": [
+          "Pillars of Creation Eagle Nebula",
+          "Eagle Nebula Hubble",
+          "star forming region nebula"
+        ]
+      },
+      {
+        "heading": "Kızılötesinde toz saydamlaşıyor",
+        "body": "Görünür ışıkta toz karanlık ve opaktır. WISE'ın algıladığı kızılötesi dalga boylarında ise toz daha yarı saydam olur ve kendisi de kızılötesi ışık yayar.",
+        "imageQueriesEn": [
+          "Eagle Nebula infrared WISE",
+          "Pillars of Creation infrared",
+          "infrared dust nebula"
+        ]
+      },
+      {
+        "heading": "Geniş açı, büyük resim",
+        "body": "WISE'ın görüntüsü Webb ve Hubble kadar keskin değil. Ama geniş görüş alanı sayesinde sütunları çevreleyen bulutsunun tüm yapısı ortaya çıkıyor.",
+        "imageQueriesEn": [
+          "WISE spacecraft artist concept",
+          "Wide-field Infrared Survey Explorer",
+          "Eagle Nebula wide field infrared"
+        ]
+      }
+    ],
+    "caption": "Yaratılış Sütunları'nı çoğumuz Hubble ve James Webb'in o keskin görüntülerinden tanıyoruz. Peki sütunların etrafında neler var? 🔭\n\nNASA'nın WISE teleskobu, insan gözünün göremediği daha uzun dalga boylarını, yani kızılötesi ışığı algılıyor. Onun verileriyle Kartal Bulutsusu'nun tozlu yüzü bütünüyle görülebiliyor. Sütunların kendisi bu geniş manzarada soluk, sarımsı yeşil küçük bir yapı olarak kalıyor.\n\nRenklerin anlamı şöyle: Mavi ve camgöbeği 3,4 ve 4,6 mikronluk kızılötesi ışığı, yeşil ve kırmızı ise daha uzun dalga boyları olan 12 ve 22 mikronu gösteriyor. Tozun yaydığı ışık yeşil, sarı ve kırmızı tonlarda görünüyor.\n\nVeriler, WISE'ın 2009-2011 yılları arasındaki ana görevinden geliyor. NASA, 2013'te uzay aracını uyku modundan çıkardı ve Dünya'ya yakın cisimleri izlemek için kullanmaya başladı. Görevin adı da NEOWISE oldu. Yine de bu eski veriler, Güneş Sistemi dışındaki cisimleri ve bölgeleri incelemek için gökbilimcilerin işine yaramaya devam ediyor.\n\nSence en çarpıcı olan hangisi: keskin yakın plan mı, geniş manzara mı?",
+    "hashtags": [
+      "YaratılışSütunları",
+      "KartalBulutsusu",
+      "PillarsOfCreation",
+      "EagleNebula",
+      "NASA",
+      "WISE",
+      "NEOWISE",
+      "kızılötesi",
+      "infrared",
+      "astronomi",
+      "uzay",
+      "nebula"
+    ]
+  },
+  "verification": {
+    "supported": true,
+    "unsupported": [],
+    "attempts": 1
+  },
+  "slidePictures": [
+    {
+      "pick": "PIA09109",
+      "reason": "Hubble's famous image of the Pillars of Creation in the Eagle Nebula (M16), which is exactly what the slide names.",
+      "sourceUrl": "https://images.nasa.gov/details/PIA09109",
+      "credit": "NASA/JPL-Caltech/STScI/ Institut dAstrophysique Spatiale",
+      "replaced": "9514774",
+      "searches": [
+        "Pillars of Creation Eagle Nebula",
+        "Eagle Nebula Hubble",
+        "star forming region nebula"
+      ],
+      "offered": [
+        "PIA03096",
+        "PIA24577",
+        "GSFC_20171208_Archive_e000732",
+        "GSFC_20171208_Archive_e000382",
+        "GSFC_20171208_Archive_e000383",
+        "PIA09109",
+        "9514774",
+        "PIA03515",
+        "PIA14415",
+        "PIA13118",
+        "PIA14406",
+        "PIA09268",
+        "PIA04227"
+      ]
+    },
+    {
+      "pick": "cover-detail",
+      "reason": "None of the candidates shows the Eagle Nebula, so a zoomed part of the detailed WISE infrared cover shows the glowing, see-through dust the slide describes.",
+      "searches": [
+        "Eagle Nebula infrared WISE",
+        "Pillars of Creation infrared",
+        "infrared dust nebula"
+      ],
+      "offered": [
+        "PIA03096",
+        "GSFC_20171208_Archive_e002105",
+        "PIA13442",
+        "PIA13128",
+        "PIA13453",
+        "PIA15413",
+        "PIA17255",
+        "PIA13441"
+      ]
+    },
+    {
+      "pick": "cover-whole",
+      "reason": "Artist concept of the WISE spacecraft, the wide-field telescope whose broad view the slide is about.",
+      "replaced": "PIA12011",
+      "searches": [
+        "WISE spacecraft artist concept",
+        "Wide-field Infrared Survey Explorer",
+        "Eagle Nebula wide field infrared"
+      ],
+      "offered": [
+        "PIA17254",
+        "PIA12011",
+        "PIA06927",
+        "PIA12959",
+        "PIA12479",
+        "PIA12478",
+        "PIA12173",
+        "GSFC_20171208_Archive_e002105"
+      ]
+    }
+  ],
+  "review": {
+    "problems": [
+      {
+        "card": 2,
+        "detail": "Alttaki panel görsel alanının altından kesilmiş; panelin çerçevesi ve eğik kutu yarım kalıyor."
+      },
+      {
+        "card": 2,
+        "detail": "Görsel kredisinde kesme işareti eksik: \"dAstrophysique\" yerine \"d'Astrophysique\" yazmalı."
+      }
+    ],
+    "coverPictureBad": false,
+    "badPictureCards": [
+      2
+    ]
+  },
+  "caption": "Yaratılış Sütunları'nı çoğumuz Hubble ve James Webb'in o keskin görüntülerinden tanıyoruz. Peki sütunların etrafında neler var? 🔭\n\nNASA'nın WISE teleskobu, insan gözünün göremediği daha uzun dalga boylarını, yani kızılötesi ışığı algılıyor. Onun verileriyle Kartal Bulutsusu'nun tozlu yüzü bütünüyle görülebiliyor. Sütunların kendisi bu geniş manzarada soluk, sarımsı yeşil küçük bir yapı olarak kalıyor.\n\nRenklerin anlamı şöyle: Mavi ve camgöbeği 3,4 ve 4,6 mikronluk kızılötesi ışığı, yeşil ve kırmızı ise daha uzun dalga boyları olan 12 ve 22 mikronu gösteriyor. Tozun yaydığı ışık yeşil, sarı ve kırmızı tonlarda görünüyor.\n\nVeriler, WISE'ın 2009-2011 yılları arasındaki ana görevinden geliyor. NASA, 2013'te uzay aracını uyku modundan çıkardı ve Dünya'ya yakın cisimleri izlemek için kullanmaya başladı. Görevin adı da NEOWISE oldu. Yine de bu eski veriler, Güneş Sistemi dışındaki cisimleri ve bölgeleri incelemek için gökbilimcilerin işine yaramaya devam ediyor.\n\nSence en çarpıcı olan hangisi: keskin yakın plan mı, geniş manzara mı?\n📷 NASA/JPL-Caltech · NASA/JPL-Caltech/STScI/ Institut dAstrophysique Spatiale\nKaynak: https://images.nasa.gov/details/PIA25433\nKaydet & takip et → @finducosmos\n\n#uzay #astronomi #space #nasa #evren #YaratılışSütunları #KartalBulutsusu #PillarsOfCreation #EagleNebula #WISE #NEOWISE #kızılötesi #infrared #nebula"
+}
