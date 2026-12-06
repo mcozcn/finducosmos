@@ -13,7 +13,7 @@ import { reviewCards, type Review } from "./review.js";
 import { findSource } from "./sources.js";
 import { pickTopic, TopicRuleError } from "./topic.js";
 import { CATEGORY_LABEL_TR, type CarouselContent, type SourceMaterial, type TopicChoice } from "./types.js";
-import { writeVerifiedCarousel } from "./write.js";
+import { writeVerifiedCarousel, WriteError } from "./write.js";
 
 export interface PipelineDeps {
   askJson: AskJson;
@@ -74,10 +74,20 @@ export async function runDailyPipeline(d: PipelineDeps): Promise<{ status: "skip
 
     // Up to two NASA items per topic: a flawed picture (black blocks, collage, diagram) gets one replacement.
     const rejectedUrls: string[] = [];
+    let writeFailure: string | null = null;
     for (let k = 0; k < 2 && !chosen; k++) {
       const source = await findSource(pick, { nasa: d.nasa, apod: imageApod, sizeOf: d.sizeOf, excludeUrls: rejectedUrls });
       if (!source) break;
-      const made = await makeCards(d, pick, source, outDir);
+      let made: Awaited<ReturnType<typeof makeCards>>;
+      try {
+        made = await makeCards(d, pick, source, outDir);
+      } catch (err) {
+        // Text that keeps failing the fact check (or the format rules) costs this topic, not the day.
+        if (!(err instanceof WriteError)) throw err;
+        console.warn(`Topic ${i + 1}: ${err.message}`);
+        writeFailure = err.message;
+        break;
+      }
       if (!made.review?.coverPictureBad) {
         chosen = { topic: pick, source, made };
       } else {
@@ -87,7 +97,7 @@ export async function runDailyPipeline(d: PipelineDeps): Promise<{ status: "skip
       }
     }
     if (!chosen) {
-      const why = rejectedUrls.length ? "picture flawed" : "no NASA text or image";
+      const why = writeFailure ? "text failed the checks" : rejectedUrls.length ? "picture flawed" : "no NASA text or image";
       console.warn(`Topic ${i + 1} has no usable NASA source (${why}): ${pick.titleTr}`);
       failures.push(`${pick.titleTr} (${why})`);
       if (pick.useApod) imageApod = null; // do not offer APOD again today

@@ -1,9 +1,9 @@
 name: daily-post
 on:
   schedule:
-    # 16:07 Europe/Istanbul. Off the full hour, when GitHub delays scheduled runs the most; an early slot
-    # leaves room for delays so the issue is ready before the evening.
-    - cron: "7 13 * * *"
+    # 16:07, 18:07 and 20:07 Europe/Istanbul. GitHub can delay (or drop) scheduled runs by hours, so there
+    # are three slots off the full hour; once the day is prepared, later runs skip it.
+    - cron: "7 13,15,17 * * *"
   workflow_dispatch:
     inputs:
       dry_run:

@@ -11,6 +11,14 @@ No emoji anywhere in the title, slide headings or slide bodies. The caption may 
 Each info slide gets its own picture, so do not write "this image" / "bu görüntüde" on info slides; give each slide 2-3 varied image searches (one specific, one broader; for a spacecraft or mission also '<name> artist concept') for a picture of exactly what it says.
 Structure: a hook headline for the cover, then 2-3 short info slides that each teach one idea, building on each other.`;
 
+/** The text for this topic could not be written within the rules; another topic may work. */
+export class WriteError extends Error {
+  constructor(message: string) {
+    super(message);
+    this.name = "WriteError";
+  }
+}
+
 const MAX_BODY = 180;
 export const HASHTAGS_MIN = 8;
 export const HASHTAGS_MAX = 12;
@@ -57,7 +65,7 @@ export async function writeCarousel(args: {
     problems = shapeProblems(c);
   }
   const fatal = problems.find((p) => p.fatal);
-  if (fatal) throw new Error(fatal.message);
+  if (fatal) throw new WriteError(fatal.message);
   if (problems.length) console.warn(`Accepting carousel with: ${problems.map((p) => p.message).join("; ")}`);
   return {
     ...c,
@@ -103,5 +111,5 @@ export async function writeVerifiedCarousel(args: {
     last = v.unsupported;
     for (const s of v.unsupported) if (!rejected.includes(s)) rejected.push(s);
   }
-  throw new Error(`Carousel failed fact verification ${MAX_WRITE_ATTEMPTS} times: ${last.join(" | ")}`);
+  throw new WriteError(`Carousel failed fact verification ${MAX_WRITE_ATTEMPTS} times: ${last.join(" | ")}`);
 }

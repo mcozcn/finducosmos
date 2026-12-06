@@ -401,3 +401,29 @@ describe("runDailyPipeline slide pictures", () => {
     expect(json.slidePictures[0]).toMatchObject({ pick: "PIA23681", sourceUrl: "https://images.nasa.gov/details/PIA23681" });
   });
 });
+
+describe("runDailyPipeline text failures", () => {
+  it("moves to another topic when the text fails the fact check three times", async () => {
+    const d = await deps({ publishMode: "manual" } as any);
+    let topics = 0;
+    const base = (d.askJson as any).getMockImplementation();
+    (d.askJson as any).mockImplementation(async (a: any) => {
+      const keys = Object.keys(a.schema.shape);
+      if (keys.includes("searchQueryEn")) topics++;
+      if (keys.includes("unsupported")) return topics === 1 ? { supported: false, unsupported: ["En ilginç dünya"] } : { supported: true, unsupported: [] };
+      return base(a);
+    });
+    expect((await runDailyPipeline(d)).status).toBe("prepared");
+    expect(JSON.parse(await readFile(join(d.root, "history.json"), "utf8"))[0].title).toBe("Satürn 2");
+  });
+
+  it("fails the day only when every topic's text fails", async () => {
+    const d = await deps({ publishMode: "manual" } as any);
+    const base = (d.askJson as any).getMockImplementation();
+    (d.askJson as any).mockImplementation(async (a: any) =>
+      Object.keys(a.schema.shape).includes("unsupported") ? { supported: false, unsupported: ["x"] } : base(a));
+    const err = await runDailyPipeline(d).catch((e) => e);
+    expect(err.message).toContain("No usable topic after 3 tries");
+    expect(err.message).toContain("text failed the checks");
+  });
+});
