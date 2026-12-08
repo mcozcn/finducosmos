@@ -1,0 +1,155 @@
+{
+  "date": "2026-12-08",
+  "topic": {
+    "category": "solar_system",
+    "titleTr": "Olympus Mons: Everest'in Neredeyse 3 Katı Yüksekliğindeki Mars Yanardağı",
+    "searchQueryEn": "Olympus Mons Mars",
+    "useApod": false
+  },
+  "source": {
+    "text": "The margin of Olympus Mons consists of a cliff-like edge where elevation changes very quickly over a very small width. This edge is called Olympus Rupes. This VIS image shows part of that edge and the lava flows that spilled over the edge to flood the surrounding plains. Orbit Number: 65335 Latitude: 16.0811 Longitude: 221.373 Instrument: VIS Captured: 2016-09-05 12:58 http://photojournal.jpl.nasa.gov/catalog/PIA21155",
+    "sourceUrl": "https://images.nasa.gov/details/PIA21155",
+    "credit": "NASA/JPL-Caltech/ASU"
+  },
+  "content": {
+    "title": "Olympus Mons'un *uçurum* gibi kenarı: Olympus Rupes",
+    "slides": [
+      {
+        "heading": "Olympus Rupes nedir?",
+        "body": "Olympus Mons'un kenarı uçurum gibi bir sınırdan oluşur. Burada çok dar bir alanda yükseklik çok hızlı değişir. Bu kenara Olympus Rupes adı verilir.",
+        "imageQueriesEn": [
+          "Olympus Rupes",
+          "Olympus Mons cliff edge",
+          "Olympus Mons"
+        ]
+      },
+      {
+        "heading": "Kenardan taşan lavlar",
+        "body": "Lav akıntıları bu kenarın üzerinden taşmış ve çevredeki ovaları sel gibi kaplamış. Yani kenar, lavın aşağıdaki düzlüklere döküldüğü bir eşik olmuş.",
+        "imageQueriesEn": [
+          "Olympus Mons lava flows",
+          "lava flows plains Mars",
+          "Olympus Mons escarpment lava"
+        ]
+      },
+      {
+        "heading": "VIS ile kayda alındı",
+        "body": "VIS aracı bu kenarın bir bölümünü 5 Eylül 2016'da, 65335 numaralı yörüngede görüntüledi. Konum: enlem 16.0811, boylam 221.373.",
+        "imageQueriesEn": [
+          "THEMIS VIS Olympus Mons",
+          "Olympus Mons THEMIS",
+          "2001 Mars Odyssey artist concept"
+        ]
+      }
+    ],
+    "caption": "Olympus Mons'un kenarı yumuşak bir yamaçla bitmiyor, uçurum gibi bir sınırla bitiyor. Bu kenarda çok dar bir alanda yükseklik çok hızlı değişiyor. Bu dik sınırın bir adı da var: Olympus Rupes.\n\nHikâye burada bitmiyor. Lav akıntıları bu kenarın üzerinden taşmış ve çevredeki ovaları sel gibi kaplamış. Yani bu kenar sadece dik bir duvar değil, lavın aşağıdaki düzlüklere döküldüğü bir eşik.\n\nKenarın bir bölümünü ve oradan taşan lavları VIS aracı 5 Eylül 2016'da, 65335 numaralı yörüngede görüntüledi. Görüntünün konumu: enlem 16.0811, boylam 221.373.\n\nSizce bu kadar dik bir kenardan taşan lav, aşağıdaki ovada nasıl izler bırakmıştır? Yorumlarda buluşalım 🌋",
+    "hashtags": [
+      "OlympusMons",
+      "OlympusRupes",
+      "Mars",
+      "NASA",
+      "uzay",
+      "astronomi",
+      "gezegenbilim",
+      "lav",
+      "space",
+      "astronomy",
+      "planetaryscience",
+      "THEMIS"
+    ]
+  },
+  "verification": {
+    "supported": true,
+    "unsupported": [],
+    "attempts": 2
+  },
+  "slidePictures": [
+    {
+      "pick": "PIA22659",
+      "reason": "Shows Olympus Rupes, the steep escarpment at the edge of Olympus Mons that the slide defines.",
+      "sourceUrl": "https://images.nasa.gov/details/PIA22659",
+      "credit": "NASA/JPL-Caltech/ASU",
+      "searches": [
+        "Olympus Rupes",
+        "Olympus Mons cliff edge",
+        "Olympus Mons"
+      ],
+      "offered": [
+        "PIA18262",
+        "PIA15569",
+        "PIA15443",
+        "PIA20783",
+        "PIA22659",
+        "PIA22598",
+        "PIA12992",
+        "PIA10822",
+        "PIA09996",
+        "PIA10020",
+        "PIA10871",
+        "PIA10063",
+        "PIA00300"
+      ]
+    },
+    {
+      "pick": "PIA15729",
+      "reason": "Shows lava flows that plunged over the Olympus Mons escarpment into the surrounding plains.",
+      "sourceUrl": "https://images.nasa.gov/details/PIA15729",
+      "credit": "NASA/JPL/ASU",
+      "searches": [
+        "Olympus Mons lava flows",
+        "lava flows plains Mars",
+        "Olympus Mons escarpment lava"
+      ],
+      "offered": [
+        "PIA05712",
+        "PIA04812",
+        "PIA04669",
+        "PIA09716",
+        "PIA01689",
+        "PIA04039",
+        "PIA16498",
+        "PIA17688",
+        "PIA15931",
+        "PIA08044",
+        "PIA08031",
+        "PIA04441",
+        "PIA15443",
+        "PIA09128",
+        "PIA14162",
+        "PIA15729"
+      ]
+    },
+    {
+      "pick": "PIA04244",
+      "reason": "Artist concept of the Mars Odyssey orbiter that carries the VIS camera, which took the image.",
+      "sourceUrl": "https://images.nasa.gov/details/PIA04244",
+      "credit": "NASA/JPL",
+      "searches": [
+        "THEMIS VIS Olympus Mons",
+        "Olympus Mons THEMIS",
+        "2001 Mars Odyssey artist concept"
+      ],
+      "offered": [
+        "PIA19005",
+        "PIA18997",
+        "PIA23051",
+        "PIA24993",
+        "PIA22025",
+        "PIA22023",
+        "PIA26305",
+        "PIA26557",
+        "PIA04244",
+        "PIA04246",
+        "PIA04245",
+        "PIA04816",
+        "PIA04818"
+      ]
+    }
+  ],
+  "review": {
+    "problems": [],
+    "coverPictureBad": false,
+    "badPictureCards": []
+  },
+  "caption": "Olympus Mons'un kenarı yumuşak bir yamaçla bitmiyor, uçurum gibi bir sınırla bitiyor. Bu kenarda çok dar bir alanda yükseklik çok hızlı değişiyor. Bu dik sınırın bir adı da var: Olympus Rupes.\n\nHikâye burada bitmiyor. Lav akıntıları bu kenarın üzerinden taşmış ve çevredeki ovaları sel gibi kaplamış. Yani bu kenar sadece dik bir duvar değil, lavın aşağıdaki düzlüklere döküldüğü bir eşik.\n\nKenarın bir bölümünü ve oradan taşan lavları VIS aracı 5 Eylül 2016'da, 65335 numaralı yörüngede görüntüledi. Görüntünün konumu: enlem 16.0811, boylam 221.373.\n\nSizce bu kadar dik bir kenardan taşan lav, aşağıdaki ovada nasıl izler bırakmıştır? Yorumlarda buluşalım 🌋\n📷 NASA/JPL-Caltech/ASU · NASA/JPL/ASU · NASA/JPL\nKaynak: https://images.nasa.gov/details/PIA21155\nKaydet & takip et → @finducosmos\n\n#uzay #astronomi #space #nasa #evren #OlympusMons #OlympusRupes #Mars #gezegenbilim #lav #astronomy #planetaryscience #THEMIS"
+}
