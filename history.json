@@ -32,5 +32,12 @@
     "category": "solar_system",
     "title": "Europa: Buz Kabuğunun Altında Dünya'dakinden Fazla Su Saklayan Ay",
     "status": "prepared"
+  },
+  {
+    "date": "2026-12-10",
+    "category": "stars_galaxies",
+    "title": "Roman Uzay Teleskobu'nun İlk Görüntüleri",
+    "status": "prepared",
+    "issueUrl": "https://github.com/mcozcn/finducosmos/issues/6"
   }
 ]
