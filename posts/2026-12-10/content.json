@@ -2,59 +2,59 @@
   "date": "2026-12-10",
   "topic": {
     "category": "stars_galaxies",
-    "titleTr": "Roman Uzay Teleskobu'nun İlk Görüntüleri",
+    "titleTr": "Roman Teleskobu'nun İlk Görüntüleri: Hubble'dan 100 Kat Geniş Bakış",
     "searchQueryEn": "Nancy Grace Roman Space Telescope first images",
     "useApod": false
   },
   "source": {
-    "text": "NASA has released the first images from the agency's Nancy Grace Roman Space Telescope, launched in 2026. They showcase the power of rapidly surveying the universe in high resolution. The largest contains 10 gigapixels. Roman's mission is to explore dark energy, dark matter and planets beyond our solar system. Roman's data will be made public as soon as it is processed.\n\nOrion Nebula: This image of the Orion Nebula is made up of eight Roman fields of view stitched together. It showcases a busy hub of star and planet formation. While it would have taken previous telescopes up to a few weeks to image this area in similar optical and infrared resolution and depth, Roman did it in just 10 hours during an opening in the commissioning schedule. At just 1,500 light-years away, in the sword of the Orion constellation, the Orion Nebula is the nearest massive star-forming region to Earth and covers as much sky area as more than four full moons. It has been photographed since 1880, but until now we only had large, lower-resolution images from ground-based telescopes dotted with small high-resolution views from space telescopes. Roman extends those high-res windows over the entire nebula, with detail so crisp we can see disks of gas and dust that may form planets around some of its very young stars. We can't travel back 4.6 billion years to view the cloud of dust and gas that formed our solar system, but Roman did the next best thing.\n\nMilky Way center: This mosaic contains a staggering 300 million stars. It stitches together 28 Roman fields of view to show the centermost portion of the Milky Way, the crowded core of our galaxy. Roman will revisit part of this region repeatedly in its Galactic Bulge Time-Domain Survey. Monitoring hundreds of millions of stars will reveal tell-tale flickers that betray the presence of planets, distant stars, small icy objects at the outskirts of our solar system, isolated black holes and more. No other telescope has both a large enough view and sharp enough infrared vision to distinguish individual stars and monitor enough of them to reveal planets on as large a scale as Roman will. Where most telescopes have to choose between a large viewing area and sharp resolution, Roman combines the two.\n\nFornax A: Located about 65 million light-years away, the pair includes the spiral galaxy NGC 1317 and the lenticular galaxy NGC 1316, better known as Fornax A. Zooming in reveals that the galaxy's concentric rings and faint streaks of light are made up of myriad individual stars, arranged in 3D shell-like features: fossil remnants of a galaxy merger that happened around 3 billion years ago. Other telescopes would have to stitch together over a hundred images across more than a month of observations to cover what Roman captured in just 9 hours in a single frame with similar resolution.\n\nAbell 3128: A galaxy cluster with a few hundred members about 800 million light-years away. A handful of foreground stars in our own galaxy, visible by their pointy diffraction spikes, photobomb hundreds of thousands of galaxies strewn throughout the background. Roman will image a much larger portion of the cosmic web in its High-Latitude Wide-Area Survey to probe dark matter and dark energy. Displaying that future survey at full resolution would require more than half a million 4K televisions, enough to cover 45 city blocks.",
-    "sourceUrl": "https://science.nasa.gov/mission/roman-space-telescope/first-images/",
+    "text": "NASA released the first images from the Nancy Grace Roman Space Telescope on December 7, 2026. Roman launched Aug. 30 to explore the mysteries of dark energy, dark matter, and other worlds at massive scale and speed. Its first images, the largest of which contains more than 10 billion pixels, show how seeing the bigger picture with Roman offers cosmic context in ways that have never been possible before.\n\nField of view: Roman's primary mirror is 2.4 meters, the same size as Hubble's. It has sensitivity and resolution comparable to Hubble, but a field of view at least 100 times larger. Its Wide Field Instrument is a 288-megapixel near-infrared camera that provides images as crisp as Hubble's over a field of view at least 100 times larger. Roman could measure light from a billion galaxies in its lifetime.\n\nCarina Nebula Complex: Roman is revealing the largest high-resolution view of the star-forming Carina Nebula Complex ever seen. The image contains more than a billion pixels at full resolution and covers about 19,000 square light-years, most of which had never been observed in high resolution before. While it would have taken previous telescopes over a month to image such a large section in high resolution, Roman needed just 9 hours to observe three broad fields of view to make the mosaic. Its infrared vision peers through dust that blocks optical telescopes. It contains nearly every stage of stellar evolution, from toddler stars releasing outbursts of powerful radiation to old stars nearing the end of their lives. Near the center, massive stars blasting high-energy radiation have sculpted a bubble called Gum 31; millions of colorful stars speckle the nebula's clouds of dust and gas. In the coming years Roman will view the entire nebula and a 10,000 light-year-long swath of the spiral arm it resides in, as part of its Galactic Plane Survey.\n\nMilky Way center: This mosaic contains a staggering 300 million stars. It stitches together 28 Roman fields of view to show the crowded core of our galaxy. Roman will revisit part of this region repeatedly; monitoring hundreds of millions of stars will reveal tell-tale flickers that betray the presence of planets, isolated black holes and more. Where most telescopes have to choose between a large viewing area and sharp resolution, Roman combines the two.\n\nAbell 3128: A galaxy cluster about 800 million light-years away; hundreds of thousands of galaxies are strewn throughout the background. Roman will image a much larger portion of the cosmic web in its High-Latitude Wide-Area Survey to probe dark matter and dark energy. Displaying that future survey at full resolution would require more than half a million 4K televisions, enough to cover 45 city blocks. Roman's data will be made public as soon as it is processed.",
+    "sourceUrl": "https://www.nasa.gov/news-release/nasa-releases-first-images-from-nancy-grace-roman-space-telescope/",
     "credit": "NASA, STScI, Caltech/IPAC"
   },
   "content": {
-    "title": "Haftalarca sürecek Orion çekimi 10 saatte: Roman ne *gördü*?",
+    "title": "Hubble'la aynı aynaya sahip Roman, bir aylık işi 9 saatte *bitirdi*",
     "slides": [
       {
-        "heading": "Eski tanıdık",
-        "body": "Orion Bulutsusu, Dünya'ya en yakın büyük yıldız doğum bölgesi. 1880'den beri fotoğraflanıyor ama hep bulanık geniş karelerle ve küçük net pencerelerle yetindik.",
+        "heading": "Aynı ayna",
+        "body": "Roman 30 Ağustos'ta fırlatıldı. Ana aynası 2,4 metre, yani Hubble'ınkiyle aynı boyda. Görüntüleri de Hubble'ınkiler kadar keskin. Peki farkı nerede?",
         "imageQueriesEn": [
-          "Orion Nebula",
-          "Orion Nebula ground telescope",
-          "star forming region nebula"
-        ]
-      },
-      {
-        "heading": "10 saat",
-        "body": "Roman, devreye alma takvimindeki bir boşlukta 8 kareyi birleştirip bulutsunun tamamını net çekti. Önceki teleskoplarla birkaç hafta sürecek iş sadece 10 saat sürdü.",
-        "imageQueriesEn": [
-          "Roman Space Telescope Orion Nebula",
           "Nancy Grace Roman Space Telescope",
+          "Roman primary mirror",
           "Roman Space Telescope artist concept"
         ]
       },
       {
-        "heading": "Doğum anı",
-        "body": "Detay o kadar keskin ki genç yıldızların çevresinde gezegen doğurabilecek gaz ve toz diskleri görünüyor. Güneş Sistemi'nin 4,6 milyar yıl önceki doğumunu izleyemeyiz; bu en yakını.",
+        "heading": "100 kat geniş",
+        "body": "Görüş alanı en az 100 kat daha geniş. Karina Bulutsusu'nun yaklaşık 19.000 ışık yılı karelik bölgesini önceki teleskoplar bir ayı aşkın sürede çekerdi. Roman'a 9 saat yetti.",
         "imageQueriesEn": [
-          "protoplanetary disks Orion",
-          "protoplanetary disk",
-          "planet forming disk young star"
+          "Roman Carina Nebula",
+          "Carina Nebula Gum 31",
+          "Carina Nebula infrared"
+        ]
+      },
+      {
+        "heading": "İkisi birden",
+        "body": "Çoğu teleskop ya geniş alanı ya keskinliği seçmek zorunda kalır. Roman ikisini birleştiriyor: Samanyolu'nun merkezinden tek mozaikte 300 milyon yıldız.",
+        "imageQueriesEn": [
+          "Roman Milky Way center",
+          "galactic center stars mosaic",
+          "Milky Way core"
         ]
       }
     ],
-    "caption": "Roman'ın ilk görüntülerinden en büyüğü tam 10 gigapiksel. Ve bu sadece başlangıç.\n\nOrion dışında başka kareler de geldi. Samanyolu'nun merkezini gösteren mozaik 28 görüş alanından oluşuyor ve içinde 300 milyon yıldız var. Yaklaşık 65 milyon ışık yılı ötedeki Fornax A'yı ise Roman tek karede, 9 saatte çekti. Diğer teleskoplar aynı alanı benzer çözünürlükte kaplamak için bir aydan uzun sürede yüzden fazla görüntüyü birleştirmek zorunda kalırdı.\n\nRoman'ın hedefi karanlık enerjiyi, karanlık maddeyi ve Güneş Sistemi dışındaki gezegenleri araştırmak. En güzel tarafı da şu: veriler işlenir işlenmez herkese açılacak 🔭\n\nSizce Roman ilk büyük sürprizi hangisinde yapacak: karanlık enerji, karanlık madde, yoksa yeni gezegenler?",
+    "caption": "Roman'ın ilk görüntülerinin en büyüğü 10 milyardan fazla pikselden oluşuyor 🔭\n\nNASA bu ilk görüntüleri 7 Aralık 2026'da yayımladı. Bir tanesi de yaklaşık 800 milyon ışık yılı uzaktaki Abell 3128 galaksi kümesi. Kümenin arka planında yüz binlerce galaksi görünüyor.\n\nBu sadece başlangıç. Roman, karanlık madde ve karanlık enerjiyi araştırmak için kozmik ağın çok daha büyük bir bölümünü görüntüleyecek. O taramayı tam çözünürlükte göstermek için yarım milyondan fazla 4K televizyon gerekiyor. Bu kadar ekran 45 şehir bloğunu kaplar. Ömrü boyunca bir milyar galaksinin ışığını ölçebilecek. Üstelik veriler işlenir işlenmez herkese açık olacak.\n\nVeriler açıldığında Roman'ın görüntülerinde ilk olarak neye bakmak isterdiniz: bulutsulara mı, Samanyolu'nun merkezine mi, yoksa uzak galaksilere mi?",
     "hashtags": [
       "RomanUzayTeleskobu",
-      "OrionBulutsusu",
-      "NASA",
-      "uzay",
-      "astronomi",
-      "gezegenoluşumu",
       "RomanSpaceTelescope",
-      "OrionNebula",
-      "astronomy",
-      "space",
-      "darkenergy"
+      "NASA",
+      "Hubble",
+      "CarinaNebula",
+      "Samanyolu",
+      "astronomi",
+      "uzay",
+      "KaranlıkMadde",
+      "DarkEnergy",
+      "astronomy"
     ]
   },
   "verification": {
@@ -64,52 +64,24 @@
   },
   "slidePictures": [
     {
-      "pick": "cover-detail",
-      "reason": "A zoomed region of Roman's Orion Nebula image shows the familiar nebula in sharp detail; none of the candidates show Orion.",
-      "searches": [
-        "Orion Nebula",
-        "Orion Nebula ground telescope",
-        "star forming region nebula"
-      ],
-      "offered": [
-        "ROMAN-MILKY-WAY-CENTER",
-        "ROMAN-FORNAX-A",
-        "ROMAN-ABELL-3128"
-      ]
-    },
-    {
       "pick": "cover-whole",
-      "reason": "The whole cover is the 8-frame Orion mosaic that Roman made in 10 hours, which is what this slide describes.",
-      "searches": [
-        "Roman Space Telescope Orion Nebula",
-        "Nancy Grace Roman Space Telescope",
-        "Roman Space Telescope artist concept"
-      ],
-      "offered": [
-        "ROMAN-MILKY-WAY-CENTER",
-        "ROMAN-FORNAX-A",
-        "ROMAN-ABELL-3128"
-      ]
+      "reason": "Karina, kapak görüntüsünün tamamı"
     },
     {
-      "pick": "cover-detail",
-      "reason": "A close-up region of the Orion mosaic shows young stars and dusty star-forming regions in detail.",
-      "searches": [
-        "protoplanetary disks Orion",
-        "protoplanetary disk",
-        "planet forming disk young star"
-      ],
-      "offered": [
-        "ROMAN-MILKY-WAY-CENTER",
-        "ROMAN-FORNAX-A",
-        "ROMAN-ABELL-3128"
-      ]
+      "pick": "ROMAN-CARINA-PANORAMA",
+      "reason": "Karina mini mozaiğinin geniş hali",
+      "sourceUrl": "https://science.nasa.gov/missions/roman-space-telescope/nasas-roman-sees-stellar-melting-pot-in-carina-nebula-complex",
+      "credit": "NASA, STScI, Caltech/IPAC"
+    },
+    {
+      "pick": "ROMAN-MILKY-WAY-CENTER",
+      "reason": "Samanyolu merkezi, 300 milyon yıldız",
+      "sourceUrl": "https://science.nasa.gov/mission/roman-space-telescope/first-images/",
+      "credit": "NASA, STScI, Caltech/IPAC"
     }
   ],
   "review": {
-    "problems": [],
-    "coverPictureBad": false,
-    "badPictureCards": []
+    "note": "Resimler elle atandı ve gözle kontrol edildi (2026-12-09)"
   },
-  "caption": "Roman'ın ilk görüntülerinden en büyüğü tam 10 gigapiksel. Ve bu sadece başlangıç.\n\nOrion dışında başka kareler de geldi. Samanyolu'nun merkezini gösteren mozaik 28 görüş alanından oluşuyor ve içinde 300 milyon yıldız var. Yaklaşık 65 milyon ışık yılı ötedeki Fornax A'yı ise Roman tek karede, 9 saatte çekti. Diğer teleskoplar aynı alanı benzer çözünürlükte kaplamak için bir aydan uzun sürede yüzden fazla görüntüyü birleştirmek zorunda kalırdı.\n\nRoman'ın hedefi karanlık enerjiyi, karanlık maddeyi ve Güneş Sistemi dışındaki gezegenleri araştırmak. En güzel tarafı da şu: veriler işlenir işlenmez herkese açılacak 🔭\n\nSizce Roman ilk büyük sürprizi hangisinde yapacak: karanlık enerji, karanlık madde, yoksa yeni gezegenler?\n📷 NASA, STScI, Caltech/IPAC\nKaynak: https://science.nasa.gov/mission/roman-space-telescope/first-images/\nKaydet & takip et → @finducosmos\n\n#uzay #astronomi #space #nasa #evren #RomanUzayTeleskobu #OrionBulutsusu #gezegenoluşumu #RomanSpaceTelescope #OrionNebula #astronomy #darkenergy"
+  "caption": "Roman'ın ilk görüntülerinin en büyüğü 10 milyardan fazla pikselden oluşuyor 🔭\n\nNASA bu ilk görüntüleri 7 Aralık 2026'da yayımladı. Bir tanesi de yaklaşık 800 milyon ışık yılı uzaktaki Abell 3128 galaksi kümesi. Kümenin arka planında yüz binlerce galaksi görünüyor.\n\nBu sadece başlangıç. Roman, karanlık madde ve karanlık enerjiyi araştırmak için kozmik ağın çok daha büyük bir bölümünü görüntüleyecek. O taramayı tam çözünürlükte göstermek için yarım milyondan fazla 4K televizyon gerekiyor. Bu kadar ekran 45 şehir bloğunu kaplar. Ömrü boyunca bir milyar galaksinin ışığını ölçebilecek. Üstelik veriler işlenir işlenmez herkese açık olacak.\n\nVeriler açıldığında Roman'ın görüntülerinde ilk olarak neye bakmak isterdiniz: bulutsulara mı, Samanyolu'nun merkezine mi, yoksa uzak galaksilere mi?\n📷 NASA, STScI, Caltech/IPAC\nKaynak: https://www.nasa.gov/news-release/nasa-releases-first-images-from-nancy-grace-roman-space-telescope/\nKaydet & takip et → @finducosmos\n\n#uzay #astronomi #space #nasa #evren #RomanUzayTeleskobu #RomanSpaceTelescope #Hubble #CarinaNebula #Samanyolu #KaranlıkMadde #DarkEnergy #astronomy"
 }
