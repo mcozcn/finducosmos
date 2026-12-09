@@ -1,0 +1,137 @@
+{
+  "date": "2026-12-09",
+  "topic": {
+    "category": "stars_galaxies",
+    "titleTr": "Hubble Derin Alan: Gökyüzünün Minik Bir Noktasında Binlerce Galaksi",
+    "searchQueryEn": "Hubble Ultra Deep Field",
+    "useApod": false
+  },
+  "source": {
+    "text": "Peering deep into the early Universe, this picturesque parallel field observation from the NASA/ESA Hubble Space Telescope reveals thousands of colourful galaxies swimming in the inky blackness of space. A few foreground stars from our own galaxy, the Milky Way, are also visible. In October 2013 Hubble’s Wide Field Camera 3 (WFC3) and Advanced Camera for Surveys (ACS) began observing this portion of sky as part of the Frontier Fields programme. This spectacular skyscape was captured during the study of the giant galaxy cluster Abell 2744, otherwise known as Pandora’s Box. While one of Hubble’s cameras concentrated on Abell 2744, the other camera viewed this adjacent patch of sky near to the cluster. Containing countless galaxies of various ages, shapes and sizes, this parallel field observation is nearly as deep as the Hubble Ultra-Deep Field. In addition to showcasing the stunning beauty of the deep Universe in incredible detail, this parallel field — when compared to other deep fields — will help astronomers understand how similar the Universe looks in different directions",
+    "sourceUrl": "https://images.nasa.gov/details/hubble-sees-a-legion-of-galaxies_25608651281_o",
+    "credit": "NASA/GSFC"
+  },
+  "content": {
+    "title": "Gökyüzünün küçük bir parçasında *binlerce* galaksi",
+    "slides": [
+      {
+        "heading": "İki kamera, iki hedef",
+        "body": "Hubble'ın bir kamerası Pandora'nın Kutusu olarak da bilinen dev galaksi kümesi Abell 2744'e odaklanırken, diğeri hemen yanındaki gökyüzü parçasını gözlemledi.",
+        "imageQueriesEn": [
+          "Abell 2744 Pandora's Box",
+          "Hubble Frontier Fields galaxy cluster",
+          "Hubble Space Telescope artist concept"
+        ]
+      },
+      {
+        "heading": "Sayısız renkli galaksi",
+        "body": "Bu paralel alanda farklı yaş, şekil ve boyutlarda sayısız galaksi var. Önde Samanyolu'ndan birkaç yıldız da görünüyor. Derinliği Hubble Ultra Derin Alan'a çok yakın.",
+        "imageQueriesEn": [
+          "Abell 2744 parallel field",
+          "Hubble deep field galaxies",
+          "Hubble Ultra Deep Field"
+        ]
+      },
+      {
+        "heading": "Evren her yönde aynı mı?",
+        "body": "Bu alan diğer derin alanlarla karşılaştırıldığında, gökbilimcilerin Evren'in farklı yönlerde ne kadar benzer göründüğünü anlamasına yardımcı olacak.",
+        "imageQueriesEn": [
+          "Hubble deep field comparison",
+          "early universe galaxies Hubble",
+          "Hubble eXtreme Deep Field"
+        ]
+      }
+    ],
+    "caption": "Karanlık bir gökyüzü parçasına uzun süre bakarsanız ne görürsünüz? Hubble'ın cevabı: binlerce renkli galaksi! 🌌\n\nNASA/ESA Hubble Uzay Teleskobu, Ekim 2013'te Frontier Fields programı kapsamında Geniş Alan Kamerası 3 (WFC3) ve Gelişmiş Araştırma Kamerası (ACS) ile bu bölgeyi gözlemlemeye başladı. Kameralardan biri Pandora'nın Kutusu olarak da bilinen dev galaksi kümesi Abell 2744'e odaklanırken, diğeri kümenin hemen yanındaki gökyüzü parçasına baktı. İşte bu \"paralel alan\" gözlemi böyle ortaya çıktı.\n\nSonuç, erken Evren'in derinliklerine uzanan, Hubble Ultra Derin Alan'a yakın derinlikte bir manzara oldu. Uzayın koyu karanlığında farklı yaş, şekil ve boyutlarda sayısız galaksi yüzüyor; önde ise kendi galaksimiz Samanyolu'ndan birkaç yıldız parlıyor.\n\nBu gözlem sadece güzel değil, aynı zamanda çok işe yarıyor da. Gökbilimciler bu alanı diğer derin alanlarla karşılaştırarak Evren'in farklı yönlerde ne kadar benzer göründüğünü anlamaya çalışacak. 🔭\n\nSence Evren her yöne baktığımızda aynı mı görünüyor? Yorumlarda buluşalım!",
+    "hashtags": [
+      "Hubble",
+      "HubbleDerinAlan",
+      "galaksi",
+      "uzay",
+      "astronomi",
+      "evren",
+      "Abell2744",
+      "FrontierFields",
+      "DeepField",
+      "Astronomy",
+      "Space",
+      "NASA"
+    ]
+  },
+  "verification": {
+    "supported": true,
+    "unsupported": [],
+    "attempts": 1
+  },
+  "slidePictures": [
+    {
+      "pick": "s90-34002",
+      "reason": "Spitzer view of Abell 2744 (Pandora's Cluster), the cluster that one of Hubble's cameras was aimed at.",
+      "sourceUrl": "https://images.nasa.gov/details/s90-34002",
+      "credit": "NASA/JSC",
+      "replaced": "PIA20920",
+      "searches": [
+        "Abell 2744 Pandora's Box",
+        "Hubble Frontier Fields galaxy cluster",
+        "Hubble Space Telescope artist concept"
+      ],
+      "offered": [
+        "hubble-spies-big-bang-frontiers_22202541749_o",
+        "PIA20920",
+        "GSFC_20171208_Archive_e000394",
+        "s90-34002",
+        "PIA13288",
+        "PIA03516",
+        "PIA09200",
+        "S88-47723",
+        "PIA16609"
+      ]
+    },
+    {
+      "pick": "cover-detail",
+      "reason": "A zoomed region of the cover's parallel field shows its many colourful galaxies and foreground stars up close.",
+      "searches": [
+        "Abell 2744 parallel field",
+        "Hubble deep field galaxies",
+        "Hubble Ultra Deep Field"
+      ],
+      "offered": [
+        "GSFC_20171208_Archive_e000394",
+        "PIA12110",
+        "PIA23123",
+        "astronomers-set-a-new-galaxy-distance-record_17389972462_o",
+        "0203046",
+        "GSFC_20171208_Archive_e001651",
+        "GSFC_20171208_Archive_e001061",
+        "GSFC_20171208_Archive_e000278",
+        "hubble-reveals-stellar-fireworks-in-skyrocket-galaxy_27946907106_o"
+      ]
+    },
+    {
+      "pick": "GSFC_20171208_Archive_e001651",
+      "reason": "The Hubble eXtreme Deep Field is one of the other deep fields this one will be compared with.",
+      "sourceUrl": "https://images.nasa.gov/details/GSFC_20171208_Archive_e001651",
+      "credit": "NASA/GSFC",
+      "searches": [
+        "Hubble deep field comparison",
+        "early universe galaxies Hubble",
+        "Hubble eXtreme Deep Field"
+      ],
+      "offered": [
+        "PIA04222",
+        "GSFC_20171208_Archive_e000677",
+        "GSFC_20171208_Archive_e000791",
+        "hubble-looks-in-on-a-galactic-nursery_19965195932_o",
+        "hubble-sees-an-intriguing-young-looking-dwarf-galaxy_16687049219_o",
+        "GSFC_20171208_Archive_e001651",
+        "GSFC_20171208_Archive_e000273"
+      ]
+    }
+  ],
+  "review": {
+    "problems": [],
+    "coverPictureBad": false,
+    "badPictureCards": []
+  },
+  "caption": "Karanlık bir gökyüzü parçasına uzun süre bakarsanız ne görürsünüz? Hubble'ın cevabı: binlerce renkli galaksi! 🌌\n\nNASA/ESA Hubble Uzay Teleskobu, Ekim 2013'te Frontier Fields programı kapsamında Geniş Alan Kamerası 3 (WFC3) ve Gelişmiş Araştırma Kamerası (ACS) ile bu bölgeyi gözlemlemeye başladı. Kameralardan biri Pandora'nın Kutusu olarak da bilinen dev galaksi kümesi Abell 2744'e odaklanırken, diğeri kümenin hemen yanındaki gökyüzü parçasına baktı. İşte bu \"paralel alan\" gözlemi böyle ortaya çıktı.\n\nSonuç, erken Evren'in derinliklerine uzanan, Hubble Ultra Derin Alan'a yakın derinlikte bir manzara oldu. Uzayın koyu karanlığında farklı yaş, şekil ve boyutlarda sayısız galaksi yüzüyor; önde ise kendi galaksimiz Samanyolu'ndan birkaç yıldız parlıyor.\n\nBu gözlem sadece güzel değil, aynı zamanda çok işe yarıyor da. Gökbilimciler bu alanı diğer derin alanlarla karşılaştırarak Evren'in farklı yönlerde ne kadar benzer göründüğünü anlamaya çalışacak. 🔭\n\nSence Evren her yöne baktığımızda aynı mı görünüyor? Yorumlarda buluşalım!\n📷 NASA/GSFC · NASA/JSC\nKaynak: https://images.nasa.gov/details/hubble-sees-a-legion-of-galaxies_25608651281_o\nKaydet & takip et → @finducosmos\n\n#uzay #astronomi #space #nasa #evren #Hubble #HubbleDerinAlan #galaksi #Abell2744 #FrontierFields #DeepField #Astronomy"
+}
