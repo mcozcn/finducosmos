@@ -6,7 +6,7 @@ Ayrıntılı adımlar: [SETUP.md](SETUP.md) · Plan: [docs/superpowers/plans](do
 ## 1. Canlıya geçiş (sırayla)
 
 - [x] Anahtarları al ve ekle: `CLAUDE_CODE_OAUTH_TOKEN`, `NASA_API_KEY` (SETUP.md §1, §4) — Gemini kaldırıldı, yalnızca NASA görselleri
-- [ ] (Yalnızca `instagram` modu) Meta uygulaması, `IG_USER_ID`, `IG_ACCESS_TOKEN`, `GH_PAT` (SETUP.md §2–3)
+- [ ] (Yalnızca `instagram` modu) Meta uygulaması, `IG_USER_ID`, `IG_ACCESS_TOKEN`, `GH_PAT` → aşağıdaki §3
 - [x] `daily-post` workflow'unu `dry_run` işaretli çalıştır; artifact'taki kartlara ve `content.json`'a bak
 - [x] Dry run'da şunları doğrula:
   - [x] Claude çağrısı (`claude -p`, abonelik token'ı) CI'da çalışıyor (2026-12-04)
@@ -35,3 +35,36 @@ Notlar: hashtag sayısı 8–12 dışındaysa bir kez yeniden yazdırılır; yin
 - [x] Yerel dry run `GITHUB_REPOSITORY` istemesin; aynı gün tekrar çalışmada "nothing to commit" durumunu tolere et
 - [x] `package.json`'a `engines: { node: ">=24" }` ekle
 - [x] Test boşlukları: `verifyCarousel` için doğrudan test, publish'te ağ/zaman aşımı hatası testi, test geçici klasörlerini temizleme
+
+## 3. Doğrudan paylaşım (`instagram` modu)
+
+Bot şu an `manual` modda: kartları hazırlar, issue açar, paylaşımı sen yaparsın. `instagram` modunda bot Instagram'ın resmi API'siyle kendisi paylaşır. Kod hazır; yalnızca Meta tarafı kurulmalı (bir kerelik, ~20–30 dk). Ayrıntı: [SETUP.md](SETUP.md) §2–3.
+
+- [ ] Instagram hesabını profesyonel yap: Ayarlar → Hesap türü → **Creator** veya **Business** (ücretsiz)
+- [ ] developers.facebook.com → **Uygulama oluştur** → kullanım "Diğer" → tür **Business**
+- [ ] Uygulamaya **Instagram** ürününü ekle → "API setup with Instagram login"
+- [ ] İzinleri ekle: `instagram_business_basic`, `instagram_business_content_publish`
+- [ ] "Generate access tokens" → hesabı ekle → 60 günlük token'ı kopyala (→ `IG_ACCESS_TOKEN`)
+- [ ] Kullanıcı ID'sini al (dönen `user_id` → `IG_USER_ID`):
+  ```bash
+  curl "https://graph.instagram.com/v23.0/me?fields=user_id,username&access_token=TOKEN"
+  ```
+- [ ] Token yenileme için fine-grained PAT: github.com/settings/personal-access-tokens → yalnızca `finducosmos` → **Secrets: Read and write**, 1 yıl (→ `GH_PAT`)
+- [ ] Secret'ları ekle (her komut değeri gizli sorar):
+  ```bash
+  gh secret set IG_USER_ID -R mcozcn/finducosmos
+  gh secret set IG_ACCESS_TOKEN -R mcozcn/finducosmos
+  gh secret set GH_PAT -R mcozcn/finducosmos
+  ```
+- [ ] Actions → **refresh-ig-token** → Run workflow; yeşil bittiğini gör
+- [ ] Modu aç:
+  ```bash
+  gh variable set PUBLISH_MODE -b instagram -R mcozcn/finducosmos
+  ```
+- [ ] İlk otomatik paylaşımı Instagram'da kontrol et
+
+Notlar:
+- Uygulama "Development" modunda kalabilir; kendi hesabına paylaşım için Meta onayı gerekmez.
+- Geri dönmek için `PUBLISH_MODE` = `manual`.
+- Bu modda paylaşımdan önce insan kontrolü yok (doğruluk kontrolü ve kart incelemesi yine çalışır). Yeni slayt metinleri birkaç gün issue'larda iyi görünene kadar `manual`'da kalmak daha güvenli.
+- Tarayıcı otomasyonu ya da şifreyle giriş yapan araçlar kullanılmaz: Instagram şartlarına aykırı, hesap kısıtlanabilir. Resmi API tek güvenli yol.
