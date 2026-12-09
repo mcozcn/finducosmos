@@ -16,6 +16,7 @@ describe("writeCarousel", () => {
     await writeCarousel({ askJson: ask as any, topic, source, feedback: ["Buz Satürn'e yağıyor."] });
     const { system, user } = ask.mock.calls[0][0] as any;
     expect(system).toContain("ONLY");
+    expect(system).toContain("the slides alone must carry one complete story");
     expect(user).toContain("Saturn's rings are made of ice.");
     expect(user).toContain("Buz Satürn'e yağıyor.");
   });

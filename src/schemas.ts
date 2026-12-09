@@ -9,7 +9,7 @@ export const TopicSchema = z.object({
 });
 
 export const CarouselSchema = z.object({
-  title: z.string().describe("Turkish cover headline, max 70 chars; wrap exactly one word in *asterisks* for emphasis"),
+  title: z.string().describe("Turkish cover headline that opens a curiosity gap with a concrete detail, max 70 chars; wrap exactly one word in *asterisks* for emphasis"),
   slides: z
     .array(z.object({
       heading: z.string().optional(),
@@ -18,8 +18,8 @@ export const CarouselSchema = z.object({
         .array(z.string())
         .describe("2-3 varied English NASA Image Library searches (2-5 words each): one specific, one broader; for a spacecraft or mission also one like '<name> artist concept', for a picture of exactly what this slide talks about"),
     }))
-    .describe("2 or 3 Turkish info slides; each body max 180 characters"),
-  caption: z.string().describe("Turkish Instagram caption body, 300-900 characters, no hashtags"),
+    .describe("2 or 3 Turkish slides that tell one story in order: setup, surprise, payoff; each body max 180 characters"),
+  caption: z.string().describe("Turkish Instagram caption body, 300-900 characters, no hashtags; adds to the slides instead of repeating them and ends with a question"),
   hashtags: z.array(z.string()).describe("8-12 hashtags without '#', mixed Turkish and English"),
 });
 
