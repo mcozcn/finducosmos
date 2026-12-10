@@ -1,5 +1,5 @@
 import { describe, it, expect, vi } from "vitest";
-import { stripEmoji, writeCarousel, writeVerifiedCarousel } from "../src/write.js";
+import { reelLines, REEL_MAX_CHARS, shapeProblems, stripEmoji, writeCarousel, writeVerifiedCarousel } from "../src/write.js";
 import type { CarouselContent, SourceMaterial, TopicChoice } from "../src/types.js";
 
 const topic: TopicChoice = { category: "solar_system", titleTr: "Satürn'ün halkaları", searchQueryEn: "saturn rings", useApod: false };
@@ -9,6 +9,9 @@ const good: CarouselContent = {
   slides: [{ body: "Halkalar buzdan oluşur." }, { body: "Buz Satürn'e yağıyor." }],
   caption: "Satürn hakkında.", hashtags: ["uzay", "saturn", "halka", "gezegen", "nasa", "cassini", "buz", "evren"],
 };
+
+// writeCarousel always adds reel lines; with none from the writer they come from the body.
+const goodWithReel = { ...good, slides: good.slides.map((s) => ({ ...s, reel: [s.body] })) };
 
 describe("writeCarousel", () => {
   it("sends source text and grounding rule; passes feedback on rewrite", async () => {
@@ -34,7 +37,7 @@ describe("writeCarousel", () => {
     const ask = vi.fn()
       .mockResolvedValueOnce({ ...good, slides: [{ body: "a".repeat(200) }, { body: "b" }] })
       .mockResolvedValueOnce(good);
-    await expect(writeCarousel({ askJson: ask as any, topic, source })).resolves.toEqual(good);
+    await expect(writeCarousel({ askJson: ask as any, topic, source })).resolves.toEqual(goodWithReel);
     expect((ask.mock.calls[1][0] as any).user).toContain("exceeds 180 characters");
   });
 
@@ -63,7 +66,7 @@ describe("writeVerifiedCarousel", () => {
       .mockResolvedValueOnce(good)
       .mockResolvedValueOnce({ supported: true, unsupported: [] });
     await expect(writeVerifiedCarousel({ askJson: ask as any, topic, source })).resolves.toEqual({
-      content: good, verification: { supported: true, unsupported: [], attempts: 1 },
+      content: goodWithReel, verification: { supported: true, unsupported: [], attempts: 1 },
     });
     expect(ask).toHaveBeenCalledTimes(2);
   });
@@ -107,7 +110,7 @@ describe("emoji on slides", () => {
     const ask = vi.fn(async (_a: any) => ({ ...good, slides: [{ body: "a", imageQueriesEn: ["voyager 1"] }, { body: "b" }] }));
     const c = await writeCarousel({ askJson: ask as any, topic, source });
     expect(c.slides[0].imageQueriesEn).toEqual(["voyager 1"]);
-    expect(c.slides[1]).toEqual({ body: "b" });
+    expect(c.slides[1]).toEqual({ body: "b", reel: ["b"] });
     expect((ask.mock.calls[0][0] as any).system).toContain("bu görüntüde");
   });
 
@@ -120,8 +123,44 @@ describe("emoji on slides", () => {
     }));
     const c = await writeCarousel({ askJson: ask as any, topic, source });
     expect(c.title).toBe("Satürn'ün *altıgeni*");
-    expect(c.slides).toEqual([{ heading: "Kalıbı kıran akım", body: "Altıgen bir akım var." }, { body: "Voyager gördü" }]);
+    expect(c.slides).toEqual([{ heading: "Kalıbı kıran akım", body: "Altıgen bir akım var.", reel: ["Altıgen bir akım var."] }, { body: "Voyager gördü", reel: ["Voyager gördü"] }]);
     expect(c.caption).toContain("🪐");
     expect((ask.mock.calls[0][0] as any).system).toContain("No emoji");
+  });
+});
+
+describe("reel lines", () => {
+  const base = { title: "t", caption: "c", hashtags: ["a","b","c","d","e","f","g","h"] };
+
+  it("keeps the writer's lines when they follow the rules", () => {
+    expect(reelLines({ body: "Uzun gövde. İkinci cümle.", reel: ["Kısa bir *satır*", "İkincisi"] })).toEqual(["Kısa bir *satır*", "İkincisi"]);
+  });
+
+  it("falls back to the body's sentences (max 3) when lines are missing or too long", () => {
+    const body = "Bir. Karina 19.000 ışık yılı. Üç! Dört?";
+    expect(reelLines({ body })).toEqual(["Bir.", "Karina 19.000 ışık yılı.", "Üç!"]);
+    expect(reelLines({ body, reel: ["x".repeat(REEL_MAX_CHARS + 1)] })).toEqual(["Bir.", "Karina 19.000 ışık yılı.", "Üç!"]);
+    expect(reelLines({ body, reel: ["a", "b", "c", "d"] })).toEqual(["Bir.", "Karina 19.000 ışık yılı.", "Üç!"]);
+  });
+
+  it("does not count asterisks and strips emoji", () => {
+    const line = `*${"y".repeat(REEL_MAX_CHARS)}*`;
+    expect(reelLines({ body: "b", reel: [line] })).toEqual([line]);
+    expect(reelLines({ body: "b", reel: ["Roman 🔭 uçtu"] })).toEqual(["Roman uçtu"]);
+  });
+
+  it("flags bad reel lines as non-fatal and ignores a missing reel", () => {
+    const bad = shapeProblems({ ...base, slides: [{ body: "a", reel: ["x".repeat(60)] }, { body: "b", reel: [] }] });
+    expect(bad.map((p) => p.fatal)).toEqual([false, false]);
+    expect(bad[0].message).toContain("reel line exceeds 50");
+    expect(bad[1].message).toContain("reel must have 1-3 lines");
+    expect(shapeProblems({ ...base, slides: [{ body: "a" }, { body: "b" }] })).toEqual([]);
+  });
+
+  it("writeCarousel always returns reel lines and the prompt asks for them", async () => {
+    const ask = vi.fn(async (_a: any) => ({ ...base, slides: [{ body: "Bir. İki." }, { body: "Üç.", reel: ["Üç"] }] }));
+    const c = await writeCarousel({ askJson: ask as any, topic: { titleTr: "T" } as any, source: { text: "s" } as any });
+    expect(c.slides.map((s) => s.reel)).toEqual([["Bir.", "İki."], ["Üç"]]);
+    expect(ask.mock.calls[0][0].system).toContain("THE REEL");
   });
 });

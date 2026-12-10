@@ -18,6 +18,9 @@ export const CarouselSchema = z.object({
       imageQueriesEn: z
         .array(z.string())
         .describe("2-3 varied English NASA Image Library searches (2-5 words each): one specific, one broader; for a spacecraft or mission also one like '<name> artist concept', for a picture of exactly what this slide talks about"),
+      reel: z
+        .array(z.string())
+        .describe("1-3 short Turkish lines (max 50 characters each) that tell this slide's body in order for a vertical video, one line on screen at a time; shorten and split the body, add nothing it does not say; one word may be wrapped in *asterisks*"),
     }))
     .describe("2 or 3 Turkish slides that tell one story in order: setup, surprise, payoff; each body max 180 characters"),
   caption: z.string().describe("Turkish Instagram caption body, 300-900 characters, no hashtags; adds to the slides instead of repeating them and ends with a question"),

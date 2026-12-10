@@ -1,6 +1,6 @@
 import type { AskJson } from "./claude.js";
 import { CarouselSchema } from "./schemas.js";
-import type { CarouselContent, SourceMaterial, TopicChoice } from "./types.js";
+import type { CarouselContent, Slide, SourceMaterial, TopicChoice } from "./types.js";
 import { verifyCarousel } from "./verify.js";
 
 const SYSTEM = `You write Turkish Instagram carousel posts for a space and astronomy page.
@@ -23,7 +23,10 @@ Open the caption with a line that works on its own in the feed (people see only 
 
 Tone: curious, clear, friendly; natural Turkish. No clickbait lies: the slides must keep the cover's promise.
 No emoji anywhere in the title, slide headings or slide bodies. The caption may use at most two emoji.
-Each info slide gets its own picture, so do not write "this image" / "bu görüntüde" on info slides; give each slide 2-3 varied image searches (one specific, one broader; for a spacecraft or mission also '<name> artist concept') for a picture of exactly what it says.`;
+Each info slide gets its own picture, so do not write "this image" / "bu görüntüde" on info slides; give each slide 2-3 varied image searches (one specific, one broader; for a spacecraft or mission also '<name> artist concept') for a picture of exactly what it says.
+
+THE REEL
+The same story also becomes a short vertical video. For each slide write "reel": 1-3 short lines (max 50 characters each) that tell that slide's body in order, one line on screen at a time. Shorten and split the body; add no fact that the body does not state. One word per slide may be wrapped in *asterisks* for emphasis. No emoji.`;
 
 /** The text for this topic could not be written within the rules; another topic may work. */
 export class WriteError extends Error {
@@ -36,6 +39,18 @@ export class WriteError extends Error {
 const MAX_BODY = 180;
 export const HASHTAGS_MIN = 8;
 export const HASHTAGS_MAX = 12;
+export const REEL_MAX_LINES = 3;
+export const REEL_MAX_CHARS = 50;
+const visibleLength = (s: string) => s.replace(/\*/g, "").length;
+
+/** The slide's Reel lines: the writer's when they follow the rules, else the body's first sentences. */
+export function reelLines(slide: Slide): string[] {
+  const own = (slide.reel ?? []).map(stripEmoji).filter(Boolean);
+  if (own.length >= 1 && own.length <= REEL_MAX_LINES && own.every((l) => visibleLength(l) <= REEL_MAX_CHARS)) return own;
+  // Split after . ! ? … followed by a space, so "19.000" or "2,4" stay whole.
+  const sentences = stripEmoji(slide.body).split(/(?<=[.!?…])\s+/).map((s) => s.trim()).filter(Boolean);
+  return (sentences.length ? sentences : [slide.body]).slice(0, REEL_MAX_LINES);
+}
 
 interface ShapeProblem { message: string; fatal: boolean }
 
@@ -48,6 +63,15 @@ export function shapeProblems(c: CarouselContent): ShapeProblem[] {
   }
   if (c.hashtags.length < HASHTAGS_MIN || c.hashtags.length > HASHTAGS_MAX) {
     problems.push({ message: `Hashtags must be ${HASHTAGS_MIN}-${HASHTAGS_MAX}, got ${c.hashtags.length}`, fatal: false });
+  }
+  for (const [i, s] of c.slides.entries()) {
+    if (!s.reel) continue; // a missing reel is made from the body
+    if (s.reel.length < 1 || s.reel.length > REEL_MAX_LINES) {
+      problems.push({ message: `Slide ${i + 1} reel must have 1-${REEL_MAX_LINES} lines, got ${s.reel.length}`, fatal: false });
+    }
+    for (const l of s.reel) {
+      if (visibleLength(l) > REEL_MAX_CHARS) problems.push({ message: `Slide ${i + 1} reel line exceeds ${REEL_MAX_CHARS} characters (${visibleLength(l)}): ${l}`, fatal: false });
+    }
   }
   return problems;
 }
@@ -88,6 +112,7 @@ export async function writeCarousel(args: {
       ...(s.heading ? { heading: stripEmoji(s.heading) } : {}),
       body: stripEmoji(s.body),
       ...(s.imageQueriesEn?.length ? { imageQueriesEn: s.imageQueriesEn } : {}),
+      reel: reelLines(s),
     })),
     hashtags: c.hashtags.slice(0, HASHTAGS_MAX),
   };

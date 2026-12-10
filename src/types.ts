@@ -53,6 +53,8 @@ export interface Slide {
   body: string;
   /** English NASA Image Library searches for a picture of exactly what this slide says. */
   imageQueriesEn?: string[];
+  /** 1–3 short lines that tell this slide in the Reel; missing in posts made before the Reel existed. */
+  reel?: string[];
 }
 
 export interface CarouselContent {
