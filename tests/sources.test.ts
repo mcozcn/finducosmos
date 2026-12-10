@@ -242,7 +242,8 @@ const hdsFigure = (src: string, credits: string | null, text = "", alt = "") =>
 describe("newsFigures", () => {
   it("reads credits from .hds-credits of a real nasa.gov article, drops the release date, skips the logo", () => {
     const figs = newsFigures(newsArticle.html);
-    expect(figs.map((f) => f.url)).toEqual([PAIR, XRAY]); // the NASA meatball is not a picture of the story
+    // The NASA meatball and the "Explore More" thumbnails of other articles are not pictures of the story.
+    expect(figs.map((f) => f.url)).toEqual([PAIR, XRAY]);
     expect(figs.map((f) => f.credit)).toEqual([PAIR_CREDIT, XRAY_CREDIT]);
     expect(figs[0].caption).toBe("");
     expect(figs[0].alt).toMatch(/^The artist’s concept depicts the system called MG B2016\+112/);
@@ -281,6 +282,19 @@ describe("newsFigures", () => {
   });
 });
 
+describe("story end", () => {
+  it("ignores everything from the author, details or related-articles blocks on; keeps the whole HTML without them", () => {
+    const story = `<p>Story.</p>${hdsFigure(`${IMG}a.jpg`, "NASA")}`;
+    const related = `<div id="" class="nasa-gb-align-full hds-module wp-block-nasa-blocks-related-articles"><h2>Explore More</h2>` +
+      `<figure class="hds-media-background"><img src="${IMG}other.jpg" alt=""/></figure></div>`;
+    expect(newsFigures(story + related).map((f) => f.url)).toEqual([`${IMG}a.jpg`]);
+    expect(newsText(story + related)).toBe("Story.");
+    const details = `<div id="" class="nasa-gb-align-full article_a hds-module wp-block-nasa-blocks-credits-and-details"><h2>Share</h2></div>`;
+    expect(newsText(story + details + related)).toBe("Story.");
+    expect(newsFigures(`<p>Story.</p><figure><img src="${IMG}other.jpg"/></figure>`).map((f) => f.url)).toEqual([`${IMG}other.jpg`]);
+  });
+});
+
 describe("newsText", () => {
   it("is the article text without figures, captions, credits and scripts", () => {
     const t = newsText(newsArticle.html);
@@ -289,6 +303,10 @@ describe("newsText", () => {
     expect(t).not.toContain("Release Date");
     expect(t).not.toContain("Image Processing");
     expect(t).not.toContain("NASA/CXC/SAO");
+    for (const boilerplate of ["About the Author", "Megan Watzke", "Related Terms", "Explore More", "New Album of Baby Star Sounds", "Last Updated"]) {
+      expect(t).not.toContain(boilerplate);
+    }
+    expect(t).toMatch(/separated by just 570 light-years\.$/); // the story ends with its Visual Description
     expect(newsText(`<p>Words.</p><script>var x = 1;</script>${hdsFigure(`${IMG}a.jpg`, "NASA/Luke Delaney", "A caption.")}`)).toBe("Words.");
   });
 });

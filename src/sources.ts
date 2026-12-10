@@ -56,6 +56,18 @@ export function imageCandidates(urls: string[]): string[] {
   return [pick(/~large\.jpe?g$/i), pick(/~orig\.jpe?g$/i)].filter((u): u is string => u !== undefined);
 }
 
+/**
+ * nasa.gov appends page furniture after the story: author, share/details/related terms, "Explore More" (pictures
+ * of other articles) and Earth Observatory's "You may also be interested in". Everything from the first such block
+ * on is not the story; without one, the whole HTML is.
+ */
+const STORY_END = /<div\b[^>]*\bclass="[^"]*\b(?:hds-about-the-author|wp-block-nasa-blocks-(?:about-the-author|credits-and-details|related-articles|content-lists))\b/i;
+
+function storyHtml(html: string): string {
+  const end = html.search(STORY_END);
+  return end < 0 ? html : html.slice(0, end);
+}
+
 /** The NASA meatball and mission logos are page furniture, not pictures of the story. */
 const LOGO_FILE = /meatball|logo/i;
 const FIGCAPTION = /<figcaption\b[\s\S]*?<\/figcaption>/i;
@@ -75,8 +87,10 @@ export interface NewsFigure {
 /**
  * NASA-hosted pictures of an article, in order. nasa.gov puts the figcaption right after </figure> with the credit
  * in .hds-credits; older posts put it inside the figure with a "Credit:" line. "NASA" only when no credit is given.
+ * Pictures in the page furniture after the story (other articles' thumbnails) are left out.
  */
 export function newsFigures(html: string): NewsFigure[] {
+  html = storyHtml(html);
   const out: NewsFigure[] = [];
   const seen = new Set<string>();
   const figures = [...html.matchAll(/<figure\b[\s\S]*?<\/figure>/gi)];
@@ -106,9 +120,9 @@ export function newsFigures(html: string): NewsFigure[] {
   return out;
 }
 
-/** The article's own words: figures and captions (inside or after a figure), embeds, scripts and styles removed. */
+/** The article's own words: page furniture after the story, figures and captions (inside or after a figure), embeds, scripts and styles removed. */
 export function newsText(html: string): string {
-  return stripHtml(html.replace(/<(figure|figcaption|script|style|iframe)\b[\s\S]*?<\/\1>/gi, " "));
+  return stripHtml(storyHtml(html).replace(/<(figure|figcaption|script|style|iframe)\b[\s\S]*?<\/\1>/gi, " "));
 }
 
 async function newsSource(
