@@ -42,6 +42,8 @@ export interface SourceMaterial {
   sourceUrl: string;
   credit: string; // e.g. "NASA/JPL-Caltech"
   image: Buffer;
+  /** News topics only: the article's other usable pictures, offered first for the info slides. */
+  extraPictures?: NewsPicture[];
 }
 
 export interface Slide {
@@ -69,4 +71,14 @@ export interface NewsItem {
   summary: string;
   /** content:encoded: the article's full HTML, figures included. */
   html: string;
+}
+
+/** A usable picture from a news article (NASA-hosted, no third-party rights, already downloaded). */
+export interface NewsPicture {
+  id: string; // NEWS-1, NEWS-2, … in article order
+  title: string; // the article title
+  description: string; // the figure caption ("" when none)
+  credit: string;
+  url: string;
+  image: Buffer;
 }

@@ -1,10 +1,16 @@
 import { imageSize } from "image-size";
 import type { Apod, NasaClient } from "./nasa.js";
-import type { SourceMaterial, TopicChoice } from "./types.js";
+import type { NewsItem, NewsPicture, SourceMaterial, TopicChoice } from "./types.js";
 
 const MIN_TEXT = 200;
 /** Slides are 1080x1350; a 720px short edge is upscaled at most ~1.9x, which still looks clean. */
 const MIN_SHORT_EDGE = 720;
+/** The slide strip is smaller than the cover, so slide pictures may be smaller too. */
+export const SLIDE_MIN_SHORT_EDGE = 600;
+/** Pictures taken from one article; more would only slow the day down. */
+const MAX_NEWS_PICTURES = 6;
+/** Only NASA's own servers: their images are NASA's, so a missing credit line can safely default to "NASA". */
+const NASA_IMAGE_HOST = /^https:\/\/(assets\.science\.nasa\.gov|images-assets\.nasa\.gov|www\.nasa\.gov\/wp-content)\//;
 const MAX_CANDIDATES = 10;
 
 export type SizeOf = (b: Buffer) => { width?: number; height?: number };
@@ -50,6 +56,71 @@ export function imageCandidates(urls: string[]): string[] {
   return [pick(/~large\.jpe?g$/i), pick(/~orig\.jpe?g$/i)].filter((u): u is string => u !== undefined);
 }
 
+/** NASA-hosted pictures of an article, in order, with caption and credit ("NASA" when the caption has none). */
+export function newsFigures(html: string): { url: string; caption: string; credit: string }[] {
+  const out: { url: string; caption: string; credit: string }[] = [];
+  const seen = new Set<string>();
+  for (const fig of html.match(/<figure\b[\s\S]*?<\/figure>/gi) ?? []) {
+    const src = fig.match(/<img\b[^>]*\bsrc="([^"]+)"/i)?.[1];
+    if (!src) continue;
+    const raw = decodeEntities(src);
+    if (!NASA_IMAGE_HOST.test(raw)) continue;
+    const url = raw.includes("/dynamicimage/") ? `${raw.split("?")[0]}?w=2400` : raw;
+    if (seen.has(url)) continue;
+    seen.add(url);
+    const caption = stripHtml(fig.match(/<figcaption\b[\s\S]*?<\/figcaption>/i)?.[0] ?? "");
+    const credit = caption.match(/\bCredit:\s*(.+)$/i)?.[1];
+    out.push({ url, caption, credit: credit ? cleanCredit(credit) : "NASA" });
+  }
+  return out;
+}
+
+/** The article's own words: figures (with their captions), embeds, scripts and styles removed. */
+export function newsText(html: string): string {
+  return stripHtml(html.replace(/<(figure|script|style|iframe)\b[\s\S]*?<\/\1>/gi, " "));
+}
+
+async function newsSource(
+  url: string,
+  deps: { news: NewsItem[]; nasa: NasaClient; sizeOf: SizeOf; excluded: Set<string> },
+): Promise<SourceMaterial | null> {
+  if (deps.excluded.has(url)) return null;
+  const item = deps.news.find((n) => n.link === url);
+  if (!item) {
+    console.warn(`News ${url} is not in today's list`);
+    return null;
+  }
+  const text = newsText(item.html);
+  if (text.length < MIN_TEXT) {
+    console.warn(`News ${url}: article text too short`);
+    return null;
+  }
+  const pictures: NewsPicture[] = [];
+  for (const f of newsFigures(item.html)) {
+    if (pictures.length >= MAX_NEWS_PICTURES) break;
+    if (hasThirdPartyRights(f.caption)) {
+      console.warn(`News picture ${f.url}: licensed or copyrighted by a third party; skipping`);
+      continue;
+    }
+    let image: Buffer;
+    try {
+      image = await deps.nasa.download(f.url);
+    } catch (err) {
+      console.warn(`News picture ${f.url}: download failed (${(err as Error).message})`);
+      continue;
+    }
+    if (!bigEnough(image, deps.sizeOf, SLIDE_MIN_SHORT_EDGE)) continue;
+    pictures.push({ id: `NEWS-${pictures.length + 1}`, title: item.title, description: f.caption, credit: f.credit, url: f.url, image });
+  }
+  const coverAt = pictures.findIndex((p) => bigEnough(p.image, deps.sizeOf));
+  if (coverAt < 0) {
+    console.warn(`News ${url}: no NASA picture of ${MIN_SHORT_EDGE}px+; trying another topic`);
+    return null;
+  }
+  const [cover] = pictures.splice(coverAt, 1);
+  return { text, sourceUrl: item.link, credit: cover.credit, image: cover.image, extraPictures: pictures };
+}
+
 function bigEnough(buf: Buffer, sizeOf: SizeOf, min = MIN_SHORT_EDGE): boolean {
   try {
     const { width = 0, height = 0 } = sizeOf(buf);
@@ -66,10 +137,11 @@ function apodPageUrl(date: string): string {
 
 export async function findSource(
   topic: TopicChoice,
-  deps: { nasa: NasaClient; apod: Apod | null; sizeOf?: SizeOf; excludeUrls?: string[] },
+  deps: { nasa: NasaClient; apod: Apod | null; sizeOf?: SizeOf; excludeUrls?: string[]; news?: NewsItem[] },
 ): Promise<SourceMaterial | null> {
   const excluded = new Set(deps.excludeUrls ?? []);
   const sizeOf = deps.sizeOf ?? ((b: Buffer) => imageSize(b));
+  if (topic.newsUrl) return newsSource(topic.newsUrl, { news: deps.news ?? [], nasa: deps.nasa, sizeOf, excluded });
 
   if (topic.useApod) {
     const a = deps.apod;

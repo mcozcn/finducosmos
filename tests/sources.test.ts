@@ -1,6 +1,7 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from "vitest";
 import { readFileSync } from "node:fs";
-import { cleanCredit, findSource, hasThirdPartyRights, imageCandidates, stripHtml } from "../src/sources.js";
+import { cleanCredit, findSource, hasThirdPartyRights, imageCandidates, newsFigures, newsText, stripHtml } from "../src/sources.js";
+import { parseFeed } from "../src/news.js";
 import { createNasaClient, type Apod, type NasaClient } from "../src/nasa.js";
 import type { TopicChoice } from "../src/types.js";
 
@@ -222,5 +223,60 @@ describe("excludeUrls", () => {
   it("drops APOD once its page was rejected", async () => {
     const nasa = fakeNasa();
     expect(await findSource(topic({ useApod: true, category: "apod" }), { nasa, apod, sizeOf, excludeUrls: ["https://apod.nasa.gov/apod/ap261120.html"] })).toBeNull();
+  });
+});
+
+const [newsArticle] = parseFeed(readFileSync("tests/fixtures/news-feed.xml", "utf8"));
+const MW = "https://assets.science.nasa.gov/dynamicimage/assets/science/missions/rst/releases/2026/12/STScI-MW.jpg?w=2400";
+const TEAM = "https://www.nasa.gov/wp-content/uploads/2026/11/roman-team.jpg";
+
+describe("newsFigures", () => {
+  it("keeps NASA-hosted images only, asks for 2400 px, reads the credit, defaults to NASA", () => {
+    const figs = newsFigures(newsArticle.html);
+    expect(figs.map((f) => f.url)).toEqual([MW, "https://assets.science.nasa.gov/dynamicimage/assets/science/missions/rst/partner.jpg?w=2400", TEAM]);
+    expect(figs[0]).toMatchObject({ caption: "The center of the Milky Way. Credit: NASA, STScI, Caltech/IPAC", credit: "NASA, STScI, Caltech/IPAC" });
+    expect(figs[2]).toMatchObject({ caption: "", credit: "NASA" });
+  });
+});
+
+describe("newsText", () => {
+  it("is the article text without figures, captions and scripts", () => {
+    const t = newsText(newsArticle.html);
+    expect(t).toContain("300 million stars");
+    expect(t).toContain("No other telescope");
+    expect(t).not.toContain("Credit:");
+    expect(t).not.toContain("var x");
+  });
+});
+
+describe("findSource for a news topic", () => {
+  const newsTopic = topic({ category: "stars_galaxies", titleTr: "Samanyolu'nun kalbi", newsUrl: newsArticle.link });
+  const imgs: Record<string, Buffer> = { [MW]: bigJpeg, [TEAM]: Buffer.from("team") };
+  const sizes = (b: Buffer) => (b === bigJpeg ? { width: 2000, height: 1500 } : { width: 900, height: 640 });
+  const newsNasa = () => fakeNasa({ download: vi.fn(async (u: string) => imgs[u] ?? smallJpeg) });
+
+  it("uses the article text, its first big enough NASA picture as cover, and the rest as extra pictures", async () => {
+    const nasa = newsNasa();
+    const s = await findSource(newsTopic, { nasa, apod: null, sizeOf: sizes, news: [newsArticle] });
+    expect(s).not.toBeNull();
+    expect(s!.sourceUrl).toBe(newsArticle.link);
+    expect(s!.text).toContain("300 million stars");
+    expect(s!.image).toBe(bigJpeg);
+    expect(s!.credit).toBe("NASA, STScI, Caltech/IPAC");
+    expect(s!.extraPictures!.map((p) => [p.id, p.url, p.credit])).toEqual([["NEWS-2", TEAM, "NASA"]]);
+    expect(nasa.search).not.toHaveBeenCalled();
+    expect(nasa.download).not.toHaveBeenCalledWith(expect.stringContaining("partner.jpg")); // CC BY caption: never downloaded
+  });
+
+  it("returns null when no article picture reaches 720 px", async () => {
+    const nasa = fakeNasa({ download: vi.fn(async () => Buffer.from("team")) });
+    expect(await findSource(newsTopic, { nasa, apod: null, sizeOf: sizes, news: [newsArticle] })).toBeNull();
+  });
+
+  it("returns null for an excluded article, an unknown link, or too little text", async () => {
+    expect(await findSource(newsTopic, { nasa: newsNasa(), apod: null, sizeOf: sizes, news: [newsArticle], excludeUrls: [newsArticle.link] })).toBeNull();
+    expect(await findSource(newsTopic, { nasa: newsNasa(), apod: null, sizeOf: sizes, news: [] })).toBeNull();
+    const short = { ...newsArticle, html: `<p>Short.</p><figure><img src="${MW}"/></figure>` };
+    expect(await findSource(newsTopic, { nasa: newsNasa(), apod: null, sizeOf: sizes, news: [short] })).toBeNull();
   });
 });
