@@ -2,7 +2,7 @@ import { z } from "zod";
 import type { AskJson } from "./claude.js";
 import type { NasaClient } from "./nasa.js";
 import type { SlidePicture } from "./render/editorial.js";
-import { downloadPicture, searchPictures, type PictureCandidate, type SizeOf } from "./sources.js";
+import { downloadPicture, searchPictures, SLIDE_MIN_SHORT_EDGE, type PictureCandidate, type SizeOf } from "./sources.js";
 import type { CarouselContent, SourceMaterial } from "./types.js";
 
 /** What each info slide shows: the cover picture whole, a detail of it, or another NASA picture. */
@@ -10,9 +10,6 @@ export const COVER_WHOLE = "cover-whole";
 export const COVER_DETAIL = "cover-detail";
 
 const PER_QUERY = 6;
-
-/** The slide strip is smaller than the cover, so slide pictures may be smaller too. */
-const SLIDE_MIN_SHORT_EDGE = 600;
 
 export const PictureChoiceSchema = z.object({
   choices: z.array(z.object({
@@ -110,7 +107,11 @@ export async function chooseSlidePictures(args: {
   };
   const searched = slides.map((s) => (s.imageQueriesEn ?? []).slice(0, 3));
   const perSlide: PictureCandidate[][] = [];
-  for (const q of searched) perSlide.push(await search(q));
+  // A news article's own pictures show exactly what the story is about: offer them to every slide, first.
+  const extras: PictureCandidate[] = (args.source.extraPictures ?? []).map((p) => ({
+    id: p.id, title: p.title, description: p.description || p.title, credit: p.credit, sourceUrl: p.url, manifestUrl: "", image: p.image,
+  }));
+  for (const q of searched) perSlide.push([...extras, ...(await search(q, extras))]);
 
   const slideText = (i: number) => [slides[i].heading, slides[i].body].filter(Boolean).join(" — ");
   const cover = `COVER PICTURE (source text): ${args.source.text.slice(0, 700)}`;
@@ -150,7 +151,7 @@ export async function chooseSlidePictures(args: {
       const cand = byId.get(pick);
       if (!cand || used.has(cand.id)) continue;
       used.add(cand.id);
-      const image = await downloadPicture(cand.id, cand.manifestUrl, args.nasa, args.sizeOf, SLIDE_MIN_SHORT_EDGE);
+      const image = cand.image ?? await downloadPicture(cand.id, cand.manifestUrl, args.nasa, args.sizeOf, SLIDE_MIN_SHORT_EDGE);
       if (!image) continue;
       return { picture: { kind: "own", image, credit: cand.credit }, meta: { pick: cand.id, reason: reasons[i], sourceUrl: cand.sourceUrl, credit: cand.credit } };
     }

@@ -225,6 +225,8 @@ export interface PictureCandidate {
   credit: string;
   sourceUrl: string;
   manifestUrl: string;
+  /** Already downloaded (a news article picture): used as is, no manifest lookup. */
+  image?: Buffer;
 }
 
 /** Public-domain NASA library items for a picture search; nothing is downloaded yet. */

@@ -154,3 +154,22 @@ describe("second picture search", () => {
     expect((await chosen.replace(0)).meta).toMatchObject({ pick: "VAC", replaced: "A" });
   });
 });
+
+describe("news article pictures", () => {
+  it("offers the article's pictures to every slide before search results, and uses them without downloading", async () => {
+    const team = Buffer.from("team");
+    const newsSource = {
+      ...source, sourceUrl: "https://science.nasa.gov/roman/mw/",
+      extraPictures: [{ id: "NEWS-2", title: "Roman news", description: "The Roman team. Credit: NASA", credit: "NASA", url: "https://www.nasa.gov/wp-content/uploads/team.jpg", image: team }],
+    };
+    const n = nasa({ "family portrait": [item("A")] });
+    const ask = asker([{ slide: 1, picks: ["NEWS-2"], reason: "ekip" }]);
+    const { pictures } = await chooseSlidePictures({ askJson: ask as any, nasa: n, sizeOf: () => ({ width: 900, height: 640 }), content, source: newsSource });
+    const user = choiceCall(ask).user as string;
+    expect(user.indexOf("candidate NEWS-2")).toBeLessThan(user.indexOf("candidate A"));
+    expect(user.match(/candidate NEWS-2:/g)).toHaveLength(3);
+    expect(pictures[0].picture).toEqual({ kind: "own", image: team, credit: "NASA" });
+    expect(pictures[0].meta).toMatchObject({ pick: "NEWS-2", sourceUrl: "https://www.nasa.gov/wp-content/uploads/team.jpg", credit: "NASA" });
+    expect(n.assetUrls).not.toHaveBeenCalledWith("NEWS-2");
+  });
+});
