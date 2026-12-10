@@ -44,6 +44,15 @@ async function setup(dryRun: boolean) {
 }
 
 describe("redoDay", () => {
+  it("re-renders and re-uploads the Reel and links it in the updated issue", async () => {
+    const d = await setup(false);
+    d.renderReel = vi.fn(async (_i: any, dir: string) => join(dir, "reel.mp4"));
+    d.releases = { uploadAsset: vi.fn(async () => "https://x/reel-2026-12-05.mp4") };
+    await redoDay(d, "2026-12-05");
+    expect(d.releases.uploadAsset).toHaveBeenCalledWith("reel-2026-12-05.mp4", expect.any(String));
+    expect(d.issues.update.mock.calls[0][1]).toContain("https://x/reel-2026-12-05.mp4");
+  });
+
   it("keeps the text, re-picks pictures, commits the cards and updates the day's issue", async () => {
     const d = await setup(false);
     const r = await redoDay(d, "2026-12-05");

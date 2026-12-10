@@ -9,6 +9,9 @@ import type { InstagramClient } from "./instagram.js";
 import type { NasaClient } from "./nasa.js";
 import type { renderCarousel } from "./render/render.js";
 import { chooseSlidePictures, type SlidePictureChoice } from "./pictures.js";
+import { makeReel, reelSection, type ReelResult } from "./reel-step.js";
+import type { ReleaseClient } from "./release.js";
+import type { renderReel } from "./render/reel.js";
 import { reviewCards, type Review } from "./review.js";
 import { findSource } from "./sources.js";
 import { pickTopic, TopicRuleError } from "./topic.js";
@@ -26,6 +29,10 @@ export interface PipelineDeps {
   instagram: InstagramClient | null; // needed only for a live instagram run
   issues: IssueClient | null; // needed only for a live manual run
   render: typeof renderCarousel;
+  /** Renders the day's Reel; when missing the run has no Reel (tests, instagram mode). */
+  renderReel?: typeof renderReel;
+  /** Uploads the Reel; needed only for a live manual run. */
+  releases?: ReleaseClient | null;
   git: {
     commitAndPush(paths: string[], message: string): string;
     rawUrl(repo: string, sha: string, path: string): string;
@@ -139,6 +146,11 @@ export async function runDailyPipeline(d: PipelineDeps): Promise<{ status: "skip
 
   await writeFile(join(outDir, "caption.txt"), caption + "\n");
 
+  const reel = await makeReel(d, {
+    content, category: topic.category, credit: source.credit, image: source.image,
+    slidePictures: pictures.map((p) => p.picture),
+  }, outDir, date);
+
   if (d.dryRun) return { status: "dry_run", date, files };
   if (d.publishMode === "instagram" && !d.instagram) throw new Error("Instagram client missing for a live run");
   if (d.publishMode === "manual" && !d.issues) throw new Error("GitHub issue client missing for a manual run");
@@ -152,7 +164,7 @@ export async function runDailyPipeline(d: PipelineDeps): Promise<{ status: "skip
   if (d.publishMode === "manual") {
     const issue = await d.issues!.create(
       `📸 ${date} · ${topic.titleTr}`,
-      issueBody({ content, topic, caption, urls, sourceUrl: source.sourceUrl, review }),
+      issueBody({ content, topic, caption, urls, sourceUrl: source.sourceUrl, review, reel }),
     );
     const entry = { date, category: topic.category, title: topic.titleTr, status: "prepared" as const, issueUrl: issue.url, ...newsRef };
     history.push(entry);
@@ -249,7 +261,7 @@ function reviewSection(review: Review | null | undefined): string[] {
   ];
 }
 
-export function issueBody(p: { content: CarouselContent; topic: TopicChoice; caption: string; urls: string[]; sourceUrl: string; review?: Review | null }): string {
+export function issueBody(p: { content: CarouselContent; topic: TopicChoice; caption: string; urls: string[]; sourceUrl: string; review?: Review | null; reel?: ReelResult | null }): string {
   const cards = p.urls.map((u, i) => `**${i + 1}/${p.urls.length}**\n\n![Kart ${i + 1}](${u})`).join("\n\n");
   return [
     `**${p.content.title.replace(/\*/g, "")}** · ${CATEGORY_LABEL_TR[p.topic.category]}`,
@@ -261,6 +273,7 @@ export function issueBody(p: { content: CarouselContent; topic: TopicChoice; cap
     "3. Instagram → + → Gönderi → kartları 1'den başlayarak sırayla seç → caption'ı yapıştır → Paylaş.",
     "4. Paylaştıktan sonra bu issue'yu kapat.",
     "",
+    ...reelSection(p.reel),
     "### Kartlar",
     "",
     cards,

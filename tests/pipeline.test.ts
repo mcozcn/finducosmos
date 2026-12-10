@@ -514,3 +514,51 @@ describe("runDailyPipeline recent news", () => {
     expect(console.warn).toHaveBeenCalledWith(expect.stringContaining("feed down"));
   });
 });
+
+describe("Reel", () => {
+  const reelUrl = "https://github.com/mcozcn/finducosmos/releases/download/reels/reel-2026-11-21.mp4";
+  const reelDeps = (over: any = {}) => deps({
+    publishMode: "manual",
+    renderReel: vi.fn(async (_i: any, dir: string) => join(dir, "reel.mp4")),
+    releases: { uploadAsset: vi.fn(async () => reelUrl) },
+    ...over,
+  } as any);
+
+  it("uploads the video and links it in the issue", async () => {
+    const d: any = await reelDeps();
+    const r = await runDailyPipeline(d);
+    expect(r.status).toBe("prepared");
+    expect(d.renderReel.mock.calls[0][0]).toMatchObject({ category: "solar_system", content: { title: "Başlık *x*" } });
+    expect(d.releases.uploadAsset).toHaveBeenCalledWith("reel-2026-11-21.mp4", expect.stringMatching(/reel\.mp4$/));
+    const body = d.issues.create.mock.calls[0][1];
+    expect(body).toContain("### Reel");
+    expect(body).toContain(`[🎬 Reel videosunu indir](${reelUrl})`);
+  });
+
+  it("still prepares the carousel when the Reel fails, with a warning", async () => {
+    const d: any = await reelDeps({ renderReel: vi.fn(async () => { throw new Error("ffmpeg missing"); }) });
+    const r = await runDailyPipeline(d);
+    expect(r.status).toBe("prepared");
+    expect(d.releases.uploadAsset).not.toHaveBeenCalled();
+    expect(d.issues.create.mock.calls[0][1]).toContain("> ⚠️ Reel üretilemedi: video üretilemedi (ffmpeg missing). Carousel'i her zamanki gibi paylaşabilirsin.");
+  });
+
+  it("warns when the upload fails", async () => {
+    const d: any = await reelDeps({ releases: { uploadAsset: vi.fn(async () => { throw new Error("HTTP 500"); }) } });
+    await runDailyPipeline(d);
+    expect(d.issues.create.mock.calls[0][1]).toContain("Reel üretilemedi: video yüklenemedi (HTTP 500)");
+  });
+
+  it("renders but never uploads in a dry run", async () => {
+    const d: any = await reelDeps({ dryRun: true });
+    await runDailyPipeline(d);
+    expect(d.renderReel).toHaveBeenCalled();
+    expect(d.releases.uploadAsset).not.toHaveBeenCalled();
+  });
+
+  it("skips the Reel in instagram mode", async () => {
+    const d: any = await reelDeps({ publishMode: "instagram" });
+    await runDailyPipeline(d);
+    expect(d.renderReel).not.toHaveBeenCalled();
+  });
+});

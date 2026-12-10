@@ -3,6 +3,7 @@ import { basename, join } from "node:path";
 import { buildCaption } from "./caption.js";
 import { loadHistory } from "./history.js";
 import { illustrate, issueBody, slideCredits, type PipelineDeps } from "./pipeline.js";
+import { makeReel } from "./reel-step.js";
 import { downloadPicture } from "./sources.js";
 
 /**
@@ -23,6 +24,10 @@ export async function redoDay(d: PipelineDeps, date: string): Promise<{ status: 
   const caption = buildCaption(saved.content, { credit: slideCredits(source, pictures), sourceUrl: source.sourceUrl });
   await writeFile(join(outDir, "content.json"), JSON.stringify({ ...saved, slidePictures: pictures.map((p) => p.meta), review, caption }, null, 2) + "\n");
   await writeFile(join(outDir, "caption.txt"), caption + "\n");
+  const reel = await makeReel(d, {
+    content: saved.content, category: saved.topic.category, credit: source.credit, image,
+    slidePictures: pictures.map((p) => p.picture),
+  }, outDir, date);
   if (d.dryRun) return { status: "dry_run", date, files };
 
   const relFiles = files.map((f) => `${relDir}/${basename(f)}`);
@@ -36,7 +41,7 @@ export async function redoDay(d: PipelineDeps, date: string): Promise<{ status: 
     console.warn(`No issue recorded for ${date}; new cards are committed at ${sha}`);
     return { status: "redone", date, files };
   }
-  await d.issues.update(issueNumber, issueBody({ content: saved.content, topic: saved.topic, caption, urls, sourceUrl: source.sourceUrl, review }));
+  await d.issues.update(issueNumber, issueBody({ content: saved.content, topic: saved.topic, caption, urls, sourceUrl: source.sourceUrl, review, reel }));
   console.log(`Updated ${issueUrl}`);
   return { status: "redone", date, files, issueUrl };
 }

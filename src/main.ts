@@ -7,6 +7,8 @@ import { fetchNews } from "./news.js";
 import { createNasaClient } from "./nasa.js";
 import { runDailyPipeline, type PipelineDeps } from "./pipeline.js";
 import { redoDay } from "./redo.js";
+import { createReleaseClient } from "./release.js";
+import { renderReel } from "./render/reel.js";
 import { renderCarousel } from "./render/render.js";
 
 const dryRun = isDryRun();
@@ -21,6 +23,8 @@ const deps: PipelineDeps = {
   instagram: dryRun || mode !== "instagram" ? null : createInstagramClient({ userId: requireEnv("IG_USER_ID"), token: requireEnv("IG_ACCESS_TOKEN") }),
   issues: dryRun || mode !== "manual" ? null : createIssueClient({ repo, token: requireEnv("GITHUB_TOKEN") }),
   render: renderCarousel,
+  renderReel,
+  releases: dryRun || mode !== "manual" ? null : createReleaseClient({ repo, token: requireEnv("GITHUB_TOKEN") }),
   git: { commitAndPush, rawUrl, waitForUrl: (u) => waitForUrl(u) },
   repo,
   now: new Date(),
