@@ -468,4 +468,49 @@ describe("runDailyPipeline recent news", () => {
     const saved = JSON.parse(await readFile(join(d.root, "posts/2026-11-21/content.json"), "utf8"));
     expect(saved.topic.titleTr).toBe("Satürn");
   });
+
+  const newsDeps = async (over: Partial<PipelineDeps> = {}) => {
+    const d = await deps({ news: vi.fn(async () => [article]), ...over } as any);
+    const base = d.askJson as any;
+    d.askJson = vi.fn(async (a: any) => (Object.keys(a.schema.shape).includes("searchQueryEn") ? newsTopic : base(a))) as any;
+    return d;
+  };
+
+  it("records the news link in a prepared post's history entry", async () => {
+    const d = await newsDeps({ publishMode: "manual" } as any);
+    expect((await runDailyPipeline(d)).status).toBe("prepared");
+    const history = JSON.parse(await readFile(join(d.root, "history.json"), "utf8"));
+    expect(history[0]).toMatchObject({ status: "prepared", newsUrl: article.link });
+  });
+
+  it("records the news link in a published post's history entry", async () => {
+    const d = await newsDeps();
+    expect((await runDailyPipeline(d)).status).toBe("published");
+    const history = JSON.parse(await readFile(join(d.root, "history.json"), "utf8"));
+    expect(history[0]).toMatchObject({ status: "published", newsUrl: article.link });
+  });
+
+  it("leaves newsUrl out of a timeless post's history entry", async () => {
+    const d = await deps();
+    await runDailyPipeline(d);
+    const history = JSON.parse(await readFile(join(d.root, "history.json"), "utf8"));
+    expect(history[0]).not.toHaveProperty("newsUrl");
+  });
+
+  it("does not offer a story already posted on a recent day", async () => {
+    const d = await deps({ news: vi.fn(async () => [article]) } as any);
+    await writeFile(join(d.root, "history.json"), JSON.stringify([
+      { date: "2026-11-20", category: "stars_galaxies", title: "Samanyolu'nun kalbi", status: "published", mediaId: "M0", newsUrl: article.link },
+    ]));
+    await runDailyPipeline(d);
+    const topicCall = (d.askJson as any).mock.calls.map((c: any) => c[0]).find((a: any) => Object.keys(a.schema.shape).includes("searchQueryEn"));
+    expect(topicCall.user).not.toContain(article.link);
+    expect(topicCall.user).toContain("No recent NASA news today");
+  });
+
+  it("goes on with a timeless topic when reading the news fails", async () => {
+    const d = await deps({ news: vi.fn(async () => { throw new Error("feed down"); }) } as any);
+    expect((await runDailyPipeline(d)).status).toBe("published");
+    expect(console.warn).toHaveBeenCalledWith(expect.stringContaining("feed down"));
+  });
 });

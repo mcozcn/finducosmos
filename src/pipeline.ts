@@ -3,7 +3,7 @@ import { basename, join } from "node:path";
 import { buildCaption } from "./caption.js";
 import type { AskJson } from "./claude.js";
 import { todayIstanbul } from "./config.js";
-import { isPublished, lastCategory, loadHistory, recentTitles, saveHistory } from "./history.js";
+import { isPublished, lastCategory, loadHistory, recentNewsUrls, recentTitles, saveHistory } from "./history.js";
 import type { IssueClient } from "./github.js";
 import type { InstagramClient } from "./instagram.js";
 import type { NasaClient } from "./nasa.js";
@@ -48,7 +48,11 @@ export async function runDailyPipeline(d: PipelineDeps): Promise<{ status: "skip
 
   const apod = await d.nasa.apod().catch(() => null);
   let imageApod = apod && apod.media_type === "image" && !apod.copyright ? apod : null;
-  const news = await d.news();
+  const postedNews = recentNewsUrls(history);
+  const news = (await d.news().catch((err) => {
+    console.warn(`NASA news unavailable: ${(err as Error).message}`);
+    return [];
+  })).filter((n) => !postedNews.includes(n.link)); // a story is posted once
   const triedNews: string[] = []; // a news item whose post failed is not offered again today
 
   const relDir = `posts/${date}`;
@@ -139,6 +143,7 @@ export async function runDailyPipeline(d: PipelineDeps): Promise<{ status: "skip
   if (d.publishMode === "instagram" && !d.instagram) throw new Error("Instagram client missing for a live run");
   if (d.publishMode === "manual" && !d.issues) throw new Error("GitHub issue client missing for a manual run");
 
+  const newsRef = topic.newsUrl ? { newsUrl: topic.newsUrl } : {};
   const relFiles = files.map((f) => `${relDir}/${basename(f)}`);
   const sha = d.git.commitAndPush([...relFiles, `${relDir}/content.json`, `${relDir}/caption.txt`], `post: ${date} ${topic.titleTr}`);
   const urls = relFiles.map((p) => d.git.rawUrl(d.repo, sha, p));
@@ -149,7 +154,7 @@ export async function runDailyPipeline(d: PipelineDeps): Promise<{ status: "skip
       `📸 ${date} · ${topic.titleTr}`,
       issueBody({ content, topic, caption, urls, sourceUrl: source.sourceUrl, review }),
     );
-    const entry = { date, category: topic.category, title: topic.titleTr, status: "prepared" as const, issueUrl: issue.url };
+    const entry = { date, category: topic.category, title: topic.titleTr, status: "prepared" as const, issueUrl: issue.url, ...newsRef };
     history.push(entry);
     try {
       await saveHistory(historyPath, history);
@@ -173,7 +178,7 @@ export async function runDailyPipeline(d: PipelineDeps): Promise<{ status: "skip
     throw err;
   }
   const { mediaId, permalink } = published;
-  const entry = { date, category: topic.category, title: topic.titleTr, status: "published" as const, mediaId, ...(permalink ? { permalink } : {}) };
+  const entry = { date, category: topic.category, title: topic.titleTr, status: "published" as const, mediaId, ...(permalink ? { permalink } : {}), ...newsRef };
   history.push(entry);
   try {
     await saveHistory(historyPath, history);

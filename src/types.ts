@@ -26,6 +26,8 @@ export interface HistoryEntry {
   mediaId?: string;
   permalink?: string;
   issueUrl?: string;
+  /** Link of the nasa.gov news story the post was made from; absent for a timeless or APOD post. */
+  newsUrl?: string;
 }
 
 export interface TopicChoice {

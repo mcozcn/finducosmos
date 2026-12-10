@@ -27,6 +27,11 @@ export function recentTitles(entries: HistoryEntry[], n = HISTORY_WINDOW): strin
   return entries.slice(-n).reverse().map((e) => e.title);
 }
 
+/** News links posted in the same window as recentTitles, newest first: a story is posted once. */
+export function recentNewsUrls(entries: HistoryEntry[], n = HISTORY_WINDOW): string[] {
+  return entries.slice(-n).reverse().flatMap((e) => (e.newsUrl ? [e.newsUrl] : []));
+}
+
 export function lastCategory(entries: HistoryEntry[]): Category | null {
   return entries.at(-1)?.category ?? null;
 }

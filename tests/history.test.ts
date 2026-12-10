@@ -2,7 +2,7 @@ import { describe, it, expect, afterEach } from "vitest";
 import { mkdtemp, readdir, readFile, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { loadHistory, saveHistory, recentTitles, lastCategory, isPublished } from "../src/history.js";
+import { loadHistory, saveHistory, recentTitles, recentNewsUrls, lastCategory, isPublished } from "../src/history.js";
 import type { HistoryEntry } from "../src/types.js";
 
 const entry = (date: string, title: string, category: HistoryEntry["category"] = "solar_system"): HistoryEntry =>
@@ -58,5 +58,15 @@ describe("history", () => {
     const list = [entry("2026-11-20", "a")];
     expect(isPublished(list, "2026-11-20")).toBe(true);
     expect(isPublished(list, "2026-11-21")).toBe(false);
+  });
+
+  it("recentNewsUrls returns the news links of the newest n entries; entries without one are ignored", () => {
+    const list: HistoryEntry[] = [
+      { ...entry("2026-11-18", "old"), newsUrl: "https://n/old" },
+      entry("2026-11-19", "timeless"),
+      { ...entry("2026-11-20", "new"), newsUrl: "https://n/new" },
+    ];
+    expect(recentNewsUrls(list)).toEqual(["https://n/new", "https://n/old"]);
+    expect(recentNewsUrls(list, 2)).toEqual(["https://n/new"]);
   });
 });
