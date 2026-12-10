@@ -227,31 +227,75 @@ describe("excludeUrls", () => {
 });
 
 const [newsArticle] = parseFeed(readFileSync("tests/fixtures/news-feed.xml", "utf8"));
-const MW = "https://assets.science.nasa.gov/dynamicimage/assets/science/missions/rst/releases/2026/12/STScI-MW.jpg?w=2400";
-const TEAM = "https://www.nasa.gov/wp-content/uploads/2026/11/roman-team.jpg";
+const CHANDRA = "https://assets.science.nasa.gov/dynamicimage/assets/science/missions/chandra/2026/";
+const PAIR = `${CHANDRA}doubleagn.jpg?w=2400`;
+const XRAY = `${CHANDRA}doubleagn_xray_infrared.jpg?w=2400`;
+const PAIR_CREDIT = "X-ray: NASA/CXC/SAO/D. Schwartz et al.; Infrared: NASA/ESA/STScI/Univ. of Arizona; Illustration: NASA/CXC/SAO/M.Weiss; Image Processing: NASA/CXC/SAO/N. Wolk";
+const XRAY_CREDIT = "X-ray: NASA/CXC/SAO/D. Schwartz et al.; Infrared: NASA/ESA/STScI/Univ. of Arizona; Image Processing: NASA/CXC/SAO/N. Wolk";
+const IMG = "https://www.nasa.gov/wp-content/uploads/2026/11/";
+/** nasa.gov's current markup: the figcaption follows the figure, credits in .hds-credits. */
+const hdsFigure = (src: string, credits: string | null, text = "", alt = "") =>
+  `<div class="hds-media"><figure class="hds-media-inner"><a href="${src}"><img decoding="async" src="${src}" alt="${alt}"/></a></figure>` +
+  `<figcaption class="hds-caption padding-y-2">${text ? `<div class="hds-caption-text p-sm margin-0">${text}</div>` : ""}` +
+  `${credits === null ? "" : `<div class="hds-credits">${credits}</div>`}</figcaption></div>`;
 
 describe("newsFigures", () => {
-  it("keeps NASA-hosted images only, asks for 2400 px, reads the credit, defaults to NASA", () => {
+  it("reads credits from .hds-credits of a real nasa.gov article, drops the release date, skips the logo", () => {
     const figs = newsFigures(newsArticle.html);
-    expect(figs.map((f) => f.url)).toEqual([MW, "https://assets.science.nasa.gov/dynamicimage/assets/science/missions/rst/partner.jpg?w=2400", TEAM]);
-    expect(figs[0]).toMatchObject({ caption: "The center of the Milky Way. Credit: NASA, STScI, Caltech/IPAC", credit: "NASA, STScI, Caltech/IPAC" });
-    expect(figs[2]).toMatchObject({ caption: "", credit: "NASA" });
+    expect(figs.map((f) => f.url)).toEqual([PAIR, XRAY]); // the NASA meatball is not a picture of the story
+    expect(figs.map((f) => f.credit)).toEqual([PAIR_CREDIT, XRAY_CREDIT]);
+    expect(figs[0].caption).toBe("");
+    expect(figs[0].alt).toMatch(/^The artist’s concept depicts the system called MG B2016\+112/);
+    expect(figs[1].alt).toMatch(/^Chandra data \(purple\) along with infrared data/);
+  });
+
+  it("takes the caption text and credit of the figcaption after the figure, without a Credit: prefix", () => {
+    const html = hdsFigure(`${IMG}a.jpg`, "Credit: NASA/Frank Michaux", "An elevated view of the simulated lunar surface.", "Alt A") +
+      hdsFigure(`${IMG}b.jpg`, "NASA/James Blair", "", "Alt B");
+    expect(newsFigures(html)).toEqual([
+      { url: `${IMG}a.jpg`, caption: "An elevated view of the simulated lunar surface.", alt: "Alt A", credit: "NASA/Frank Michaux" },
+      { url: `${IMG}b.jpg`, caption: "", alt: "Alt B", credit: "NASA/James Blair" },
+    ]);
+  });
+
+  it("does not give a figure the caption of the next figure", () => {
+    const html = `<figure><img src="${IMG}a.jpg" alt=""/></figure><p>Text</p>` + hdsFigure(`${IMG}b.jpg`, "NASA/JPL-Caltech");
+    expect(newsFigures(html).map((f) => f.credit)).toEqual(["NASA", "NASA/JPL-Caltech"]);
+  });
+
+  it("still reads the legacy shape: figcaption inside the figure with a Credit: line", () => {
+    const html = `<figure class="wp-block-image"><img src="https://assets.science.nasa.gov/dynamicimage/assets/science/rst/mw.jpg?w=1024&amp;fit=clip" alt=""/>` +
+      `<figcaption>The center of the Milky Way. Credit: NASA, STScI, Caltech/IPAC</figcaption></figure>`;
+    expect(newsFigures(html)).toEqual([{
+      url: "https://assets.science.nasa.gov/dynamicimage/assets/science/rst/mw.jpg?w=2400",
+      caption: "The center of the Milky Way. Credit: NASA, STScI, Caltech/IPAC", alt: "", credit: "NASA, STScI, Caltech/IPAC",
+    }]);
+  });
+
+  it("keeps NASA-hosted images only and skips logos", () => {
+    const html = `<figure><img src="https://example.com/x.jpg"/></figure>` +
+      hdsFigure("https://assets.science.nasa.gov/dynamicimage/assets/science/esd/eo/images/about/NASA-EO-Logo-mediumBlue2016-stacked-mark.png?w=585", null) +
+      hdsFigure("https://www.nasa.gov/wp-content/uploads/2022/02/nasa_meatball_large.jpg?w=2048", "Credit: NASA") +
+      hdsFigure(`${IMG}c.jpg`, null);
+    expect(newsFigures(html)).toEqual([{ url: `${IMG}c.jpg`, caption: "", alt: "", credit: "NASA" }]);
   });
 });
 
 describe("newsText", () => {
-  it("is the article text without figures, captions and scripts", () => {
+  it("is the article text without figures, captions, credits and scripts", () => {
     const t = newsText(newsArticle.html);
-    expect(t).toContain("300 million stars");
-    expect(t).toContain("No other telescope");
-    expect(t).not.toContain("Credit:");
-    expect(t).not.toContain("var x");
+    expect(t).toContain("570 light-years apart");
+    expect(t).toContain("two billion years");
+    expect(t).not.toContain("Release Date");
+    expect(t).not.toContain("Image Processing");
+    expect(t).not.toContain("NASA/CXC/SAO");
+    expect(newsText(`<p>Words.</p><script>var x = 1;</script>${hdsFigure(`${IMG}a.jpg`, "NASA/Luke Delaney", "A caption.")}`)).toBe("Words.");
   });
 });
 
 describe("findSource for a news topic", () => {
-  const newsTopic = topic({ category: "stars_galaxies", titleTr: "Samanyolu'nun kalbi", newsUrl: newsArticle.link });
-  const imgs: Record<string, Buffer> = { [MW]: bigJpeg, [TEAM]: Buffer.from("team") };
+  const newsTopic = topic({ category: "black_holes", titleTr: "Rekor kara delik çifti", newsUrl: newsArticle.link });
+  const imgs: Record<string, Buffer> = { [PAIR]: bigJpeg, [XRAY]: Buffer.from("xray") };
   const sizes = (b: Buffer) => (b === bigJpeg ? { width: 2000, height: 1500 } : { width: 900, height: 640 });
   const newsNasa = () => fakeNasa({ download: vi.fn(async (u: string) => imgs[u] ?? smallJpeg) });
 
@@ -260,23 +304,48 @@ describe("findSource for a news topic", () => {
     const s = await findSource(newsTopic, { nasa, apod: null, sizeOf: sizes, news: [newsArticle] });
     expect(s).not.toBeNull();
     expect(s!.sourceUrl).toBe(newsArticle.link);
-    expect(s!.text).toContain("300 million stars");
+    expect(s!.text).toContain("570 light-years apart");
     expect(s!.image).toBe(bigJpeg);
-    expect(s!.credit).toBe("NASA, STScI, Caltech/IPAC");
-    expect(s!.extraPictures!.map((p) => [p.id, p.url, p.credit])).toEqual([["NEWS-2", TEAM, "NASA"]]);
+    expect(s!.credit).toBe(PAIR_CREDIT);
+    expect(s!.extraPictures!.map((p) => [p.id, p.url, p.credit])).toEqual([["NEWS-2", XRAY, XRAY_CREDIT]]);
+    expect(s!.extraPictures![0].description).toMatch(/^Chandra data \(purple\)/); // no caption text: the alt text
     expect(nasa.search).not.toHaveBeenCalled();
-    expect(nasa.download).not.toHaveBeenCalledWith(expect.stringContaining("partner.jpg")); // CC BY caption: never downloaded
+    expect(nasa.download).not.toHaveBeenCalledWith(expect.stringContaining("meatball"));
+  });
+
+  it("describes a picture by its caption text when there is one", async () => {
+    const article = { ...newsArticle, html: `<p>${"Words. ".repeat(60)}</p>${hdsFigure(PAIR, "NASA", "The pair of black holes.", "Alt text")}` };
+    const s = await findSource(newsTopic, { nasa: newsNasa(), apod: null, sizeOf: sizes, news: [article] });
+    expect(s!.credit).toBe("NASA");
+    const article2 = { ...article, html: article.html + hdsFigure(XRAY, "NASA", "The X-ray view.", "Alt 2") };
+    const s2 = await findSource(newsTopic, { nasa: newsNasa(), apod: null, sizeOf: sizes, news: [article2] });
+    expect(s2!.extraPictures![0].description).toBe("The X-ray view.");
+  });
+
+  it("never downloads a picture whose caption, credit or alt text shows third-party rights", async () => {
+    const nasa = newsNasa();
+    const article = {
+      ...newsArticle,
+      html: `<p>${"Words. ".repeat(60)}</p>` +
+        hdsFigure(`${IMG}credit.jpg`, "© Jane Doe") +
+        hdsFigure(`${IMG}caption.jpg`, "NASA", "Processed by a citizen scientist (CC BY 4.0).") +
+        hdsFigure(`${IMG}alt.jpg`, "NASA", "", "Photo copyright 2026 Someone") +
+        hdsFigure(PAIR, "NASA/CXC"),
+    };
+    const s = await findSource(newsTopic, { nasa, apod: null, sizeOf: sizes, news: [article] });
+    expect(s!.credit).toBe("NASA/CXC");
+    expect((nasa.download as any).mock.calls.map((c: any) => c[0])).toEqual([PAIR]);
   });
 
   it("returns null when no article picture reaches 720 px", async () => {
-    const nasa = fakeNasa({ download: vi.fn(async () => Buffer.from("team")) });
+    const nasa = fakeNasa({ download: vi.fn(async () => Buffer.from("xray")) });
     expect(await findSource(newsTopic, { nasa, apod: null, sizeOf: sizes, news: [newsArticle] })).toBeNull();
   });
 
   it("returns null for an excluded article, an unknown link, or too little text", async () => {
     expect(await findSource(newsTopic, { nasa: newsNasa(), apod: null, sizeOf: sizes, news: [newsArticle], excludeUrls: [newsArticle.link] })).toBeNull();
     expect(await findSource(newsTopic, { nasa: newsNasa(), apod: null, sizeOf: sizes, news: [] })).toBeNull();
-    const short = { ...newsArticle, html: `<p>Short.</p><figure><img src="${MW}"/></figure>` };
+    const short = { ...newsArticle, html: `<p>Short.</p><figure><img src="${PAIR}"/></figure>` };
     expect(await findSource(newsTopic, { nasa: newsNasa(), apod: null, sizeOf: sizes, news: [short] })).toBeNull();
   });
 });

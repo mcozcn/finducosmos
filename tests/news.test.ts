@@ -3,7 +3,7 @@ import { readFileSync } from "node:fs";
 import { fetchNews, NEWS_FEED, parseFeed } from "../src/news.js";
 
 const xml = readFileSync("tests/fixtures/news-feed.xml", "utf8");
-const NOW = new Date("2026-11-21T16:00:00Z");
+const NOW = new Date("2026-12-10T16:00:00Z");
 const ok = (body: string) => new Response(body, { status: 200 });
 
 beforeEach(() => { vi.spyOn(console, "warn").mockImplementation(() => {}); });
@@ -12,11 +12,15 @@ afterEach(() => { vi.restoreAllMocks(); });
 describe("parseFeed", () => {
   it("reads title, link, date, categories, plain summary and raw HTML of each item", () => {
     const [first] = parseFeed(xml);
-    expect(first.title).toBe("NASA’s Roman Reveals Milky Way Heart");
-    expect(first.link).toBe("https://science.nasa.gov/missions/roman/milky-way-heart/");
-    expect(first.published.toISOString()).toBe("2026-11-20T15:00:00.000Z");
-    expect(first.categories).toEqual(["Astrophysics", "Nancy Grace Roman Space Telescope"]);
-    expect(first.summary).toBe("Roman stitched 28 fields of view into a mosaic of 300 million stars. […]");
+    expect(first.title).toBe("NASA’s Chandra Confirms Record-Breaking Black Hole Pair");
+    expect(first.link).toBe("https://science.nasa.gov/missions/chandra/nasas-chandra-confirms-record-breaking-black-hole-pair/");
+    expect(first.published.toISOString()).toBe("2026-12-09T19:46:11.000Z");
+    expect(first.categories).toEqual([
+      "Astrophysics", "Black Holes", "Chandra X-Ray Observatory", "Galaxies, Stars, & Black Holes",
+      "Marshall Astrophysics", "Marshall Space Flight Center", "Supermassive Black Holes", "The Universe",
+    ]);
+    expect(first.summary).toMatch(/^Astronomers found direct evidence for the tightest orbiting pair of supermassive black holes /);
+    expect(first.summary).not.toContain("<");
     expect(first.html).toContain("<figure");
     expect(first.html).not.toContain("CDATA");
   });
@@ -33,7 +37,7 @@ describe("fetchNews", () => {
   it("keeps the last 5 days, drops APOD, and stops paging once an older item appears", async () => {
     const fetchFn = vi.fn(async () => ok(xml));
     const news = await fetchNews({ now: NOW, fetchFn: fetchFn as any });
-    expect(news.map((n) => n.title)).toEqual(["NASA’s Roman Reveals Milky Way Heart"]);
+    expect(news.map((n) => n.title)).toEqual(["NASA’s Chandra Confirms Record-Breaking Black Hole Pair"]);
     expect(fetchFn).toHaveBeenCalledTimes(1);
     expect((fetchFn.mock.calls[0] as any)[0]).toBe(NEWS_FEED);
   });

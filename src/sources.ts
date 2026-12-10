@@ -56,28 +56,59 @@ export function imageCandidates(urls: string[]): string[] {
   return [pick(/~large\.jpe?g$/i), pick(/~orig\.jpe?g$/i)].filter((u): u is string => u !== undefined);
 }
 
-/** NASA-hosted pictures of an article, in order, with caption and credit ("NASA" when the caption has none). */
-export function newsFigures(html: string): { url: string; caption: string; credit: string }[] {
-  const out: { url: string; caption: string; credit: string }[] = [];
+/** The NASA meatball and mission logos are page furniture, not pictures of the story. */
+const LOGO_FILE = /meatball|logo/i;
+const FIGCAPTION = /<figcaption\b[\s\S]*?<\/figcaption>/i;
+const divOfClass = (cls: string) => new RegExp(`<div\\b[^>]*\\bclass="[^"]*\\b${cls}\\b[^"]*"[^>]*>([\\s\\S]*?)<\\/div>`, "i");
+const CREDITS_DIV = divOfClass("hds-credits");
+const CAPTION_TEXT_DIV = divOfClass("hds-caption-text");
+
+export interface NewsFigure {
+  url: string;
+  /** .hds-caption-text, or the whole figcaption minus its .hds-credits element ("" when none). */
+  caption: string;
+  /** The img alt text ("" when none). */
+  alt: string;
+  credit: string;
+}
+
+/**
+ * NASA-hosted pictures of an article, in order. nasa.gov puts the figcaption right after </figure> with the credit
+ * in .hds-credits; older posts put it inside the figure with a "Credit:" line. "NASA" only when no credit is given.
+ */
+export function newsFigures(html: string): NewsFigure[] {
+  const out: NewsFigure[] = [];
   const seen = new Set<string>();
-  for (const fig of html.match(/<figure\b[\s\S]*?<\/figure>/gi) ?? []) {
-    const src = fig.match(/<img\b[^>]*\bsrc="([^"]+)"/i)?.[1];
-    if (!src) continue;
+  const figures = [...html.matchAll(/<figure\b[\s\S]*?<\/figure>/gi)];
+  figures.forEach((m, i) => {
+    const fig = m[0];
+    const img = fig.match(/<img\b[^>]*>/i)?.[0] ?? "";
+    const src = img.match(/\bsrc="([^"]+)"/i)?.[1];
+    if (!src) return;
     const raw = decodeEntities(src);
-    if (!NASA_IMAGE_HOST.test(raw)) continue;
+    if (!NASA_IMAGE_HOST.test(raw) || LOGO_FILE.test(raw.split("?")[0].split("/").pop() ?? "")) return;
     const url = raw.includes("/dynamicimage/") ? `${raw.split("?")[0]}?w=2400` : raw;
-    if (seen.has(url)) continue;
+    if (seen.has(url)) return;
     seen.add(url);
-    const caption = stripHtml(fig.match(/<figcaption\b[\s\S]*?<\/figcaption>/i)?.[0] ?? "");
-    const credit = caption.match(/\bCredit:\s*(.+)$/i)?.[1];
-    out.push({ url, caption, credit: credit ? cleanCredit(credit) : "NASA" });
-  }
+    // The caption inside the figure, else the first one between this figure and the next.
+    const after = html.slice(m.index + fig.length, figures[i + 1]?.index ?? html.length);
+    const figcaption = fig.match(FIGCAPTION)?.[0] ?? after.match(FIGCAPTION)?.[0] ?? "";
+    const creditsHtml = figcaption.match(CREDITS_DIV)?.[1];
+    const captionHtml = figcaption.match(CAPTION_TEXT_DIV)?.[1] ?? figcaption.replace(CREDITS_DIV, " ");
+    const caption = stripHtml(captionHtml);
+    const fromElement = creditsHtml === undefined ? "" : cleanCredit(creditsHtml)
+      .replace(/^Credits?:\s*/i, "")
+      .replace(/\s*Release Date\b[\s\S]*$/i, "");
+    const fromLine = caption.match(/\bCredit:\s*(.+)$/i)?.[1];
+    const credit = fromElement || (fromLine ? cleanCredit(fromLine) : "NASA");
+    out.push({ url, caption, alt: stripHtml(img.match(/\balt="([^"]*)"/i)?.[1] ?? ""), credit });
+  });
   return out;
 }
 
-/** The article's own words: figures (with their captions), embeds, scripts and styles removed. */
+/** The article's own words: figures and captions (inside or after a figure), embeds, scripts and styles removed. */
 export function newsText(html: string): string {
-  return stripHtml(html.replace(/<(figure|script|style|iframe)\b[\s\S]*?<\/\1>/gi, " "));
+  return stripHtml(html.replace(/<(figure|figcaption|script|style|iframe)\b[\s\S]*?<\/\1>/gi, " "));
 }
 
 async function newsSource(
@@ -98,7 +129,7 @@ async function newsSource(
   const pictures: NewsPicture[] = [];
   for (const f of newsFigures(item.html)) {
     if (pictures.length >= MAX_NEWS_PICTURES) break;
-    if (hasThirdPartyRights(f.caption)) {
+    if (hasThirdPartyRights(`${f.caption} ${f.credit} ${f.alt}`)) {
       console.warn(`News picture ${f.url}: licensed or copyrighted by a third party; skipping`);
       continue;
     }
@@ -110,7 +141,7 @@ async function newsSource(
       continue;
     }
     if (!bigEnough(image, deps.sizeOf, SLIDE_MIN_SHORT_EDGE)) continue;
-    pictures.push({ id: `NEWS-${pictures.length + 1}`, title: item.title, description: f.caption, credit: f.credit, url: f.url, image });
+    pictures.push({ id: `NEWS-${pictures.length + 1}`, title: item.title, description: f.caption || f.alt, credit: f.credit, url: f.url, image });
   }
   const coverAt = pictures.findIndex((p) => bigEnough(p.image, deps.sizeOf));
   if (coverAt < 0) {

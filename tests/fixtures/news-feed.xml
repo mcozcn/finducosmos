@@ -3,31 +3,68 @@
 <channel>
 <title>NASA</title>
 <item>
-  <title>NASA&#8217;s Roman Reveals Milky Way Heart</title>
-  <link>https://science.nasa.gov/missions/roman/milky-way-heart/</link>
-  <pubDate>Fri, 20 Nov 2026 15:00:00 +0000</pubDate>
-  <category><![CDATA[Astrophysics]]></category>
-  <category><![CDATA[Nancy Grace Roman Space Telescope]]></category>
-  <description><![CDATA[<p>Roman stitched 28 fields of view into a mosaic of 300 million stars. […]</p>]]></description>
-  <content:encoded><![CDATA[<p>This mosaic from NASA&#8217;s Nancy Grace Roman Space Telescope contains a staggering 300 million stars. It stitches together 28 Roman fields of view to showcase the crowded core of our galaxy. Roman will revisit part of this region repeatedly to reveal planets, isolated black holes and more.</p>
-<figure class="wp-block-image"><img src="https://assets.science.nasa.gov/dynamicimage/assets/science/missions/rst/releases/2026/12/STScI-MW.jpg?w=1024&amp;fit=clip" alt=""/><figcaption>The center of the Milky Way. Credit: NASA, STScI, Caltech/IPAC</figcaption></figure>
-<figure class="wp-block-embed"><iframe src="https://www.youtube.com/embed/AZx"></iframe><figcaption>Video. Credit: NASA Goddard</figcaption></figure>
-<figure><img src="https://assets.science.nasa.gov/dynamicimage/assets/science/missions/rst/partner.jpg" alt=""/><figcaption>Partner photo (CC BY 4.0)</figcaption></figure>
-<figure><img src="https://www.nasa.gov/wp-content/uploads/2026/11/roman-team.jpg" alt=""/></figure>
-<script>var x = 1;</script>
-<p>No other telescope has both a large enough view and sharp enough infrared vision to monitor this many stars.</p>]]></content:encoded>
+		<title>NASA’s Chandra Confirms Record-Breaking Black Hole Pair</title>
+		<link>https://science.nasa.gov/missions/chandra/nasas-chandra-confirms-record-breaking-black-hole-pair/</link>
+		
+		<pubDate>Wed, 09 Dec 2026 19:46:11 +0000</pubDate>
+				<category><![CDATA[Astrophysics]]></category>
+		<category><![CDATA[Black Holes]]></category>
+		<category><![CDATA[Chandra X-Ray Observatory]]></category>
+		<category><![CDATA[Galaxies, Stars, & Black Holes]]></category>
+		<category><![CDATA[Marshall Astrophysics]]></category>
+		<category><![CDATA[Marshall Space Flight Center]]></category>
+		<category><![CDATA[Supermassive Black Holes]]></category>
+		<category><![CDATA[The Universe]]></category>
+		<description><![CDATA[Astronomers found direct evidence for the tightest orbiting pair of supermassive black holes in the young universe using NASA’s Chandra X-ray Observatory, according to new research published Wednesday. These cosmic giants appear to be only 570 light-years apart, which is the smallest separation of any confirmed black hole pair at its distance, when the universe […]]]></description>
+										<content:encoded><![CDATA[<div id="" class="hds-media hds-module wp-block-image">
+<div class="margin-left-auto margin-right-auto nasa-block-align-inline">
+<div class="hds-media-wrapper margin-left-auto margin-right-auto">
+<figure class="hds-media-inner hds-cover-wrapper hds-media-ratio-fit "><a href="https://assets.science.nasa.gov/content/dam/science/missions/chandra/2026/doubleagn.jpg" target="_blank" rel="noopener noreferrer" aria-label="The artist’s concept depicts the system called MG B2016+112 that contains two supermassive black holes separated by only 570 light-years. This is the tightest confirmed separation of any pair of supermassive black holes when the universe was only about two billion years old. The inset contains the Chandra data (purple) along with infrared data from NASA’s Hubble Space Telescope (orange), revealing the black holes in MG B2016+112. (opens in a new tab)"><img fetchpriority="high" decoding="async" width="2048" height="1365" src="https://assets.science.nasa.gov/dynamicimage/assets/science/missions/chandra/2026/doubleagn.jpg?w=2048&#038;h=2048&#038;fit=clip" class="attachment-2048x2048 size-2048x2048" alt="The artist’s concept depicts the system called MG B2016+112 that contains two supermassive black holes separated by only 570 light-years. This is the tightest confirmed separation of any pair of supermassive black holes when the universe was only about two billion years old. The inset contains the Chandra data (purple) along with infrared data from NASA’s Hubble Space Telescope (orange), revealing the black holes in MG B2016+112." block_context="nasa-block" loading="eager" /></a></figure><figcaption class="hds-caption padding-y-2">
+<div class="hds-credits">X-ray: NASA/CXC/SAO/D. Schwartz et al.; Infrared: NASA/ESA/STScI/Univ. of Arizona; Illustration: NASA/CXC/SAO/M.Weiss; Image Processing: NASA/CXC/SAO/N. Wolk Release Date December 9, 2026</div>
+</figcaption></div>
+</div>
+</div>
+<p class="wp-block-paragraph">Astronomers found direct evidence for the tightest orbiting pair of supermassive black holes in the young universe using NASA’s Chandra X-ray Observatory, according to new research published Wednesday.</p>
+<p class="wp-block-paragraph">These cosmic giants appear to be only 570 light-years apart, which is the smallest separation of any confirmed black hole pair at its distance, when the universe was about 2 billion years old. The system containing these close black holes is called MG B2016+112.</p>
+<p class="wp-block-paragraph">These results are published in two related papers in The Astrophysical Journal and The Astrophysical Journal Letters: one focused on <a href="https://scixplorer.org/abs/2026arXiv260938590S/abstract" rel="noopener">Chandra data</a>, and the other concentrated on data taken by the Very Large Telescope’s Multi Unit Spectroscopic Explorer <a href="https://arxiv.org/abs/2609.31826" rel="noopener">(MUSE)</a>.</p>
+<p class="wp-block-paragraph">“Finding these very close supermassive black holes in the young universe is vital,” said Dan Schwartz of the Center for Astrophysics | Harvard &#038; Smithsonian (CfA), who led the Chandra paper. “It gives us clues about how quickly these black holes and the galaxies they inhabit grew, and how they interacted with each other.”</p>
+<p class="wp-block-paragraph">It is impossible to separate such close pairs of supermassive black holes at this enormous distance even with the most powerful telescopes by themselves. The investigations were possible only by using “gravitational lensing” and viewing the X-ray emission through a natural magnifying glass. This happens when a large intervening mass splits the light from a distant source and creates multiple brighter and magnified images.</p>
+<p class="wp-block-paragraph">Previously, astronomers found evidence for at least one supermassive black hole in MG B2016+112. Then in 2021, Schwartz’s team used Chandra data to<a href="https://chandra.harvard.edu/photo/2021/mgb2016/" rel="noopener"> </a><a href="https://chandra.harvard.edu/photo/2021/mgb2016/" rel="noopener">report evidence for</a> two objects in MG B2016+112 producing X-rays. However, it was conceivable that the second object was a magnified jet from the known supermassive black hole.</p>
+<p class="wp-block-paragraph">Much deeper Chandra data obtained by Schwartz and collaborators now shows that the X-ray output of the second object can only be explained by a second supermassive black hole that is heavily obscured by gas. Combined with the MUSE data, the teams concluded that there are two growing supermassive black holes in very close proximity.</p>
+<div id="" class="hds-media hds-module wp-block-image">
+<div class="margin-left-auto margin-right-auto nasa-block-align-inline">
+<div class="hds-media-wrapper margin-left-auto margin-right-auto">
+<figure class="hds-media-inner hds-cover-wrapper hds-media-ratio-fit "><a href="https://assets.science.nasa.gov/content/dam/science/missions/chandra/2026/doubleagn_xray_infrared.jpg" target="_blank" rel="noopener noreferrer" aria-label="Chandra data (purple) along with infrared data from NASA’s Hubble Space Telescope (orange), revealing the black holes in MG B2016+112. Light from one of the black holes is split into two detected sources, explaining why there are three sources in the Chandra image from two black holes. The intervening galaxy responsible for the gravitational lensing is near the center of the image. (opens in a new tab)"><img decoding="async" width="2048" height="1778" src="https://assets.science.nasa.gov/dynamicimage/assets/science/missions/chandra/2026/doubleagn_xray_infrared.jpg?w=2048&#038;h=2048&#038;fit=clip" class="attachment-2048x2048 size-2048x2048" alt="Chandra data (purple) along with infrared data from NASA’s Hubble Space Telescope (orange), revealing the black holes in MG B2016+112. Light from one of the black holes is split into two detected sources, explaining why there are three sources in the Chandra image from two black holes. The intervening galaxy responsible for the gravitational lensing is near the center of the image." block_context="nasa-block" loading="lazy" /></a></figure><figcaption class="hds-caption padding-y-2">
+<div class="hds-credits">X-ray: NASA/CXC/SAO/D. Schwartz et al.; Infrared: NASA/ESA/STScI/Univ. of Arizona; Image Processing: NASA/CXC/SAO/N. Wolk</div>
+</figcaption></div>
+</div>
+</div>
+<p class="wp-block-paragraph">“Our work gives definitive proof that the system contains two supermassive black holes,” said co-author Julia Sisk-Reynes, formerly at CfA and currently at the University of Maryland Baltimore County. “We think that two large galaxies, each with its own supermassive black hole, collided and merged. Their supermassive black holes each tend to sink toward the center of the merged galaxy.”</p>
+<p class="wp-block-paragraph">“We think gravity from surrounding stars and gas has tugged on the black holes, so they are forced closer together,” said co-author Anna Barnacka, also of CfA. “We don’t know if this will continue, but our result does show that this effect has brought the black holes to a smaller separation than ever seen before at this distance.”</p>
+<p class="wp-block-paragraph">Even though these black holes are extremely close on cosmic scales, they are not bound to each other by gravity yet. To become locked together and more likely to keep spiraling inward, they would need to be much less than 100 light-years apart. If the separation then continued to shrink, the pair of black holes may eventually become so close that they produce gravitational waves as they orbit, before they inevitably merge to produce a single, larger black hole. This process may take about two billion years.</p>
+<p class="wp-block-paragraph">The new results from MUSE, in an analysis co-led by Sisk-Reynes and Jianghao Huyan, from the University of South Carolina and Nanjing University in China, suggest that the two supermassive black holes each have at least ten million times the mass of the Sun.</p>
+<p class="wp-block-paragraph">“This work is important for understanding the dynamical evolution of supermassive black holes when galaxies in the young universe merge,” said Adi Foord from the University of Maryland, Baltimore County, a co-author of the MUSE paper. “These are one-of-a-kind observations that have allowed us to image the environment around each supermassive black hole separately, which would have been impossible without gravitational lensing.”</p>
+<p class="wp-block-paragraph">Even though the phenomenon of gravitational lensing is rare, new missions and facilities like NASA’s Nancy Grace Roman Space Telescope, the National Science Foundation-Department of Energy Vera C. Rubin Observatory, ESA’s (European Space Agency’s) Euclid mission, and the Square Kilometer Array are all expected to find many more systems like MG B2016+112. Astronomers can combine those new discoveries with the X-ray capabilities of a telescope like Chandra to uncover the true nature of these systems.</p>
+<p class="wp-block-paragraph">NASA’s Marshall Space Flight Center in Huntsville, Alabama, manages the Chandra program. The Smithsonian Astrophysical Observatory’s Chandra X-ray Center controls science operations from Cambridge, Massachusetts, and flight operations from Burlington, Massachusetts.</p>
+<p class="wp-block-paragraph"><a href="https://chandra.si.edu/photo/2026/doubleagn/" target="_blank" rel="noreferrer noopener"><strong>Read more from NASA’s Chandra X-ray Observatory</strong></a></p>
+<p class="wp-block-paragraph">To learn more about NASA’s Chandra mission, visit:</p>
+<p class="has-text-align-center wp-block-paragraph"><a href="https://www.nasa.gov/chandra" rel="noopener">https://www.nasa.gov/chandra</a></p>
+<h2 class="wp-block-heading">Visual Description</h2>
+<p class="wp-block-paragraph">An artist’s illustration shows two closely spaced supermassive black holes set against a hazy, star-filled background. Each black hole is surrounded by a swirling, flattened cloud of glowing red gas, with narrow, brilliant white jets extending in opposite directions from its center. Both black hole systems are approximately the same size but the hole system at our lower left is closer and appears larger than the second one positioned at our upper right. An inset at the lower right shows the actual X-ray and infrared observations, with three fuzzy purple sources showing Chandra data and several smaller orange points of light showing Hubble data. Gravitational lensing has magnified and split the light from this distant system, allowing astronomers to confirm the presence of two growing supermassive black holes separated by just 570 light-years.</p>
+<div id="" class="hds-media hds-module wp-block-image"><div class="margin-left-auto margin-right-auto nasa-block-align-inline"><div class="hds-media-wrapper margin-left-auto margin-right-auto"><figure class="hds-media-inner hds-cover-wrapper hds-media-ratio-cover "><a href="https://www.nasa.gov/wp-content/uploads/2022/02/nasa_meatball_large.jpg"><img decoding="async" width="2048" height="2048" src="https://www.nasa.gov/wp-content/uploads/2022/02/nasa_meatball_large.jpg?w=2048" class="attachment-2048x2048 size-2048x2048" alt="NASA insignia." block_context="nasa-block" loading="eager" parallax_attr="" parallax_off="1" /></a></figure><figcaption class="hds-caption padding-y-2"><div class="hds-credits">Credit: NASA</div></figcaption></div></div></div>
+]]></content:encoded>
 </item>
 <item>
-  <title>APOD: 2026 November 20 &#8211; A Galaxy</title>
-  <link>https://apod.nasa.gov/apod/ap261120.html</link>
-  <pubDate>Fri, 20 Nov 2026 05:00:00 +0000</pubDate>
+  <title>APOD: 2026 December 9 &#8211; A Galaxy</title>
+  <link>https://apod.nasa.gov/apod/ap261209.html</link>
+  <pubDate>Wed, 09 Dec 2026 05:00:00 +0000</pubDate>
   <description><![CDATA[<p>APOD</p>]]></description>
   <content:encoded><![CDATA[<p>APOD</p>]]></content:encoded>
 </item>
 <item>
   <title>Old News</title>
   <link>https://www.nasa.gov/old-news/</link>
-  <pubDate>Wed, 11 Nov 2026 12:00:00 +0000</pubDate>
+  <pubDate>Mon, 30 Nov 2026 12:00:00 +0000</pubDate>
   <description><![CDATA[<p>Old</p>]]></description>
   <content:encoded><![CDATA[<p>Old</p>]]></content:encoded>
 </item>
