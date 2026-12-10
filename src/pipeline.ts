@@ -12,12 +12,14 @@ import { chooseSlidePictures, type SlidePictureChoice } from "./pictures.js";
 import { reviewCards, type Review } from "./review.js";
 import { findSource } from "./sources.js";
 import { pickTopic, TopicRuleError } from "./topic.js";
-import { CATEGORY_LABEL_TR, type CarouselContent, type SourceMaterial, type TopicChoice } from "./types.js";
+import { CATEGORY_LABEL_TR, type CarouselContent, type NewsItem, type SourceMaterial, type TopicChoice } from "./types.js";
 import { writeVerifiedCarousel, WriteError } from "./write.js";
 
 export interface PipelineDeps {
   askJson: AskJson;
   nasa: NasaClient;
+  /** Recent nasa.gov news; an empty list (also on feed errors) means a timeless topic. */
+  news: () => Promise<NewsItem[]>;
   sizeOf?: (b: Buffer) => { width?: number; height?: number };
   /** instagram: the bot posts; manual: the bot opens a GitHub issue with the cards and caption to post by hand. */
   publishMode: "instagram" | "manual";
@@ -46,6 +48,8 @@ export async function runDailyPipeline(d: PipelineDeps): Promise<{ status: "skip
 
   const apod = await d.nasa.apod().catch(() => null);
   let imageApod = apod && apod.media_type === "image" && !apod.copyright ? apod : null;
+  const news = await d.news();
+  const triedNews: string[] = []; // a news item whose post failed is not offered again today
 
   const relDir = `posts/${date}`;
   const outDir = join(d.root, relDir);
@@ -62,21 +66,24 @@ export async function runDailyPipeline(d: PipelineDeps): Promise<{ status: "skip
       pick = await pickTopic({
         askJson: d.askJson, recent: recentTitles(history), last: lastCategory(history),
         apodTitle: imageApod?.title ?? null, exclude: tried,
+        news: news.filter((n) => !triedNews.includes(n.link)),
       });
     } catch (err) {
       if (!(err instanceof TopicRuleError)) throw err;
       console.warn(`Topic ${i + 1} rejected: ${err.message}`);
       tried.push(err.topic.titleTr);
+      if (err.topic.newsUrl) triedNews.push(err.topic.newsUrl);
       failures.push(`${err.topic.titleTr} (${err.message})`);
       continue;
     }
     tried.push(pick.titleTr);
+    if (pick.newsUrl) triedNews.push(pick.newsUrl);
 
     // Up to two NASA items per topic: a flawed picture (black blocks, collage, diagram) gets one replacement.
     const rejectedUrls: string[] = [];
     let writeFailure: string | null = null;
     for (let k = 0; k < 2 && !chosen; k++) {
-      const source = await findSource(pick, { nasa: d.nasa, apod: imageApod, sizeOf: d.sizeOf, excludeUrls: rejectedUrls });
+      const source = await findSource(pick, { nasa: d.nasa, apod: imageApod, sizeOf: d.sizeOf, excludeUrls: rejectedUrls, news });
       if (!source) break;
       let made: Awaited<ReturnType<typeof makeCards>>;
       try {

@@ -47,6 +47,7 @@ async function deps(over: Partial<PipelineDeps> = {}): Promise<PipelineDeps & { 
     now: NOW,
     root,
     dryRun: false,
+    news: vi.fn(async () => []),
     ...over,
   } as any;
 }
@@ -425,5 +426,46 @@ describe("runDailyPipeline text failures", () => {
     const err = await runDailyPipeline(d).catch((e) => e);
     expect(err.message).toContain("No usable topic after 3 tries");
     expect(err.message).toContain("text failed the checks");
+  });
+});
+
+describe("runDailyPipeline recent news", () => {
+  const article = {
+    title: "NASA’s Roman Reveals Milky Way Heart", link: "https://science.nasa.gov/roman/mw/",
+    published: new Date("2026-11-20T15:00:00Z"), categories: ["Astrophysics"], summary: "300 million stars.",
+    html: `<p>${"Roman stitched 28 fields of view into a mosaic of 300 million stars. ".repeat(5)}</p>
+<figure><img src="https://assets.science.nasa.gov/dynamicimage/assets/science/rst/mw.jpg?w=1024"/><figcaption>Credit: NASA, STScI</figcaption></figure>`,
+  };
+  const newsTopic = { category: "stars_galaxies", titleTr: "Samanyolu'nun kalbi", searchQueryEn: "milky way", useApod: false, newsUrl: article.link };
+
+  it("makes the day's post from a chosen news article", async () => {
+    const d = await deps({ news: vi.fn(async () => [article]) } as any);
+    const base = d.askJson as any;
+    d.askJson = vi.fn(async (a: any) => (Object.keys(a.schema.shape).includes("searchQueryEn") ? newsTopic : base(a))) as any;
+    await runDailyPipeline(d);
+    const saved = JSON.parse(await readFile(join(d.root, "posts/2026-11-21/content.json"), "utf8"));
+    expect(saved.topic.newsUrl).toBe(article.link);
+    expect(saved.source.sourceUrl).toBe(article.link);
+    expect(saved.source.credit).toBe("NASA, STScI");
+    expect(d.nasa.download).toHaveBeenCalledWith("https://assets.science.nasa.gov/dynamicimage/assets/science/rst/mw.jpg?w=2400");
+    const topicCall = (d.askJson as any).mock.calls.map((c: any) => c[0]).find((a: any) => Object.keys(a.schema.shape).includes("searchQueryEn"));
+    expect(topicCall.user).toContain("link: https://science.nasa.gov/roman/mw/");
+  });
+
+  it("does not offer a news item again after it failed, and falls back to a timeless topic", async () => {
+    const d = await deps({ news: vi.fn(async () => [article]), sizeOf: (b: Buffer) => (b.toString() === "img" ? { width: 2000, height: 2000 } : { width: 100, height: 100 }) } as any);
+    d.nasa.download = vi.fn(async (u: string) => (u.includes("mw.jpg") ? Buffer.from("tiny") : Buffer.from("img"))) as any;
+    const base = d.askJson as any;
+    let topicCalls = 0;
+    d.askJson = vi.fn(async (a: any) => {
+      if (!Object.keys(a.schema.shape).includes("searchQueryEn")) return base(a);
+      topicCalls++;
+      return topicCalls === 1 ? newsTopic : { category: "solar_system", titleTr: "Satürn", searchQueryEn: "saturn", useApod: false, newsUrl: null };
+    }) as any;
+    await runDailyPipeline(d);
+    const calls = (d.askJson as any).mock.calls.map((c: any) => c[0]).filter((a: any) => Object.keys(a.schema.shape).includes("searchQueryEn"));
+    expect(calls[1].user).toContain("No recent NASA news today");
+    const saved = JSON.parse(await readFile(join(d.root, "posts/2026-11-21/content.json"), "utf8"));
+    expect(saved.topic.titleTr).toBe("Satürn");
   });
 });
