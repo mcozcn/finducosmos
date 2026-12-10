@@ -33,6 +33,8 @@ export interface TopicChoice {
   titleTr: string;
   searchQueryEn: string;
   useApod: boolean;
+  /** Link of the chosen nasa.gov news item; null/absent for a timeless (or APOD) topic. */
+  newsUrl?: string | null;
 }
 
 export interface SourceMaterial {

@@ -1,6 +1,7 @@
 import { describe, it, expect, vi } from "vitest";
 import { pickTopic } from "../src/topic.js";
 import type { AskJson } from "../src/claude.js";
+import type { NewsItem } from "../src/types.js";
 
 const fakeAsk = (result: unknown) => vi.fn(async () => result) as unknown as AskJson & ReturnType<typeof vi.fn>;
 
@@ -34,5 +35,42 @@ describe("pickTopic", () => {
   it("rejects useApod when there is no image APOD today", async () => {
     const ask = fakeAsk({ category: "apod", titleTr: "x", searchQueryEn: "x", useApod: true });
     await expect(pickTopic({ askJson: ask, recent: [], last: null, apodTitle: null })).rejects.toThrow("APOD");
+  });
+});
+
+const newsItem = (o: Partial<NewsItem> = {}): NewsItem => ({
+  title: "NASA’s Roman Reveals Milky Way Heart", link: "https://science.nasa.gov/roman/mw/",
+  published: new Date("2026-11-20T15:00:00Z"), categories: ["Astrophysics"],
+  summary: "300 million stars in one mosaic.", html: "<p>x</p>", ...o,
+});
+
+describe("pickTopic with recent news", () => {
+  it("lists the news with date, categories, summary and link, and explains when to pick one", async () => {
+    const ask = fakeAsk({ category: "stars_galaxies", titleTr: "Samanyolu'nun kalbi", searchQueryEn: "milky way center", useApod: false, newsUrl: null });
+    await pickTopic({ askJson: ask, recent: [], last: null, apodTitle: null, news: [newsItem()] });
+    const { user, system } = (ask as any).mock.calls[0][0];
+    expect(user).toContain("1. [2026-11-20] NASA’s Roman Reveals Milky Way Heart (Astrophysics)");
+    expect(user).toContain("300 million stars in one mosaic.");
+    expect(user).toContain("link: https://science.nasa.gov/roman/mw/");
+    expect(system).toContain("newsUrl");
+    expect(system).toContain("contracts");
+  });
+
+  it("returns a news topic whose newsUrl is one of the listed links", async () => {
+    const ask = fakeAsk({ category: "stars_galaxies", titleTr: "Samanyolu'nun kalbi", searchQueryEn: "milky way center", useApod: false, newsUrl: "https://science.nasa.gov/roman/mw/" });
+    const t = await pickTopic({ askJson: ask, recent: [], last: null, apodTitle: null, news: [newsItem()] });
+    expect(t.newsUrl).toBe("https://science.nasa.gov/roman/mw/");
+  });
+
+  it("rejects a newsUrl that is not in the list", async () => {
+    const ask = fakeAsk({ category: "stars_galaxies", titleTr: "x", searchQueryEn: "x", useApod: false, newsUrl: "https://made.up/" });
+    await expect(pickTopic({ askJson: ask, recent: [], last: null, apodTitle: null, news: [newsItem()] })).rejects.toThrow("not in the news list");
+  });
+
+  it("treats an empty newsUrl as a timeless topic and says so when there is no news", async () => {
+    const ask = fakeAsk({ category: "scale", titleTr: "Ölçek", searchQueryEn: "scale", useApod: false, newsUrl: "" });
+    const t = await pickTopic({ askJson: ask, recent: [], last: null, apodTitle: null, news: [] });
+    expect(t.newsUrl).toBeNull();
+    expect((ask as any).mock.calls[0][0].user).toContain("No recent NASA news today; newsUrl must be null.");
   });
 });

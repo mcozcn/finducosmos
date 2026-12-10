@@ -2,7 +2,7 @@ import { describe, it, expect, vi } from "vitest";
 import { createAskJson, type RunClaude } from "../src/claude.js";
 import { TopicSchema } from "../src/schemas.js";
 
-const topic = { category: "solar_system", titleTr: "Satürn", searchQueryEn: "saturn rings", useApod: false };
+const topic = { category: "solar_system", titleTr: "Satürn", searchQueryEn: "saturn rings", useApod: false, newsUrl: null };
 const cli = (out: object | string, code = 0): RunClaude & ReturnType<typeof vi.fn> =>
   vi.fn(async () => ({ stdout: typeof out === "string" ? out : JSON.stringify(out), stderr: "", code })) as any;
 const ok = (structured: unknown) => ({ type: "result", subtype: "success", is_error: false, result: "", stop_reason: "end_turn", structured_output: structured });

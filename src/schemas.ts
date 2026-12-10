@@ -6,6 +6,7 @@ export const TopicSchema = z.object({
   titleTr: z.string().describe("Short Turkish topic title, max 80 characters"),
   searchQueryEn: z.string().describe("2-5 word English search query for the NASA Image Library"),
   useApod: z.boolean().describe("true only if the topic is today's APOD"),
+  newsUrl: z.string().nullable().describe("link of the chosen item from the recent NASA news list, or null for a timeless topic"),
 });
 
 export const CarouselSchema = z.object({
