@@ -1,5 +1,5 @@
 import { describe, it, expect, vi } from "vitest";
-import { pickTopic } from "../src/topic.js";
+import { pickTopic, TopicRuleError } from "../src/topic.js";
 import type { AskJson } from "../src/claude.js";
 import type { NewsItem } from "../src/types.js";
 
@@ -65,6 +65,13 @@ describe("pickTopic with recent news", () => {
   it("rejects a newsUrl that is not in the list", async () => {
     const ask = fakeAsk({ category: "stars_galaxies", titleTr: "x", searchQueryEn: "x", useApod: false, newsUrl: "https://made.up/" });
     await expect(pickTopic({ askJson: ask, recent: [], last: null, apodTitle: null, news: [newsItem()] })).rejects.toThrow("not in the news list");
+  });
+
+  it("rejects a choice that wants both APOD and a news story", async () => {
+    const ask = fakeAsk({ category: "apod", titleTr: "İkisi birden", searchQueryEn: "x", useApod: true, newsUrl: "https://science.nasa.gov/roman/mw/" });
+    const err = await pickTopic({ askJson: ask, recent: [], last: null, apodTitle: "A Galaxy", news: [newsItem()] }).catch((e) => e);
+    expect(err).toBeInstanceOf(TopicRuleError);
+    expect(err.message).toContain("both APOD and a news story");
   });
 
   it("treats an empty newsUrl as a timeless topic and says so when there is no news", async () => {

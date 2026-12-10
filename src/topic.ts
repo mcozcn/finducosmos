@@ -50,6 +50,7 @@ export async function pickTopic(args: {
 
   if (t.category === args.last) throw new TopicRuleError(`Topic uses the same category as yesterday: ${t.category}`, t);
   if (t.useApod && !args.apodTitle) throw new TopicRuleError("Topic wants APOD but there is no image APOD today", t);
+  if (t.useApod && t.newsUrl) throw new TopicRuleError("Topic wants both APOD and a news story; choose one", t);
   if (t.newsUrl && !news.some((n) => n.link === t.newsUrl)) throw new TopicRuleError(`Topic newsUrl is not in the news list: ${t.newsUrl}`, t);
   const norm = (s: string) => s.trim().toLocaleLowerCase("tr");
   if (banned.some((b) => norm(b) === norm(t.titleTr))) throw new TopicRuleError(`Topic repeats a recent title: ${t.titleTr}`, t);
