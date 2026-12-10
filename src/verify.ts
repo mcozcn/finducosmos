@@ -12,7 +12,12 @@ export async function verifyCarousel(args: {
   content: CarouselContent;
   sourceText: string;
 }): Promise<{ supported: boolean; unsupported: string[] }> {
-  const sentences = [args.content.title, ...args.content.slides.map((s) => [s.heading, s.body].filter(Boolean).join(" — ")), args.content.caption];
+  const sentences = [
+    args.content.title,
+    ...args.content.slides.map((s) => [s.heading, s.body].filter(Boolean).join(" — ")),
+    ...args.content.slides.flatMap((s) => s.reel ?? []),
+    args.content.caption,
+  ];
   const user = `SOURCE TEXT:\n${args.sourceText}\n\nSLIDE TEXTS TO CHECK (one per line):\n${sentences.map((s) => `- ${s}`).join("\n")}\n\nList every unsupported sentence verbatim.`;
   const r = await args.askJson({ schema: VerifySchema, system: SYSTEM, user });
   return { supported: r.supported && r.unsupported.length === 0, unsupported: r.unsupported };

@@ -42,4 +42,13 @@ describe("verifyCarousel", () => {
     const ask = vi.fn(async () => ({ supported: false, unsupported: [] }));
     expect((await verifyCarousel({ askJson: ask as any, content, sourceText: "s" })).supported).toBe(false);
   });
+
+  it("checks the Reel lines too", async () => {
+    const ask = vi.fn(async (_a: any) => ({ supported: true, unsupported: [] }));
+    const withReel = { ...content, slides: [{ body: "Halkalar ince.", reel: ["Halkalar *ince*", "Çok ince"] }] };
+    await verifyCarousel({ askJson: ask as any, content: withReel, sourceText: "s" });
+    const { user } = ask.mock.calls[0][0];
+    expect(user).toContain("- Halkalar *ince*");
+    expect(user).toContain("- Çok ince");
+  });
 });
