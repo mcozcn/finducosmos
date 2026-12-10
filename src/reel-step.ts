@@ -3,7 +3,9 @@ import type { ReelInput } from "./render/reel.js";
 
 export type ReelResult = { ok: true; file: string; url?: string } | { ok: false; error: string };
 
-const short = (err: unknown) => (err as Error).message.replace(/\s+/g, " ").slice(0, 200);
+export const REEL_RENDER_TIMEOUT_MS = 180_000;
+
+const short = (err: unknown) => String((err as Error)?.message ?? err).replace(/\s+/g, " ").slice(0, 200);
 
 /**
  * Renders the day's Reel and, in a live manual run, uploads it. Never throws: a failed Reel must not cost the
@@ -11,16 +13,23 @@ const short = (err: unknown) => (err as Error).message.replace(/\s+/g, " ").slic
  */
 export async function makeReel(
   d: Pick<PipelineDeps, "renderReel" | "releases" | "dryRun" | "publishMode">,
-  input: ReelInput, outDir: string, date: string,
+  input: ReelInput, outDir: string, date: string, renderTimeoutMs = REEL_RENDER_TIMEOUT_MS,
 ): Promise<ReelResult | null> {
   if (!d.renderReel) return null;
   if (d.publishMode === "instagram" && !d.dryRun) return null; // automatic Reel posting is not built yet
   let file: string;
+  let timer: NodeJS.Timeout | undefined;
   try {
-    file = await d.renderReel(input, outDir);
+    // execFile's own timeout can be defeated by a grandchild holding stdio open; bound the whole render here.
+    const timeout = new Promise<never>((_, reject) => {
+      timer = setTimeout(() => reject(new Error(`${Math.round(renderTimeoutMs / 1000)} sn içinde bitmedi`)), renderTimeoutMs);
+    });
+    file = await Promise.race([d.renderReel(input, outDir), timeout]);
   } catch (err) {
     console.warn(`Reel render failed: ${short(err)}`);
     return { ok: false, error: `video üretilemedi (${short(err)})` };
+  } finally {
+    clearTimeout(timer);
   }
   if (d.dryRun) return { ok: true, file };
   if (!d.releases) return { ok: false, error: "video yüklenemedi (release istemcisi yok)" };

@@ -35,9 +35,13 @@ jobs:
       - run: npm ci
       - run: npx playwright install --with-deps chromium
       # The Reel is rendered by the hyperframes CLI, which needs FFmpeg (it downloads its own Chrome).
+      # Reel-only; a failure here becomes a warning in the issue.
       - run: sudo apt-get update && sudo apt-get install -y ffmpeg
+        continue-on-error: true
       # Pre-fetch the Chrome the Reel render uses, so the first render does not spend its 120 s timeout on the download.
+      # Reel-only; a failure here becomes a warning in the issue.
       - run: npx hyperframes browser ensure
+        continue-on-error: true
         env:
           HYPERFRAMES_NO_TELEMETRY: "1"
           DO_NOT_TRACK: "1"

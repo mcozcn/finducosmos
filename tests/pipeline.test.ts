@@ -549,6 +549,39 @@ describe("Reel", () => {
     expect(d.issues.create.mock.calls[0][1]).toContain("Reel üretilemedi: video yüklenemedi (HTTP 500)");
   });
 
+  it("survives a render that rejects with a non-Error", async () => {
+    const d: any = await reelDeps({ renderReel: vi.fn(async () => { throw "boom plain"; }) });
+    const r = await runDailyPipeline(d);
+    expect(r.status).toBe("prepared");
+    expect(d.issues.create.mock.calls[0][1]).toContain("Reel üretilemedi: video üretilemedi (boom plain)");
+  });
+
+  it("survives an upload that rejects with a non-Error", async () => {
+    const d: any = await reelDeps({ releases: { uploadAsset: vi.fn(async () => { throw "upload plain"; }) } });
+    const r = await runDailyPipeline(d);
+    expect(r.status).toBe("prepared");
+    expect(d.issues.create.mock.calls[0][1]).toContain("Reel üretilemedi: video yüklenemedi (upload plain)");
+  });
+
+  it("gives up on a render that never settles and still prepares the carousel", async () => {
+    vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout"] });
+    try {
+      const d: any = await reelDeps({ renderReel: vi.fn(() => new Promise<string>(() => {})) });
+      let settled = false;
+      const run = runDailyPipeline(d).finally(() => { settled = true; });
+      // the pipeline does real async work before the render starts; keep advancing until the 180 s timer has fired
+      while (!settled) {
+        await vi.advanceTimersByTimeAsync(180_000);
+        await new Promise((res) => setImmediate(res));
+      }
+      const r = await run;
+      expect(r.status).toBe("prepared");
+      expect(d.issues.create.mock.calls[0][1]).toContain("Reel üretilemedi: video üretilemedi (180 sn içinde bitmedi)");
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
   it("renders but never uploads in a dry run", async () => {
     const d: any = await reelDeps({ dryRun: true });
     await runDailyPipeline(d);
