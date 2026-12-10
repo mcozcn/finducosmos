@@ -1,5 +1,8 @@
-import { describe, it, expect } from "vitest";
-import { lineSeconds, reelPlan, reelProjectFiles, type ReelInput } from "../src/render/reel.js";
+import { describe, it, expect, afterEach, vi } from "vitest";
+import { mkdtemp, readFile, rm, stat, writeFile } from "node:fs/promises";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+import { lineSeconds, reelPlan, reelProjectFiles, renderReel, type ReelInput } from "../src/render/reel.js";
 
 const img = Buffer.from("img"); // not a real image: sizes fall back to 16:9
 const input = (over: Partial<ReelInput> = {}): ReelInput => ({
@@ -77,5 +80,63 @@ describe("reelProjectFiles", () => {
     expect(s1).toContain("left: 120px");
     expect(s1).toContain('window.__timelines["sahne1"]');
     expect(files["compositions/kapanis.html"]).toContain("@finducosmos");
+  });
+
+  it("keeps the closing text inside the safe zone (x 120-880)", () => {
+    const closing = reelProjectFiles(reelPlan(input()))["compositions/kapanis.html"] as string;
+    for (const id of ["kapanis-ad", "kapanis-cta", "kapanis-kredi"]) {
+      expect(closing).toMatch(new RegExp(`#${id} \\{ position: absolute; left: 120px; top: \\d+px; width: 760px;`));
+    }
+  });
+
+  it("sets long lines smaller so they stay above the credit", () => {
+    const mid = "Ana aynası 2,4 metre, yani Hubble'ınkiyle aynı boyda ve aynı keskinlikte."; // 73
+    const long = "Karina Bulutsusu'nun yaklaşık 19.000 ışık yılı karelik bölgesini önceki teleskoplar bir ayı aşkın sürede çekerdi."; // 112
+    const s1 = reelProjectFiles(reelPlan(input({
+      content: { title: "t", slides: [{ body: `Kısa satır. ${mid} ${long}` }], caption: "c", hashtags: [] }, slidePictures: [],
+    })))["compositions/sahne1.html"] as string;
+    expect(s1).toContain('id="sahne1-s1" class="satir clip"');
+    expect(s1).toMatch(/id="sahne1-s2" class="satir orta clip"/);
+    expect(s1).toMatch(/id="sahne1-s3" class="satir kucuk clip"/);
+    expect(s1).toContain(".satir.orta > div { font-size: 64px; }");
+    expect(s1).toContain(".satir.kucuk > div { font-size: 52px; }");
+  });
+
+  it("fits the pull-back zoom inside a short scene", () => {
+    const s2 = reelProjectFiles(reelPlan(input()))["compositions/sahne2.html"] as string; // 2.1 s pull-back
+    expect(s2).toContain('{ scale: 3.2 }, { scale: 1, duration: 1.7, ease: "power2.inOut" }, 0.2);');
+    expect(s2).not.toContain("scale: 1.06");
+    const long = reelProjectFiles(reelPlan(input({
+      content: { title: "t", slides: [{ body: "b", reel: ["a b c d e f g h i j", "a b c d e f g h i j"] }], caption: "c", hashtags: [] },
+      slidePictures: [{ kind: "detail" }],
+    })))["compositions/sahne1.html"] as string; // 0.5 + 3.6 + 3.6 = 7.7 s
+    expect(long).toContain('{ scale: 3.2 }, { scale: 1, duration: 2.2, ease: "power2.inOut" }, 0.2);');
+    expect(long).toContain('tl.to("#sahne1-foto", { scale: 1.06, duration: 5.3, ease: "none" }, 2.4);');
+  });
+});
+
+const dirs: string[] = [];
+afterEach(async () => { await Promise.all(dirs.splice(0).map((d) => rm(d, { recursive: true, force: true }))); });
+
+describe("renderReel", () => {
+  it("writes the project with fonts and logo, then runs hyperframes render into reel.mp4", async () => {
+    const out = await mkdtemp(join(tmpdir(), "fc-reel-"));
+    dirs.push(out);
+    const run = vi.fn(async (_cmd: string, args: string[]) => { await writeFile(args[args.indexOf("-o") + 1], "mp4"); });
+    const file = await renderReel(input(), out, run);
+    expect(file).toBe(join(out, "reel.mp4"));
+    const [cmd, args, opts] = run.mock.calls[0] as any;
+    expect(cmd).toMatch(/node_modules[\\/]\.bin[\\/]hyperframes$/);
+    expect(args).toEqual(["render", "--quality", "looks", "--crf", "26", "--max-bitrate", "8M", "-o", join(out, "reel.mp4")]);
+    expect(opts).toEqual({ cwd: join(out, "reel"), timeoutMs: 120_000 });
+    expect(await readFile(join(out, "reel/index.html"), "utf8")).toContain('data-composition-id="main"');
+    await stat(join(out, "reel/assets/fonts/inter-tight-latin-ext-500-normal.woff2"));
+    await stat(join(out, "reel/assets/img/logo.png"));
+  });
+
+  it("fails when the render produced no file", async () => {
+    const out = await mkdtemp(join(tmpdir(), "fc-reel-"));
+    dirs.push(out);
+    await expect(renderReel(input(), out, vi.fn(async () => {}))).rejects.toThrow(/no video/);
   });
 });

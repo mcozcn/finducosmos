@@ -1,3 +1,8 @@
+import { execFile } from "node:child_process";
+import { copyFile, mkdir, rm, stat, writeFile } from "node:fs/promises";
+import { dirname, join, resolve } from "node:path";
+import { fileURLToPath } from "node:url";
+import { promisify } from "node:util";
 import { imageSize } from "image-size";
 import { ACCOUNT_HANDLE } from "../config.js";
 import { CATEGORY_LABEL_TR, type CarouselContent, type Category } from "../types.js";
@@ -102,6 +107,8 @@ const BASE_CSS = `
     .baslik { position: absolute; left: 120px; top: 790px; font: 500 32px/1 "Inter Tight"; letter-spacing: 0.16em; text-transform: uppercase; color: #f1d7a6; }
     .satir { position: absolute; left: 120px; top: 850px; width: 760px; overflow: hidden; }
     .satir > div { font: 400 84px/1.12 "Instrument Serif"; padding-bottom: 6px; }
+    .satir.orta > div { font-size: 64px; }
+    .satir.kucuk > div { font-size: 52px; }
     .satir em, .kapak-baslik em { font-style: italic; color: #f1d7a6; }
     .kapak-baslik { position: absolute; left: 120px; top: 760px; width: 760px; font: 400 92px/1.1 "Instrument Serif"; padding-bottom: 8px; }
     .kredi { position: absolute; left: 120px; top: 1200px; width: 760px; font: 400 28px/1.3 "Inter Tight"; color: rgba(255,255,255,0.8); }`;
@@ -134,8 +141,13 @@ function motionJs(id: string, motion: Motion, image: Buffer, duration: number): 
   const f = `"#${id}-foto"`;
   if (motion === "pan") return `tl.fromTo(${f}, { scale: 1.08, x: ${slack} }, { scale: 1, x: ${-slack}, duration: ${duration}, ease: "sine.inOut" }, 0);`;
   if (motion === "push") return `tl.fromTo(${f}, { scale: 1 }, { scale: 1.18, duration: ${duration}, ease: "sine.inOut" }, 0);`;
-  return `tl.fromTo(${f}, { scale: 3.2 }, { scale: 1, duration: 2.2, ease: "power2.inOut" }, 0.2);
-      tl.to(${f}, { scale: 1.06, duration: ${round(Math.max(0.1, duration - 2.4))}, ease: "none" }, 2.4);`;
+  // The zoom must end inside the scene (some last barely two seconds); the slow settle follows only if time is left.
+  const zoom = round(Math.min(2.2, Math.max(0.6, duration - 0.4)));
+  const end = round(0.2 + zoom);
+  const rest = round(duration - end);
+  const pull = `tl.fromTo(${f}, { scale: 3.2 }, { scale: 1, duration: ${zoom}, ease: "power2.inOut" }, 0.2);`;
+  return rest > 0.2 ? `${pull}
+      tl.to(${f}, { scale: 1.06, duration: ${rest}, ease: "none" }, ${end});` : pull;
 }
 
 function enterJs(id: string, enter: ReelScene["enter"]): string {
@@ -177,6 +189,13 @@ function coverFile(p: ReelPlan): string {
   return sceneFile("kapak", ph.css, body, motionJs("kapak", "pan", p.pictures[p.cover.picture], d));
 }
 
+/** Lines sit between y 850 and the credit at 1200: about three lines of 84px. Old posts read whole body
+ *  sentences (up to 180 characters), so longer lines get a smaller size that still fits that band. */
+function lineSize(text: string): string {
+  const n = text.replace(/\*/g, "").length;
+  return n <= 60 ? "" : n <= 110 ? " orta" : " kucuk";
+}
+
 function slideFile(p: ReelPlan, s: ReelScene): string {
   const ph = photo(s.id, s.picture, p.pictures[s.picture], s.duration);
   const parts = [ph.html];
@@ -187,7 +206,7 @@ function slideFile(p: ReelPlan, s: ReelScene): string {
   }
   s.lines.forEach((l, i) => {
     const lid = `${s.id}-s${i + 1}`;
-    parts.push(`    <div id="${lid}" class="satir clip" data-start="${l.start}" data-duration="${l.duration}"><div>${emphasize(l.text)}</div></div>`);
+    parts.push(`    <div id="${lid}" class="satir${lineSize(l.text)} clip" data-start="${l.start}" data-duration="${l.duration}"><div>${emphasize(l.text)}</div></div>`);
     js.push(`tl.fromTo("#${lid} > div", { yPercent: 105 }, { yPercent: 0, duration: 0.45, ease: "power4.out" }, ${l.start});`);
   });
   parts.push(`    <div id="${s.id}-kredi" class="kredi clip" data-start="0" data-duration="${s.duration}">${escapeHtml(s.credit)}</div>`);
@@ -199,9 +218,9 @@ function closingFile(p: ReelPlan): string {
   const css = `
     #kapanis-logo { position: absolute; left: 270px; top: 330px; width: 540px; height: 540px; }
     #kapanis-logo img { width: 540px; height: 540px; clip-path: circle(40.6% at 50% 50%); }
-    #kapanis-ad { position: absolute; left: 120px; top: 920px; width: 840px; text-align: center; font: 400 110px/1 "Instrument Serif"; }
-    #kapanis-cta { position: absolute; left: 120px; top: 1060px; width: 840px; text-align: center; font: 500 34px/1.2 "Inter Tight"; letter-spacing: 0.06em; color: #f1d7a6; }
-    #kapanis-kredi { position: absolute; left: 120px; top: 1180px; width: 840px; text-align: center; font: 400 28px/1.3 "Inter Tight"; color: rgba(255,255,255,0.72); }`;
+    #kapanis-ad { position: absolute; left: 120px; top: 920px; width: 760px; text-align: center; font: 400 110px/1 "Instrument Serif"; }
+    #kapanis-cta { position: absolute; left: 120px; top: 1060px; width: 760px; text-align: center; font: 500 34px/1.2 "Inter Tight"; letter-spacing: 0.06em; color: #f1d7a6; }
+    #kapanis-kredi { position: absolute; left: 120px; top: 1180px; width: 760px; text-align: center; font: 400 28px/1.3 "Inter Tight"; color: rgba(255,255,255,0.72); }`;
   const body = [
     `    <div id="kapanis-logo" class="clip" data-start="0" data-duration="${d}"><img id="kapanis-logo-img" src="assets/img/logo.png" alt="finducosmos" /></div>`,
     `    <div id="kapanis-ad" class="clip" data-start="0.35" data-duration="${round(d - 0.35)}">finducosmos</div>`,
@@ -258,4 +277,40 @@ ${hosts}
   for (const s of p.scenes) files[`compositions/${s.id}.html`] = slideFile(p, s);
   for (const [name, data] of Object.entries(p.pictures)) files[`assets/img/${name}`] = data;
   return files;
+}
+
+export type RunCommand = (cmd: string, args: string[], opts: { cwd: string; timeoutMs: number }) => Promise<void>;
+
+const execFileP = promisify(execFile);
+const defaultRun: RunCommand = async (cmd, args, { cwd, timeoutMs }) => {
+  await execFileP(cmd, args, { cwd, timeout: timeoutMs, maxBuffer: 32 * 1024 * 1024 });
+};
+const HYPERFRAMES_BIN = fileURLToPath(new URL("../../node_modules/.bin/hyperframes", import.meta.url));
+const LOGO = fileURLToPath(new URL("../../assets/logo-cosmos.png", import.meta.url));
+const RENDER_TIMEOUT_MS = 120_000;
+
+/** Writes the day's HyperFrames project to <outDir>/reel and renders <outDir>/reel.mp4. */
+export async function renderReel(input: ReelInput, outDir: string, run: RunCommand = defaultRun): Promise<string> {
+  const base = resolve(outDir);
+  const dir = join(base, "reel");
+  const out = join(base, "reel.mp4");
+  await rm(dir, { recursive: true, force: true });
+  await rm(out, { force: true });
+  for (const [rel, data] of Object.entries(reelProjectFiles(reelPlan(input)))) {
+    const p = join(dir, rel);
+    await mkdir(dirname(p), { recursive: true });
+    await writeFile(p, data);
+  }
+  await mkdir(join(dir, "assets/fonts"), { recursive: true });
+  for (const f of FONT_FILES) {
+    await copyFile(fileURLToPath(import.meta.resolve(`@fontsource/${f.pkg}/files/${f.file}`)), join(dir, "assets/fonts", f.file));
+  }
+  await copyFile(LOGO, join(dir, "assets/img/logo.png"));
+  await run(HYPERFRAMES_BIN, ["render", "--quality", "looks", "--crf", "26", "--max-bitrate", "8M", "-o", out], { cwd: dir, timeoutMs: RENDER_TIMEOUT_MS });
+  try {
+    await stat(out);
+  } catch {
+    throw new Error(`hyperframes render finished but wrote no video at ${out}`);
+  }
+  return out;
 }
