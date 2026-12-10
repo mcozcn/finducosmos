@@ -57,11 +57,11 @@ export function imageCandidates(urls: string[]): string[] {
 }
 
 /**
- * nasa.gov appends page furniture after the story: author, share/details/related terms, "Explore More" (pictures
+ * nasa.gov appends page furniture after the story: author, share/details/related terms, "Explore More" and Photojournal's "Discover More Topics" (pictures
  * of other articles) and Earth Observatory's "You may also be interested in". Everything from the first such block
  * on is not the story; without one, the whole HTML is.
  */
-const STORY_END = /<div\b[^>]*\bclass="[^"]*\b(?:hds-about-the-author|wp-block-nasa-blocks-(?:about-the-author|credits-and-details|related-articles|content-lists))\b/i;
+const STORY_END = /<div\b[^>]*\bclass="[^"]*\b(?:hds-about-the-author|hds-topic-cards|wp-block-nasa-blocks-(?:about-the-author|credits-and-details|related-articles|content-lists))\b/i;
 
 function storyHtml(html: string): string {
   const end = html.search(STORY_END);

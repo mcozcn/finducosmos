@@ -295,6 +295,24 @@ describe("story end", () => {
   });
 });
 
+describe("story end: Photojournal", () => {
+  // A real Photojournal item: no author/credits/related blocks, "Discover More Topics" cards of other images after the Description.
+  const html = readFileSync("tests/fixtures/news-photojournal.html", "utf8");
+
+  it("offers only the story's own picture, not the topic-card pictures", () => {
+    const urls = newsFigures(html).map((f) => f.url);
+    expect(urls.length).toBeGreaterThan(0);
+    expect(urls.every((u) => u.includes("PIA26810"))).toBe(true);
+    for (const other of ["PIA22567", "PIA25729", "PIA24543", "PIA25691"]) expect(urls.join(" ")).not.toContain(other);
+  });
+
+  it("keeps the Description and drops the topic cards from the text", () => {
+    const t = newsText(html);
+    expect(t).toContain("greatest distance ever driven on another world");
+    expect(t).not.toContain("Discover More Topics");
+  });
+});
+
 describe("newsText", () => {
   it("is the article text without figures, captions, credits and scripts", () => {
     const t = newsText(newsArticle.html);
