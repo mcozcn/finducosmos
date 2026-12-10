@@ -68,3 +68,9 @@ Notlar:
 - Geri dönmek için `PUBLISH_MODE` = `manual`.
 - Bu modda paylaşımdan önce insan kontrolü yok (doğruluk kontrolü ve kart incelemesi yine çalışır). Yeni slayt metinleri birkaç gün issue'larda iyi görünene kadar `manual`'da kalmak daha güvenli.
 - Tarayıcı otomasyonu ya da şifreyle giriş yapan araçlar kullanılmaz: Instagram şartlarına aykırı, hesap kısıtlanabilir. Resmi API tek güvenli yol.
+
+## 4. Reel
+
+- [x] Günlük Reel: bot her gün dikey bir video üretir, `reels` release'ine yükler ve issue'ya linkler (2026-12-10)
+- [ ] İlk canlı günde Reel linkini telefondan aç, indir ve Instagram'da Reel olarak paylaş
+- [ ] (Sonra) instagram modunda Reel'i otomatik paylaş

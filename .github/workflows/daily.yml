@@ -25,7 +25,7 @@ jobs:
     # Cron stays off until the repo variable ENABLE_SCHEDULE is set to "true" (see SETUP.md).
     if: github.event_name != 'schedule' || vars.ENABLE_SCHEDULE == 'true'
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    timeout-minutes: 30
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -34,6 +34,13 @@ jobs:
           cache: npm
       - run: npm ci
       - run: npx playwright install --with-deps chromium
+      # The Reel is rendered by the hyperframes CLI, which needs FFmpeg (it downloads its own Chrome).
+      - run: sudo apt-get update && sudo apt-get install -y ffmpeg
+      # Pre-fetch the Chrome the Reel render uses, so the first render does not spend its 120 s timeout on the download.
+      - run: npx hyperframes browser ensure
+        env:
+          HYPERFRAMES_NO_TELEMETRY: "1"
+          DO_NOT_TRACK: "1"
       # Claude is called through the Claude Code CLI with the subscription token (see SETUP.md).
       - name: Install Claude Code
         run: |

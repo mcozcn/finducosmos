@@ -48,6 +48,8 @@ gh secret set CLAUDE_CODE_OAUTH_TOKEN -R mcozcn/finducosmos
 
 Actions → **daily-post** → Run workflow → `dry_run` işaretli → çalıştır. Bitince **Artifacts** altındaki `carousel-…` zip'ini indir, kartlara bak.
 
+Her çalıştırma `posts/<tarih>/reel.mp4` dosyasını da üretir; canlı manuel çalıştırmada bu dosya `reels` release'ine yüklenir ve issue'da linklenir.
+
 ## 6. Repoyu public yap
 
 Instagram görselleri herkese açık URL'den çeker. Settings → General → Danger Zone → Change visibility → Public. (Secret'lar görünmez.)
