@@ -102,6 +102,11 @@ describe("reelProjectFiles", () => {
     expect(s1).toContain(".satir.kucuk > div { font-size: 52px; }");
   });
 
+  it("centres the closing logo over the text (x 120-880, centre 500)", () => {
+    const closing = reelProjectFiles(reelPlan(input()))["compositions/kapanis.html"] as string;
+    expect(closing).toContain("#kapanis-logo { position: absolute; left: 230px; top: 330px; width: 540px;");
+  });
+
   it("fits the pull-back zoom inside a short scene", () => {
     const s2 = reelProjectFiles(reelPlan(input()))["compositions/sahne2.html"] as string; // 2.1 s pull-back
     expect(s2).toContain('{ scale: 3.2 }, { scale: 1, duration: 1.7, ease: "power2.inOut" }, 0.2);');

@@ -216,7 +216,7 @@ function slideFile(p: ReelPlan, s: ReelScene): string {
 function closingFile(p: ReelPlan): string {
   const d = p.closing.duration;
   const css = `
-    #kapanis-logo { position: absolute; left: 270px; top: 330px; width: 540px; height: 540px; }
+    #kapanis-logo { position: absolute; left: 230px; top: 330px; width: 540px; height: 540px; }
     #kapanis-logo img { width: 540px; height: 540px; clip-path: circle(40.6% at 50% 50%); }
     #kapanis-ad { position: absolute; left: 120px; top: 920px; width: 760px; text-align: center; font: 400 110px/1 "Instrument Serif"; }
     #kapanis-cta { position: absolute; left: 120px; top: 1060px; width: 760px; text-align: center; font: 500 34px/1.2 "Inter Tight"; letter-spacing: 0.06em; color: #f1d7a6; }
@@ -283,7 +283,9 @@ export type RunCommand = (cmd: string, args: string[], opts: { cwd: string; time
 
 const execFileP = promisify(execFile);
 const defaultRun: RunCommand = async (cmd, args, { cwd, timeoutMs }) => {
-  await execFileP(cmd, args, { cwd, timeout: timeoutMs, maxBuffer: 32 * 1024 * 1024 });
+  // hyperframes honours both opt-outs; keep its usage telemetry off.
+  const env = { ...process.env, DO_NOT_TRACK: "1", HYPERFRAMES_NO_TELEMETRY: "1" };
+  await execFileP(cmd, args, { cwd, env, timeout: timeoutMs, maxBuffer: 32 * 1024 * 1024 });
 };
 const HYPERFRAMES_BIN = fileURLToPath(new URL("../../node_modules/.bin/hyperframes", import.meta.url));
 const LOGO = fileURLToPath(new URL("../../assets/logo-cosmos.png", import.meta.url));
