@@ -55,3 +55,16 @@ export interface CarouselContent {
   caption: string; // body text only; credits and hashtags are appended by buildCaption
   hashtags: string[]; // without '#'
 }
+
+/** One recent nasa.gov news article from the RSS feed. */
+export interface NewsItem {
+  title: string;
+  /** Article URL; also the news item's identity (TopicChoice.newsUrl). */
+  link: string;
+  published: Date;
+  categories: string[];
+  /** Plain-text teaser, at most 400 characters. */
+  summary: string;
+  /** content:encoded: the article's full HTML, figures included. */
+  html: string;
+}

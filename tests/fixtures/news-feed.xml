@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<rss version="2.0" xmlns:content="http://purl.org/rss/1.0/modules/content/">
+<channel>
+<title>NASA</title>
+<item>
+  <title>NASA&#8217;s Roman Reveals Milky Way Heart</title>
+  <link>https://science.nasa.gov/missions/roman/milky-way-heart/</link>
+  <pubDate>Fri, 20 Nov 2026 15:00:00 +0000</pubDate>
+  <category><![CDATA[Astrophysics]]></category>
+  <category><![CDATA[Nancy Grace Roman Space Telescope]]></category>
+  <description><![CDATA[<p>Roman stitched 28 fields of view into a mosaic of 300 million stars. […]</p>]]></description>
+  <content:encoded><![CDATA[<p>This mosaic from NASA&#8217;s Nancy Grace Roman Space Telescope contains a staggering 300 million stars. It stitches together 28 Roman fields of view to showcase the crowded core of our galaxy. Roman will revisit part of this region repeatedly to reveal planets, isolated black holes and more.</p>
+<figure class="wp-block-image"><img src="https://assets.science.nasa.gov/dynamicimage/assets/science/missions/rst/releases/2026/12/STScI-MW.jpg?w=1024&amp;fit=clip" alt=""/><figcaption>The center of the Milky Way. Credit: NASA, STScI, Caltech/IPAC</figcaption></figure>
+<figure class="wp-block-embed"><iframe src="https://www.youtube.com/embed/AZx"></iframe><figcaption>Video. Credit: NASA Goddard</figcaption></figure>
+<figure><img src="https://assets.science.nasa.gov/dynamicimage/assets/science/missions/rst/partner.jpg" alt=""/><figcaption>Partner photo (CC BY 4.0)</figcaption></figure>
+<figure><img src="https://www.nasa.gov/wp-content/uploads/2026/11/roman-team.jpg" alt=""/></figure>
+<script>var x = 1;</script>
+<p>No other telescope has both a large enough view and sharp enough infrared vision to monitor this many stars.</p>]]></content:encoded>
+</item>
+<item>
+  <title>APOD: 2026 November 20 &#8211; A Galaxy</title>
+  <link>https://apod.nasa.gov/apod/ap261120.html</link>
+  <pubDate>Fri, 20 Nov 2026 05:00:00 +0000</pubDate>
+  <description><![CDATA[<p>APOD</p>]]></description>
+  <content:encoded><![CDATA[<p>APOD</p>]]></content:encoded>
+</item>
+<item>
+  <title>Old News</title>
+  <link>https://www.nasa.gov/old-news/</link>
+  <pubDate>Wed, 11 Nov 2026 12:00:00 +0000</pubDate>
+  <description><![CDATA[<p>Old</p>]]></description>
+  <content:encoded><![CDATA[<p>Old</p>]]></content:encoded>
+</item>
+</channel>
+</rss>
