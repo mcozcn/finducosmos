@@ -110,7 +110,7 @@ const BASE_CSS = `
     .satir.orta > div { font-size: 64px; }
     .satir.kucuk > div { font-size: 52px; }
     .satir em, .kapak-baslik em { font-style: italic; color: #f1d7a6; }
-    .kapak-baslik { position: absolute; left: 120px; top: 760px; width: 760px; font: 400 92px/1.1 "Instrument Serif"; padding-bottom: 8px; }
+    .kapak-baslik { position: absolute; left: 120px; bottom: 750px; width: 760px; font: 400 92px/1.1 "Instrument Serif"; padding-bottom: 8px; }
     .kredi { position: absolute; left: 120px; top: 1200px; width: 760px; font: 400 28px/1.3 "Inter Tight"; color: rgba(255,255,255,0.8); }`;
 
 /** Size that covers the vertical frame, and how far it may pan sideways without showing an edge. */
@@ -189,17 +189,36 @@ function coverFile(p: ReelPlan): string {
   return sceneFile("kapak", ph.css, body, motionJs("kapak", "pan", p.pictures[p.cover.picture], d));
 }
 
-/** Lines sit between y 850 and the credit at 1200: about three lines of 84px. Old posts read whole body
- *  sentences (up to 180 characters), so longer lines get a smaller size that still fits that band. */
+/** Old posts read whole body sentences (up to 180 characters), so longer lines get a smaller size. */
 function lineSize(text: string): string {
   const n = text.replace(/\*/g, "").length;
   return n <= 60 ? "" : n <= 110 ? " orta" : " kucuk";
+}
+
+/** Text ends here, just above the credit at 1200: the lowest band the Reels caption and buttons leave clear. */
+const TEXT_BOTTOM = 1170;
+/** Font size and a deliberately low estimate of characters per 760px row, per line size class. */
+const LINE_METRICS: Record<string, { px: number; perRow: number }> = {
+  "": { px: 84, perRow: 22 },
+  " orta": { px: 64, perRow: 29 },
+  " kucuk": { px: 52, perRow: 36 },
+};
+
+/** Estimated height of a line's box: rows × line height + the 6px descender padding. */
+function lineHeight(text: string): number {
+  const { px, perRow } = LINE_METRICS[lineSize(text)];
+  const rows = Math.max(1, Math.ceil(text.replace(/\*/g, "").length / perRow));
+  return Math.ceil(rows * px * 1.12) + 6;
 }
 
 function slideFile(p: ReelPlan, s: ReelScene): string {
   const ph = photo(s.id, s.picture, p.pictures[s.picture], s.duration);
   const parts = [ph.html];
   const js = [motionJs(s.id, s.motion, p.pictures[s.picture], s.duration), enterJs(s.id, s.enter)];
+  // Lines replace each other in one spot, so the scene's tallest line sets where the text starts:
+  // the block then ends at TEXT_BOTTOM, and the heading sits just above it.
+  const lineTop = TEXT_BOTTOM - Math.max(...s.lines.map((l) => lineHeight(l.text)));
+  const css = `${ph.css}\n    .satir { top: ${lineTop}px; }\n    .baslik { top: ${lineTop - 60}px; }`;
   if (s.heading) {
     parts.push(`    <div id="${s.id}-baslik" class="baslik clip" data-start="0.2" data-duration="${round(s.duration - 0.2)}">${escapeHtml(s.heading)}</div>`);
     js.push(`tl.fromTo("#${s.id}-baslik", { opacity: 0, x: -24 }, { opacity: 1, x: 0, duration: 0.4, ease: "power3.out" }, 0.2);`);
@@ -210,7 +229,7 @@ function slideFile(p: ReelPlan, s: ReelScene): string {
     js.push(`tl.fromTo("#${lid} > div", { yPercent: 105 }, { yPercent: 0, duration: 0.45, ease: "power4.out" }, ${l.start});`);
   });
   parts.push(`    <div id="${s.id}-kredi" class="kredi clip" data-start="0" data-duration="${s.duration}">${escapeHtml(s.credit)}</div>`);
-  return sceneFile(s.id, ph.css, parts.join("\n"), js.filter(Boolean).join("\n      "));
+  return sceneFile(s.id, css, parts.join("\n"), js.filter(Boolean).join("\n      "));
 }
 
 function closingFile(p: ReelPlan): string {

@@ -57,6 +57,19 @@ describe("reelPlan", () => {
 });
 
 describe("reelProjectFiles", () => {
+  it("sets the text low, ending just above the credit, sized by the scene's tallest line", () => {
+    const files = reelProjectFiles(reelPlan(input({
+      content: { title: "t", slides: [{ heading: "H", body: "b", reel: ["Kısa", "Bu satır iki sıraya taşacak kadar uzun"] }, { body: "b", reel: ["Kısa"] }], caption: "c", hashtags: [] },
+      slidePictures: [],
+    })));
+    // Tallest line wraps to 2 rows of 84px: ceil(2 × 94.08) + 6 = 195 → top 1170 − 195.
+    expect(files["compositions/sahne1.html"]).toContain(".satir { top: 975px; }");
+    expect(files["compositions/sahne1.html"]).toContain(".baslik { top: 915px; }");
+    // One row: ceil(94.08) + 6 = 101 → top 1069.
+    expect(files["compositions/sahne2.html"]).toContain(".satir { top: 1069px; }");
+    expect(files["compositions/kapak.html"]).toContain(".kapak-baslik { position: absolute; left: 120px; bottom: 750px;");
+  });
+
   it("writes a root, one file per scene and the pictures", () => {
     const files = reelProjectFiles(reelPlan(input()));
     expect(Object.keys(files).sort()).toEqual([
