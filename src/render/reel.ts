@@ -104,14 +104,14 @@ const BASE_CSS = `
     .foto img { position: absolute; top: 50%; left: 50%; }
     .perde { position: absolute; inset: 0; background: linear-gradient(to bottom, rgba(11,12,20,0.55) 0%, rgba(11,12,20,0) 22%, rgba(11,12,20,0) 36%, rgba(11,12,20,0.88) 62%, rgba(11,12,20,0.95) 100%); }
     .marka { position: absolute; left: 120px; top: 300px; font: 500 28px/1 "Inter Tight"; letter-spacing: 0.18em; color: rgba(255,255,255,0.9); }
-    .baslik { position: absolute; left: 120px; top: 790px; font: 500 32px/1 "Inter Tight"; letter-spacing: 0.16em; text-transform: uppercase; color: #f1d7a6; }
-    .satir { position: absolute; left: 120px; top: 850px; width: 760px; overflow: hidden; }
+    .baslik { position: absolute; left: 120px; top: 790px; width: 840px; text-align: center; font: 500 32px/1 "Inter Tight"; letter-spacing: 0.16em; text-transform: uppercase; color: #f1d7a6; }
+    .satir { position: absolute; left: 120px; top: 850px; width: 840px; text-align: center; overflow: hidden; }
     .satir > div { font: 400 84px/1.12 "Instrument Serif"; padding-bottom: 6px; }
     .satir.orta > div { font-size: 64px; }
     .satir.kucuk > div { font-size: 52px; }
     .satir em, .kapak-baslik em { font-style: italic; color: #f1d7a6; }
-    .kapak-baslik { position: absolute; left: 120px; bottom: 750px; width: 760px; font: 400 92px/1.1 "Instrument Serif"; padding-bottom: 8px; }
-    .kredi { position: absolute; left: 120px; top: 1200px; width: 760px; font: 400 28px/1.3 "Inter Tight"; color: rgba(255,255,255,0.8); }`;
+    .kapak-baslik { position: absolute; left: 120px; bottom: 230px; width: 840px; text-align: center; font: 400 92px/1.1 "Instrument Serif"; padding-bottom: 8px; }
+    .kredi { position: absolute; left: 120px; top: 1720px; width: 840px; text-align: center; font: 400 28px/1.3 "Inter Tight"; color: rgba(255,255,255,0.8); }`;
 
 /** Size that covers the vertical frame, and how far it may pan sideways without showing an edge. */
 function fit(image: Buffer): { w: number; h: number; slack: number } {
@@ -195,9 +195,9 @@ function lineSize(text: string): string {
   return n <= 60 ? "" : n <= 110 ? " orta" : " kucuk";
 }
 
-/** Text ends here, just above the credit at 1200: the lowest band the Reels caption and buttons leave clear. */
-const TEXT_BOTTOM = 1170;
-/** Font size and a deliberately low estimate of characters per 760px row, per line size class. */
+/** Text ends here, just above the credit at 1720: the bottom of the frame, like a subtitle. */
+const TEXT_BOTTOM = 1690;
+/** Font size and a deliberately low estimate of characters per 840px row, per line size class. */
 const LINE_METRICS: Record<string, { px: number; perRow: number }> = {
   "": { px: 84, perRow: 22 },
   " orta": { px: 64, perRow: 29 },
@@ -235,11 +235,11 @@ function slideFile(p: ReelPlan, s: ReelScene): string {
 function closingFile(p: ReelPlan): string {
   const d = p.closing.duration;
   const css = `
-    #kapanis-logo { position: absolute; left: 230px; top: 330px; width: 540px; height: 540px; }
+    #kapanis-logo { position: absolute; left: 270px; top: 330px; width: 540px; height: 540px; }
     #kapanis-logo img { width: 540px; height: 540px; clip-path: circle(40.6% at 50% 50%); }
-    #kapanis-ad { position: absolute; left: 120px; top: 920px; width: 760px; text-align: center; font: 400 110px/1 "Instrument Serif"; }
-    #kapanis-cta { position: absolute; left: 120px; top: 1060px; width: 760px; text-align: center; font: 500 34px/1.2 "Inter Tight"; letter-spacing: 0.06em; color: #f1d7a6; }
-    #kapanis-kredi { position: absolute; left: 120px; top: 1180px; width: 760px; text-align: center; font: 400 28px/1.3 "Inter Tight"; color: rgba(255,255,255,0.72); }`;
+    #kapanis-ad { position: absolute; left: 120px; top: 920px; width: 840px; text-align: center; font: 400 110px/1 "Instrument Serif"; }
+    #kapanis-cta { position: absolute; left: 120px; top: 1060px; width: 840px; text-align: center; font: 500 34px/1.2 "Inter Tight"; letter-spacing: 0.06em; color: #f1d7a6; }
+    #kapanis-kredi { position: absolute; left: 120px; top: 1180px; width: 840px; text-align: center; font: 400 28px/1.3 "Inter Tight"; color: rgba(255,255,255,0.72); }`;
   const body = [
     `    <div id="kapanis-logo" class="clip" data-start="0" data-duration="${d}"><img id="kapanis-logo-img" src="assets/img/logo.png" alt="finducosmos" /></div>`,
     `    <div id="kapanis-ad" class="clip" data-start="0.35" data-duration="${round(d - 0.35)}">finducosmos</div>`,
