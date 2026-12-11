@@ -16,15 +16,28 @@
     "slides": [
       {
         "heading": "Kalıbı kıran bir akım",
-        "body": "Satürn'ün bulut kuşakları genellikle gezegenin çevresinde dairesel bir yolda ilerler. Ama kuzey kutbundaki gezgin jet akımı altıgen şeklindedir!"
+        "body": "Satürn'ün bulut kuşakları genellikle gezegenin çevresinde dairesel bir yolda ilerler. Ama kuzey kutbundaki gezgin jet akımı altıgen şeklindedir!",
+        "reel": [
+          "Satürn'ün bulutları genelde daire çizer",
+          "Ama kuzey kutbundaki jet akımı *altıgen*"
+        ]
       },
       {
         "heading": "İlk kez Voyager gördü",
-        "body": "Bu atmosfer yapısı ilk kez 1980'lerin başında Voyager görevi tarafından gözlendi ve kısaca \"altıgen\" diye adlandırıldı."
+        "body": "Bu atmosfer yapısı ilk kez 1980'lerin başında Voyager görevi tarafından gözlendi ve kısaca \"altıgen\" diye adlandırıldı.",
+        "reel": [
+          "İlk kez 1980'lerin başında Voyager gördü",
+          "Adı kısaca kondu: *altıgen*"
+        ]
       },
       {
         "heading": "Cassini karanlıkta bile seçti",
-        "body": "Cassini'nin spektrometresi, kutup kış karanlığındayken altıgenin hatlarını gördü. Güneş ışığı geri döndüğünde kameralar da onu görebildi."
+        "body": "Cassini'nin spektrometresi, kutup kış karanlığındayken altıgenin hatlarını gördü. Güneş ışığı geri döndüğünde kameralar da onu görebildi.",
+        "reel": [
+          "Cassini onu kutup kışı karanlığında *gördü*",
+          "Bunu spektrometresi başardı",
+          "Güneş dönünce kameralar da gördü"
+        ]
       }
     ],
     "caption": "Gezegenler hep düzenli şekiller mi çizer? Satürn bu soruya şaşırtıcı bir yanıt veriyor. 🪐\n\nSatürn'ün bulut kuşakları genellikle dairesel bir yol izler. Kuzey kutbundaki gezgin jet akımı ise altıgen şeklindedir. NASA'ya göre bu, Güneş Sistemi'nin her köşesinde sürprizler olabileceğini hatırlatıyor.\n\nBu görüntü Cassini uzay aracının geniş açılı kamerasıyla 28 Haziran 2017'de çekildi. Fotoğraf, o sırada yaz yaşayan kuzey yarımküreye 65 derece kuzey enleminin üzerinden bakıyor. Çekimde, merkezi 752 nanometre olan yakın kızılötesi ışığı geçiren bir filtre kullanıldı. Cassini, Satürn'den yaklaşık 862.000 kilometre uzaktaydı ve görüntüde her piksel yaklaşık 52 kilometreye karşılık geliyor.\n\nCassini görevini 15 Eylül 2017'de tamamladı. Sence Güneş Sistemi'nde bizi bekleyen başka hangi sürprizler var? Yorumlarda buluşalım!",
