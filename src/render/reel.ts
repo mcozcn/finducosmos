@@ -16,7 +16,8 @@ const LEAD = 0.5;
 const CLOSING = 3.5;
 
 export interface ReelInput { content: CarouselContent; category: Category; credit: string; image: Buffer; slidePictures?: SlidePicture[] }
-export type Motion = "pan" | "push" | "pullback";
+/** fit: a picture chosen for the slide, shown whole (panels, insets and labels must not be cut) over a blurred fill. */
+export type Motion = "pan" | "push" | "pullback" | "fit";
 export interface ReelLine { text: string; start: number; duration: number }
 export interface ReelScene { id: string; start: number; duration: number; picture: string; motion: Motion; enter: "none" | "rise" | "wipe"; heading?: string; lines: ReelLine[]; credit: string }
 export interface ReelPlan {
@@ -39,7 +40,7 @@ export function reelPlan(input: ReelInput): ReelPlan {
     if (pic?.kind === "own") {
       const picture = `slide-${i + 1}.jpg`;
       pictures[picture] = pic.image;
-      return { slide, picture, motion: "pan" as Motion, credit: pic.credit || input.credit, lines: reelLines(slide) };
+      return { slide, picture, motion: "fit" as Motion, credit: pic.credit || input.credit, lines: reelLines(slide) };
     }
     return { slide, picture: "cover.jpg", motion: (pic?.kind === "whole" ? "push" : "pullback") as Motion, credit: input.credit, lines: reelLines(slide) };
   });
@@ -97,12 +98,21 @@ const FONT_FACES = FONT_FILES.map(({ pkg, file }) => {
   return `@font-face { font-family: "${family}"; font-style: ${style}; font-weight: ${weight}; src: url("assets/fonts/${file}") format("woff2"); unicode-range: ${range}; }`;
 }).join("\n    ");
 
+/** Box a "fit" picture is shown whole in: above the heading and text, which start around y 1300. */
+const FIT_TOP = 180;
+const FIT_H = 1040;
+
 const BASE_CSS = `
     #root { position: absolute; inset: 0; background: #0b0c14; color: #fff; overflow: hidden; }
     .cerceve { position: absolute; inset: 0; overflow: hidden; }
     .foto { position: absolute; inset: 0; }
     .foto img { position: absolute; top: 50%; left: 50%; }
     .perde { position: absolute; inset: 0; background: linear-gradient(to bottom, rgba(11,12,20,0.55) 0%, rgba(11,12,20,0) 22%, rgba(11,12,20,0) 36%, rgba(11,12,20,0.88) 62%, rgba(11,12,20,0.95) 100%); }
+    .dolgu { position: absolute; inset: 0; filter: blur(40px) brightness(0.4); transform: scale(1.1); }
+    .dolgu img { position: absolute; top: 50%; left: 50%; }
+    .sigdir { position: absolute; left: 0; top: ${FIT_TOP}px; width: ${REEL_W}px; height: ${FIT_H}px; }
+    .sigdir img { display: block; width: 100%; height: 100%; object-fit: contain; }
+    .perde.alt { background: linear-gradient(to bottom, rgba(11,12,20,0) 0%, rgba(11,12,20,0) 64%, rgba(11,12,20,0.9) 71%, rgba(11,12,20,0.95) 100%); }
     .marka { position: absolute; left: 120px; top: 300px; font: 500 28px/1 "Inter Tight"; letter-spacing: 0.18em; color: rgba(255,255,255,0.9); }
     .baslik { position: absolute; left: 120px; top: 790px; width: 840px; text-align: center; font: 500 32px/1 "Inter Tight"; letter-spacing: 0.16em; text-transform: uppercase; color: #f1d7a6; }
     .satir { position: absolute; left: 120px; top: 850px; width: 840px; text-align: center; overflow: hidden; }
@@ -125,8 +135,19 @@ function fit(image: Buffer): { w: number; h: number; slack: number } {
   return { w, h, slack: Math.min(300, Math.round(((w - REEL_W) / 2) * 0.8)) };
 }
 
-function photo(id: string, picture: string, image: Buffer, duration: number): { html: string; css: string } {
+function photo(id: string, picture: string, image: Buffer, duration: number, whole = false): { html: string; css: string } {
   const { w, h } = fit(image);
+  if (whole) {
+    // The picture fits the box whole; a blurred, darkened copy fills the rest of the vertical frame.
+    return {
+      css: `\n    #${id}-dolgu-img { width: ${w}px; height: ${h}px; margin-left: -${Math.round(w / 2)}px; margin-top: -${Math.round(h / 2)}px; }`,
+      html: `    <div id="${id}-cerceve" class="cerceve clip" data-start="0" data-duration="${duration}" data-layout-allow-overflow>
+      <div class="dolgu"><img id="${id}-dolgu-img" src="assets/img/${picture}" alt="" /></div>
+      <div id="${id}-foto" class="sigdir"><img id="${id}-img" src="assets/img/${picture}" alt="" /></div>
+      <div class="perde alt"></div>
+    </div>`,
+    };
+  }
   return {
     css: `\n    #${id}-img { width: ${w}px; height: ${h}px; margin-left: -${Math.round(w / 2)}px; margin-top: -${Math.round(h / 2)}px; }`,
     html: `    <div id="${id}-cerceve" class="cerceve clip" data-start="0" data-duration="${duration}" data-layout-allow-overflow>
@@ -139,6 +160,8 @@ function photo(id: string, picture: string, image: Buffer, duration: number): { 
 function motionJs(id: string, motion: Motion, image: Buffer, duration: number): string {
   const { slack } = fit(image);
   const f = `"#${id}-foto"`;
+  // A whole picture only breathes: any pan or crop would cut its edges.
+  if (motion === "fit") return `tl.fromTo(${f}, { scale: 1 }, { scale: 1.04, duration: ${duration}, ease: "sine.inOut" }, 0);`;
   if (motion === "pan") return `tl.fromTo(${f}, { scale: 1.08, x: ${slack} }, { scale: 1, x: ${-slack}, duration: ${duration}, ease: "sine.inOut" }, 0);`;
   if (motion === "push") return `tl.fromTo(${f}, { scale: 1 }, { scale: 1.18, duration: ${duration}, ease: "sine.inOut" }, 0);`;
   // The zoom must end inside the scene (some last barely two seconds); the slow settle follows only if time is left.
@@ -212,7 +235,7 @@ function lineHeight(text: string): number {
 }
 
 function slideFile(p: ReelPlan, s: ReelScene): string {
-  const ph = photo(s.id, s.picture, p.pictures[s.picture], s.duration);
+  const ph = photo(s.id, s.picture, p.pictures[s.picture], s.duration, s.motion === "fit");
   const parts = [ph.html];
   const js = [motionJs(s.id, s.motion, p.pictures[s.picture], s.duration), enterJs(s.id, s.enter)];
   // Lines replace each other in one spot, so the scene's tallest line sets where the text starts:

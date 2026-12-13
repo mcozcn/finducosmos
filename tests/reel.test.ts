@@ -36,7 +36,7 @@ describe("reelPlan", () => {
 
   it("uses each slide's own picture, else the cover", () => {
     const p = reelPlan(input());
-    expect(p.scenes[0]).toMatchObject({ picture: "slide-1.jpg", motion: "pan", credit: "ESA", enter: "rise", heading: "Aynı ayna" });
+    expect(p.scenes[0]).toMatchObject({ picture: "slide-1.jpg", motion: "fit", credit: "ESA", enter: "rise", heading: "Aynı ayna" });
     expect(p.scenes[1]).toMatchObject({ picture: "cover.jpg", motion: "pullback", credit: "NASA", enter: "none" });
     expect(Object.keys(p.pictures).sort()).toEqual(["cover.jpg", "slide-1.jpg"]);
     const whole = reelPlan(input({ slidePictures: [{ kind: "whole" }, { kind: "whole" }] }));
@@ -156,5 +156,18 @@ describe("renderReel", () => {
     const out = await mkdtemp(join(tmpdir(), "fc-reel-"));
     dirs.push(out);
     await expect(renderReel(input(), out, vi.fn(async () => {}))).rejects.toThrow(/no video/);
+  });
+});
+
+describe("slide pictures in the Reel", () => {
+  it("shows a picture chosen for the slide whole, over a blurred fill, and never pans it", () => {
+    const p = reelPlan(input());
+    const own = p.scenes.find((s) => s.motion === "fit")!;
+    const html = reelProjectFiles(p)[`compositions/${own.id}.html`] as string;
+    expect(html).toContain(`class="sigdir"`);
+    expect(html).toContain("object-fit: contain");
+    expect(html).toContain(`class="dolgu"`);
+    expect(html).toContain("blur(40px)");
+    expect(html).not.toMatch(new RegExp(`#${own.id}-foto", \\{ scale: 1\\.08, x:`));
   });
 });
