@@ -1,0 +1,188 @@
+{
+  "date": "2026-12-13",
+  "topic": {
+    "category": "solar_system",
+    "titleTr": "Io: 400'den Fazla Aktif Yanardağıyla Güneş Sistemi'nin En Ateşli Uydusu",
+    "searchQueryEn": "Io volcano Jupiter moon",
+    "useApod": false,
+    "newsUrl": null
+  },
+  "source": {
+    "text": "Based on new evidence from Jupiter moon Europa, astronomers hypothesize that chloride salts bubble up from its global liquid ocean and reach the frozen surface where they are bombarded with sulfur from volcanoes on Jupiter innermost large moon, Io.",
+    "sourceUrl": "https://images.nasa.gov/details/PIA16826",
+    "credit": "NASA/JPL-Caltech"
+  },
+  "content": {
+    "title": "Io'nun yanardağları başka bir uydunun yüzeyini nasıl *vuruyor*?",
+    "slides": [
+      {
+        "heading": "Ateşli komşu",
+        "body": "Io, Jüpiter'in en içteki büyük uydusu ve yanardağlarıyla biliniyor. Siz de yanardağların etkisi kendi yüzeyinde kalır diye düşünürsünüz. Kalmıyor olabilir.",
+        "imageQueriesEn": [
+          "Io volcano Jupiter moon",
+          "Io volcanic eruption Galileo",
+          "Jupiter moons"
+        ],
+        "reel": [
+          "Io, Jüpiter'in en içteki büyük uydusu",
+          "Yanardağlarıyla biliniyor",
+          "Ama etkisi kendi yüzeyinde *kalmıyor* olabilir"
+        ]
+      },
+      {
+        "heading": "Europa'da buluşma",
+        "body": "Yeni kanıtlara göre Europa'nın küresel sıvı okyanusundan klorür tuzları yükselip donmuş yüzeye çıkıyor. Orada Io'nun yanardağlarından gelen kükürtle bombalanıyor.",
+        "imageQueriesEn": [
+          "Europa surface ice",
+          "Europa ocean salt",
+          "Europa Jupiter moon"
+        ],
+        "reel": [
+          "Europa'nın okyanusundan tuzlar yükseliyor",
+          "Donmuş yüzeye çıkıyorlar",
+          "Orada Io'dan gelen *kükürtle* bombalanıyorlar"
+        ]
+      },
+      {
+        "heading": "Asıl mesele",
+        "body": "Yani Europa'nın yüzeyi iki kaynağın buluştuğu yer olabilir: altındaki okyanustan gelen tuz ve komşu Io'nun yanardağlarından gelen kükürt.",
+        "imageQueriesEn": [
+          "Europa surface close up",
+          "Io and Europa",
+          "Jupiter system moons"
+        ],
+        "reel": [
+          "Europa'nın yüzeyinde iki kaynak buluşuyor",
+          "Altındaki okyanustan *tuz*",
+          "Komşu Io'nun yanardağlarından kükürt"
+        ]
+      }
+    ],
+    "caption": "Bir uydunun yanardağları, komşu uydunun yüzeyini değiştiriyor olabilir.\n\nBu, gökbilimcilerin Europa'dan gelen yeni kanıtlara dayanarak öne sürdüğü bir hipotez. Fikre göre Europa'nın buz kabuğunun altında küresel bir sıvı okyanus var ve bu okyanustan klorür tuzları kabarcıklar halinde yükselip donmuş yüzeye ulaşıyor. Yüzeye çıkan bu tuzlar, Jüpiter'in en içteki büyük uydusu Io'nun yanardağlarından gelen kükürtle bombalanıyor.\n\nİşin ilginç yanı şu: Europa'nın yüzeyine baktığımızda yalnızca o uydunun kendisini görmüyoruz. Altındaki gizli okyanusun ve komşusu Io'nun izlerini de görüyor olabiliriz.\n\nSizce Europa'nın yüzeyinde okyanustan gelen izleri incelemek mi daha heyecan verici, yoksa Io'dan gelen volkanik izleri mi?",
+    "hashtags": [
+      "Io",
+      "Europa",
+      "Jupiter",
+      "Jüpiter",
+      "uzay",
+      "astronomi",
+      "gökbilim",
+      "yanardağ",
+      "space",
+      "astronomy",
+      "NASA",
+      "moons"
+    ]
+  },
+  "verification": {
+    "supported": true,
+    "unsupported": [],
+    "attempts": 1
+  },
+  "slidePictures": [
+    {
+      "pick": "PIA00703",
+      "reason": "Galileo color image of active volcanic plumes erupting on Io, showing its volcanoes.",
+      "sourceUrl": "https://images.nasa.gov/details/PIA00703",
+      "credit": "NASA/JPL",
+      "searches": [
+        "Io volcano Jupiter moon",
+        "Io volcanic eruption Galileo",
+        "Jupiter moons"
+      ],
+      "offered": [
+        "PIA02509",
+        "PIA02560",
+        "PIA02515",
+        "PIA02521",
+        "PIA02595",
+        "PIA02514",
+        "PIA03535",
+        "PIA00703",
+        "PIA19655",
+        "PIA01073",
+        "PIA01600",
+        "PIA01400",
+        "PIA09352",
+        "PIA09238",
+        "PIA01368",
+        "PIA02881",
+        "PIA09256",
+        "PIA25694"
+      ]
+    },
+    {
+      "pick": "PIA02529",
+      "reason": "Galileo composite mapping non-ice materials (salts or sulfuric acid) on Europa's surface, which is the slide's salt-and-sulfur claim.",
+      "sourceUrl": "https://images.nasa.gov/details/PIA02529",
+      "credit": "NASA/JPL",
+      "searches": [
+        "Europa surface ice",
+        "Europa ocean salt",
+        "Europa Jupiter moon"
+      ],
+      "offered": [
+        "PIA10131",
+        "PIA24028",
+        "PIA00325",
+        "PIA25330",
+        "PIA02529",
+        "PIA26446",
+        "PIA24781",
+        "PIA25694",
+        "europa02-photoa-plumes1042x1042-160919",
+        "PIA17042",
+        "PIA26436",
+        "A79-7021",
+        "PIA26443"
+      ]
+    },
+    {
+      "pick": "cover-whole",
+      "reason": "reviewer rejected the picture",
+      "replaced": "PIA25014",
+      "searches": [
+        "Europa surface close up",
+        "Io and Europa",
+        "Jupiter system moons",
+        "Europa ocean salt surface",
+        "Io volcano sulfur plume",
+        "Europa subsurface ocean artist concept"
+      ],
+      "offered": [
+        "PIA00592",
+        "PIA00599",
+        "PIA26446",
+        "PIA25499",
+        "PIA24323",
+        "PIA23872",
+        "PIA00144",
+        "PIA10103",
+        "PIA00601",
+        "PIA25014",
+        "PIA01299",
+        "PIA01082",
+        "PIA10100",
+        "PIA02973",
+        "PIA02862",
+        "PIA18005",
+        "PIA15259",
+        "PIA00600",
+        "PIA24781",
+        "PIA26068",
+        "PIA26461"
+      ]
+    }
+  ],
+  "review": {
+    "problems": [
+      {
+        "card": 4,
+        "detail": "Görselin üst kenarında Io uydusu yarısından kesilmiş, sadece alt yarısı görünüyor."
+      }
+    ],
+    "coverPictureBad": false,
+    "badPictureCards": []
+  },
+  "caption": "Bir uydunun yanardağları, komşu uydunun yüzeyini değiştiriyor olabilir.\n\nBu, gökbilimcilerin Europa'dan gelen yeni kanıtlara dayanarak öne sürdüğü bir hipotez. Fikre göre Europa'nın buz kabuğunun altında küresel bir sıvı okyanus var ve bu okyanustan klorür tuzları kabarcıklar halinde yükselip donmuş yüzeye ulaşıyor. Yüzeye çıkan bu tuzlar, Jüpiter'in en içteki büyük uydusu Io'nun yanardağlarından gelen kükürtle bombalanıyor.\n\nİşin ilginç yanı şu: Europa'nın yüzeyine baktığımızda yalnızca o uydunun kendisini görmüyoruz. Altındaki gizli okyanusun ve komşusu Io'nun izlerini de görüyor olabiliriz.\n\nSizce Europa'nın yüzeyinde okyanustan gelen izleri incelemek mi daha heyecan verici, yoksa Io'dan gelen volkanik izleri mi?\n📷 NASA/JPL-Caltech · NASA/JPL\nKaynak: https://images.nasa.gov/details/PIA16826\nKaydet & takip et → @finducosmos\n\n#uzay #astronomi #space #nasa #evren #Io #Europa #Jupiter #Jüpiter #gökbilim #yanardağ #astronomy #moons"
+}
