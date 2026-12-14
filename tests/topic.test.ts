@@ -39,6 +39,8 @@ describe("pickTopic", () => {
     expect(user).toContain("- Soluk Mavi Nokta");
     expect(system).toContain("English-language Instagram page about space and astronomy");
     expect(system).toContain("Write title in natural English.");
+    expect(system).toContain("may contain Turkish titles");
+    expect(system).toContain("in any language, counts as a repeat");
   });
 
   it("rejects useApod when there is no image APOD today", async () => {

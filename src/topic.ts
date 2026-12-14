@@ -5,6 +5,7 @@ import { CATEGORIES, type Category, type NewsItem, type TopicChoice } from "./ty
 const SYSTEM = `You choose one topic per day for an English-language Instagram page about space and astronomy.
 Audience: curious general public. Topics must be things NASA has published images and descriptions about.
 Prefer surprising, concrete, visual topics. Write title in natural English.
+The recent titles list may contain Turkish titles (older posts); a topic about the same object or event as any of them, in any language, counts as a repeat.
 Recent NASA news: if the list holds a story that is genuinely interesting and visual for this audience (a new image, a discovery, a launch or landing, a record), choose it and set newsUrl to its link; the topic is then that story.
 Never choose contracts, vendor selections, seminars, event announcements, puzzles, staff news or policy news without a picture.
 If no news item qualifies, set newsUrl to null and choose a timeless topic.`;
