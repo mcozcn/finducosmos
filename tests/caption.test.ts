@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest";
-import { buildCaption, CORE_HASHTAGS } from "../src/caption.js";
+import { buildCaption, CORE_HASHTAGS, youtubeDescription, youtubeTitle } from "../src/caption.js";
 import type { ReelContent } from "../src/types.js";
 
 const base: ReelContent = { title: "t", subject: "s", scenes: [], caption: "Body text.", hashtags: ["#Saturn", "space", "rings"] };
@@ -55,5 +55,28 @@ describe("buildCaption hashtag budget", () => {
     const c = buildCaption({ ...base, caption: body }, { credit: "NASA", sourceUrl: "u" });
     expect(count(c)).toBe(5);
     expect(c.endsWith("@finducosmos")).toBe(true);
+  });
+});
+
+describe("YouTube Shorts text", () => {
+  it("uses the plain Reel title, cut to YouTube's 100 characters", () => {
+    expect(youtubeTitle({ ...base, title: "A *black* hole" })).toBe("A black hole");
+    const t = youtubeTitle({ ...base, title: "x".repeat(150) });
+    expect(t).toHaveLength(100);
+    expect(t.endsWith("…")).toBe(true);
+  });
+
+  it("swaps the Instagram follow line for a subscribe line and adds #Shorts to the tags", () => {
+    const caption = buildCaption(base, { credit: "NASA", sourceUrl: "u" });
+    const d = youtubeDescription(caption);
+    expect(d).not.toContain("@finducosmos");
+    expect(d).toContain("Subscribe for a new piece of the universe every day");
+    expect(d).toContain("📷 NASA");
+    expect(d.endsWith("#Saturn #rings #space #nasa #Shorts")).toBe(true);
+  });
+
+  it("adds a #Shorts line when the caption has no tag line", () => {
+    const d = youtubeDescription("Body.\n📷 NASA\nSource: u\nFollow for a new piece of the universe every day → @finducosmos");
+    expect(d.endsWith("Subscribe for a new piece of the universe every day\n\n#Shorts")).toBe(true);
   });
 });

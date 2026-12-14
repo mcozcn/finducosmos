@@ -233,7 +233,7 @@ describe("runDailyPipeline topic retries", () => {
 });
 
 describe("issueBody", () => {
-  it("shows the plain title, the review, how to post, the Reel link, the caption and the source, in that order", () => {
+  it("shows the plain title, the review, how to post, the Reel link, the caption, the Shorts text and the source, in that order", () => {
     const body = issueBody({
       content: { title: "A *black* hole", subject: "Sgr A*", scenes: [], caption: "c", hashtags: [] },
       topic: { category: "black_holes", title: "t", searchQueryEn: "q", useApod: false },
@@ -245,7 +245,7 @@ describe("issueBody", () => {
     expect(body).toContain("son kare kapanış");
     const order = ["Kare 1 kapak", "Kare 2: Metin taşıyor", "### Nasıl paylaşılır", "1. Aşağıdaki linkten videoyu telefona indir.",
       "2. Instagram → + → Reel → videoyu seç.", "3. İstersen müzik ekle.", "4. Caption'ı kopyalayıp yapıştır → Paylaş.",
-      "5. Paylaştıktan sonra bu issue'yu kapat.", "### Reel", "[🎬 Reel videosunu indir](https://x/r.mp4)", "### Caption", "Kaynak: https://s"];
+      "5. Paylaştıktan sonra bu issue'yu kapat.", "### Reel", "[🎬 Reel videosunu indir](https://x/r.mp4)", "### Caption", "### YouTube Shorts", "Başlık:", "```text\nA black hole\n```", "Açıklama:", "#Shorts", "Kaynak: https://s"];
     const at = order.map((t) => body.indexOf(t));
     expect(at.every((i) => i >= 0)).toBe(true);
     expect([...at].sort((x, y) => x - y)).toEqual(at);

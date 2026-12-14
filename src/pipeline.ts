@@ -1,6 +1,6 @@
 import { mkdir, writeFile } from "node:fs/promises";
 import { join } from "node:path";
-import { buildCaption } from "./caption.js";
+import { buildCaption, youtubeDescription, youtubeTitle } from "./caption.js";
 import type { AskJson } from "./claude.js";
 import { todayIstanbul } from "./config.js";
 import { isPublished, lastCategory, loadHistory, recentNewsUrls, recentTitles, saveHistory } from "./history.js";
@@ -236,6 +236,22 @@ export function issueBody(p: { content: ReelContent; topic: TopicChoice; caption
     "",
     "```text",
     p.caption,
+    "```",
+    "",
+    "### YouTube Shorts",
+    "",
+    "İstersen aynı videoyu YouTube → + → Short yükle ile paylaş; müziği YouTube'un kendi kütüphanesinden ekleyebilirsin.",
+    "",
+    "Başlık:",
+    "",
+    "```text",
+    youtubeTitle(p.content),
+    "```",
+    "",
+    "Açıklama:",
+    "",
+    "```text",
+    youtubeDescription(p.caption),
     "```",
     "",
     `Kaynak: ${p.sourceUrl}`,
