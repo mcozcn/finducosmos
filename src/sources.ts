@@ -217,7 +217,7 @@ export async function findSource(
     .filter((it) => stripHtml(it.description).length >= MIN_TEXT)
     .filter((it) => !excluded.has(`https://images.nasa.gov/details/${it.nasaId}`))
     .filter((it) => {
-      if (!hasThirdPartyRights(it.description)) return true;
+      if (!hasThirdPartyRights(`${it.description} ${it.credit ?? ""}`)) return true;
       console.warn(`NASA ${it.nasaId}: licensed or copyrighted by a third party; skipping`);
       return false;
     })
@@ -279,7 +279,7 @@ export interface PictureCandidate {
 /** Public-domain NASA library items for a picture search; nothing is downloaded yet. */
 export async function searchPictures(query: string, nasa: NasaClient, limit: number): Promise<PictureCandidate[]> {
   return (await nasa.search(query))
-    .filter((it) => it.description && !hasThirdPartyRights(it.description))
+    .filter((it) => it.description && !hasThirdPartyRights(`${it.description} ${it.credit ?? ""}`))
     .slice(0, limit)
     .map((it) => ({
       id: it.nasaId,

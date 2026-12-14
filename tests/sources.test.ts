@@ -1,6 +1,6 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from "vitest";
 import { readFileSync } from "node:fs";
-import { cleanCredit, findSource, hasThirdPartyRights, imageCandidates, newsFigures, newsText, stripHtml } from "../src/sources.js";
+import { cleanCredit, findSource, hasThirdPartyRights, imageCandidates, newsFigures, newsText, searchPictures, stripHtml } from "../src/sources.js";
 import { parseFeed } from "../src/news.js";
 import { createNasaClient, type Apod, type NasaClient } from "../src/nasa.js";
 import type { TopicChoice } from "../src/types.js";
@@ -192,6 +192,20 @@ describe("third-party rights", () => {
     const s = await findSource(topic(), { nasa, apod: null, sizeOf });
     expect(s?.sourceUrl).toBe("https://images.nasa.gov/details/PD");
     expect(nasa.assetUrls).not.toHaveBeenCalledWith("https://x/CC.json");
+  });
+
+  it("also reads the credit field, where processed images carry their licence", async () => {
+    const longDesc = "Jupiter's Great Red Spot is a storm larger than Earth. ".repeat(5);
+    const ccCredit = "Enhanced Image by Gerald Eichstädt and Sean Doran (CC BY-NC-SA) based on images provided Courtesy of NASA/JPL-Caltech/SwRI/MSSS";
+    const items = [
+      { nasaId: "CC", title: "cc", description: longDesc, credit: ccCredit, center: "JPL", assetManifestUrl: "https://x/CC.json" },
+      { nasaId: "PD", title: "pd", description: longDesc, center: "JPL", assetManifestUrl: "https://x/PD.json" },
+    ];
+    const nasa = fakeNasa({ search: vi.fn(async () => items), assetUrls: vi.fn(async (m: string) => [m.replace(".json", "~large.jpg")]) });
+    const s = await findSource(topic(), { nasa, apod: null, sizeOf });
+    expect(s?.sourceUrl).toBe("https://images.nasa.gov/details/PD");
+    const pics = await searchPictures("jupiter", nasa, 5);
+    expect(pics.map((p) => p.id)).toEqual(["PD"]);
   });
 });
 
