@@ -57,6 +57,7 @@ export function shapeProblems(c: ReelContent): ShapeProblem[] {
     for (const l of s.lines) {
       if (visibleLength(l) > MAX_LINE_CHARS) fatal(`Scene ${i + 1} line exceeds ${MAX_LINE_CHARS} characters (${visibleLength(l)}): ${l}`);
     }
+    if (!s.label.trim()) fatal(`Scene ${i + 1} label is empty`);
     const emphasised = s.lines.reduce((n, l) => n + emphasisCount(l), 0);
     if (emphasised > 1) fatal(`Scene ${i + 1} may have at most one *word*, got ${emphasised}`);
   }

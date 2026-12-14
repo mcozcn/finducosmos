@@ -25,6 +25,8 @@ const deps: PipelineDeps = {
   now: new Date(),
   root: process.cwd(),
   dryRun,
+  // EXCLUDE_TOPICS="title one | title two" (dry runs): topics the picker must avoid, to make several sample Reels.
+  excludeTopics: (process.env.EXCLUDE_TOPICS ?? "").split("|").map((t) => t.trim()).filter(Boolean),
 };
 // REDO_DATE=YYYY-MM-DD re-illustrates an already prepared day instead of making a new one.
 const redo = process.env.REDO_DATE?.trim();

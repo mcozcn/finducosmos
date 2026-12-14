@@ -7,11 +7,15 @@ on:
   workflow_dispatch:
     inputs:
       dry_run:
-        description: "Render only, do not publish"
+        description: "Render only, do not upload or open an issue"
         type: boolean
         default: true
       redo_date:
-        description: "Optional YYYY-MM-DD: re-pick pictures and re-render that day's cards (same text), update its issue"
+        description: "Optional YYYY-MM-DD: re-pick pictures and re-render that day's Reel (same text), update its issue"
+        type: string
+        default: ""
+      exclude_topics:
+        description: "Optional, dry runs: topic titles to avoid, separated by |"
         type: string
         default: ""
 permissions:
@@ -33,15 +37,12 @@ jobs:
           node-version-file: .nvmrc
           cache: npm
       - run: npm ci
-      - run: npx playwright install --with-deps chromium
       # The Reel is rendered by the hyperframes CLI, which needs FFmpeg (it downloads its own Chrome).
-      # Reel-only; a failure here becomes a warning in the issue.
+      # Required: the Reel is the day's only product.
       - run: sudo apt-get update && sudo apt-get install -y ffmpeg
-        continue-on-error: true
       # Pre-fetch the Chrome the Reel render uses, so the first render does not spend its 120 s timeout on the download.
-      # Reel-only; a failure here becomes a warning in the issue.
+      # Required: the Reel is the day's only product.
       - run: npx hyperframes browser ensure
-        continue-on-error: true
         env:
           HYPERFRAMES_NO_TELEMETRY: "1"
           DO_NOT_TRACK: "1"
@@ -54,17 +55,14 @@ jobs:
       - run: npm run post
         env:
           DRY_RUN: ${{ github.event_name == 'workflow_dispatch' && inputs.dry_run || 'false' }}
-          # manual (default): open a GitHub issue to post by hand; instagram: post automatically.
-          PUBLISH_MODE: ${{ vars.PUBLISH_MODE || 'manual' }}
           REDO_DATE: ${{ github.event_name == 'workflow_dispatch' && inputs.redo_date || '' }}
+          EXCLUDE_TOPICS: ${{ github.event_name == 'workflow_dispatch' && inputs.exclude_topics || '' }}
           GITHUB_TOKEN: ${{ github.token }}
           CLAUDE_CODE_OAUTH_TOKEN: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
           NASA_API_KEY: ${{ secrets.NASA_API_KEY }}
-          IG_USER_ID: ${{ secrets.IG_USER_ID }}
-          IG_ACCESS_TOKEN: ${{ secrets.IG_ACCESS_TOKEN }}
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: carousel-${{ github.run_id }}
+          name: reel-${{ github.run_id }}
           path: posts/
           if-no-files-found: ignore

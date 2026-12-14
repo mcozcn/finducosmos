@@ -61,6 +61,7 @@ describe("writeReel", () => {
     ["a scene with four lines", withScene(1, { lines: ["a", "b", "c", "d"] }), "1-3 lines"],
     ["a line over 50 characters", withScene(1, { lines: ["x".repeat(51)] }), "exceeds 50 characters"],
     ["two emphasised words in a scene", withScene(0, { lines: ["The *rings*", "are *ice*"] }), "at most one *word*"],
+    ["an empty scene label", withScene(0, { label: "  " }), "Scene 1 label is empty"],
     ["a title without an emphasised word", { ...good, title: "Saturn's rings are vanishing" }, "exactly one *word*"],
     ["a title with two emphasised words", { ...good, title: "Saturn's *rings* are *vanishing*" }, "exactly one *word*"],
     ["a title over 60 characters", { ...good, title: `A *very* ${"long ".repeat(12)}title` }, "Title exceeds 60 characters"],

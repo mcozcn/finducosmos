@@ -172,6 +172,21 @@ describe("runDailyPipeline topic retries", () => {
     expect(JSON.parse(await readFile(join(d.root, "history.json"), "utf8")).at(-1).title).toBe("Saturn 2");
   });
 
+  it("starts the first topic request with the excluded titles, and also skips news items of that title", async () => {
+    const article = {
+      title: "NASA Roman Reveals Milky Way Heart", link: "https://science.nasa.gov/roman/mw/",
+      published: new Date("2026-11-20T15:00:00Z"), categories: [], summary: "s", html: "<p>x</p>",
+    };
+    const d = await deps({ excludeTopics: ["Saturn's rings", "Mars"], news: vi.fn(async () => [article]) } as any);
+    await runDailyPipeline(d);
+    const first = topicCalls(d)[0];
+    expect(first.user).toContain("Saturn's rings");
+    expect(first.user).toContain("Mars");
+    const d2 = await deps({ excludeTopics: [article.title], news: vi.fn(async () => [article]) } as any);
+    await runDailyPipeline(d2);
+    expect(topicCalls(d2)[0].user).not.toContain(article.link);
+  });
+
   it("gives up after 3 rule-breaking topics and lists why", async () => {
     const d = await deps();
     await writeFile(join(d.root, "history.json"), JSON.stringify([{ date: "2026-11-20", category: "solar_system", title: "x", status: "published", mediaId: "M0" }]));

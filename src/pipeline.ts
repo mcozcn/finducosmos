@@ -34,6 +34,8 @@ export interface PipelineDeps {
   now: Date;
   root: string; // repo root on disk
   dryRun: boolean;
+  /** Topic titles the picker must avoid (dry-run helper for making several sample Reels). */
+  excludeTopics?: string[];
 }
 
 const MAX_TOPIC_TRIES = 3;
@@ -52,7 +54,9 @@ export async function runDailyPipeline(d: PipelineDeps): Promise<{ status: "skip
     console.warn(`NASA news unavailable: ${(err as Error).message}`);
     return [];
   })).filter((n) => !postedNews.includes(n.link)); // a story is posted once
-  const triedNews: string[] = []; // a news item whose post failed is not offered again today
+  const excluded = d.excludeTopics ?? [];
+  // A news item whose post failed is not offered again today; neither is one whose title was excluded by hand.
+  const triedNews: string[] = news.filter((n) => excluded.includes(n.title)).map((n) => n.link);
 
   const relDir = `posts/${date}`;
   const outDir = join(d.root, relDir);
@@ -61,7 +65,7 @@ export async function runDailyPipeline(d: PipelineDeps): Promise<{ status: "skip
   type Attempt = { topic: TopicChoice; source: SourceMaterial; made: Awaited<ReturnType<typeof makeReel>> };
   let chosen: Attempt | null = null;
   let fallback: Attempt | null = null; // best effort when every topic's picture is flawed
-  const tried: string[] = [];
+  const tried: string[] = [...excluded];
   const failures: string[] = [];
   for (let i = 0; i < MAX_TOPIC_TRIES && !chosen; i++) {
     let pick: TopicChoice;
