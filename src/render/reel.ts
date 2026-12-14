@@ -103,7 +103,7 @@ const BASE_CSS = `
     .cerceve { position: absolute; inset: 0; overflow: hidden; }
     .foto { position: absolute; inset: 0; }
     .foto img { position: absolute; top: 50%; left: 50%; }
-    .perde { position: absolute; inset: 0; background: linear-gradient(to bottom, rgba(6,7,11,0) 0%, rgba(6,7,11,0) 62%, rgba(6,7,11,0.9) 74%, rgba(6,7,11,0.9) 100%); }
+    .perde { position: absolute; inset: 0; background: linear-gradient(to bottom, rgba(6,7,11,0) 0%, rgba(6,7,11,0) 50%, rgba(6,7,11,0.12) 56%, rgba(6,7,11,0.35) 62%, rgba(6,7,11,0.7) 72%, rgba(6,7,11,0.9) 82%, rgba(6,7,11,0.95) 100%); }
     .dolgu { position: absolute; inset: 0; filter: blur(40px) brightness(0.4); transform: scale(1.1); }
     .dolgu img { position: absolute; top: 50%; left: 50%; }
     .sigdir { position: absolute; left: 0; top: ${FIT_TOP}px; width: ${REEL_W}px; height: ${FIT_H}px; }
