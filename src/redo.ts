@@ -4,21 +4,23 @@ import { buildCaption } from "./caption.js";
 import { loadHistory } from "./history.js";
 import { illustrate, issueBody, slideCredits, type PipelineDeps } from "./pipeline.js";
 import { uploadReel } from "./reel-step.js";
-import { downloadPicture } from "./sources.js";
+import type { SourceMaterial } from "./types.js";
 
 /**
  * Re-illustrates an already prepared day with the current pipeline: same text, new scene pictures, Reel and review.
+ * Only days in the Reel format (with scenes) can be redone. A news article's other pictures are not restored:
+ * the scenes pick again from the NASA Image Library.
  * In a live run it uploads the new Reel, commits the day's content and points the day's issue at them.
  */
 export async function redoDay(d: PipelineDeps, date: string): Promise<{ status: "dry_run" | "redone"; date: string; files: string[]; issueUrl?: string }> {
   const relDir = `posts/${date}`;
   const outDir = join(d.root, relDir);
   const saved = JSON.parse(await readFile(join(outDir, "content.json"), "utf8"));
-  const id = /images\.nasa\.gov\/details\/([^/?#]+)/.exec(saved.source.sourceUrl)?.[1];
-  if (!id) throw new Error(`Redo supports NASA Image Library posts only, not ${saved.source.sourceUrl}`);
-  const image = await downloadPicture(id, `https://images-assets.nasa.gov/image/${id}/collection.json`, d.nasa, d.sizeOf);
-  if (!image) throw new Error(`Could not download the picture of ${id}`);
-  const source = { text: saved.source.text, sourceUrl: saved.source.sourceUrl, credit: saved.source.credit, image };
+  if (!Array.isArray(saved.content?.scenes)) throw new Error(`${date}: eski carousel biçimi, redo desteklenmiyor`);
+  const imageUrl: string | undefined = saved.source?.imageUrl;
+  if (!imageUrl) throw new Error(`${date}: content.json has no source.imageUrl to download the cover picture from`);
+  const image = await d.nasa.download(imageUrl);
+  const source: SourceMaterial = { text: saved.source.text, sourceUrl: saved.source.sourceUrl, credit: saved.source.credit, image, imageUrl };
 
   const { video, review, pictures } = await illustrate(d, saved.topic, source, saved.content, outDir);
   const caption = buildCaption(saved.content, { credit: slideCredits(source, pictures), sourceUrl: source.sourceUrl });

@@ -24,7 +24,7 @@ function fakeNasa(over: Partial<NasaClient> = {}): NasaClient {
 }
 
 const topic = (o: Partial<TopicChoice> = {}): TopicChoice =>
-  ({ category: "solar_system", titleTr: "Satürn", searchQueryEn: "saturn rings", useApod: false, ...o });
+  ({ category: "solar_system", title: "Saturn", searchQueryEn: "saturn rings", useApod: false, ...o });
 
 beforeEach(() => { vi.spyOn(console, "warn").mockImplementation(() => {}); });
 afterEach(() => { vi.restoreAllMocks(); });
@@ -58,6 +58,14 @@ describe("findSource", () => {
     expect(s?.credit).toBe("© Jane Astro");
     expect(s?.sourceUrl).toBe("https://apod.nasa.gov/apod/ap261120.html");
     expect(nasa.download).toHaveBeenCalledWith(apod.hdurl);
+    expect(s?.imageUrl).toBe(apod.hdurl);
+  });
+
+  it("falls back to the APOD url when there is no hdurl", async () => {
+    const nasa = fakeNasa();
+    const s = await findSource(topic({ useApod: true, category: "apod" }), { nasa, apod: { ...apod, hdurl: undefined }, sizeOf });
+    expect(s?.imageUrl).toBe(apod.url);
+    expect(nasa.download).toHaveBeenCalledWith(apod.url);
   });
 
   it("skips results whose description is under 200 chars and takes ~large when it is big enough", async () => {
@@ -69,6 +77,7 @@ describe("findSource", () => {
     expect(nasa.download).toHaveBeenCalledTimes(1);
     expect(nasa.download).toHaveBeenCalledWith("https://x/a~large.jpg");
     expect(s?.image).toBe(bigJpeg);
+    expect(s?.imageUrl).toBe("https://x/a~large.jpg");
   });
 
   it("falls back to ~orig when ~large is too small", async () => {
@@ -77,6 +86,7 @@ describe("findSource", () => {
     const s = await findSource(topic(), { nasa, apod: null, sizeOf });
     expect(download.mock.calls.map((c) => c[0])).toEqual(["https://x/a~large.jpg", "https://x/a~orig.jpg"]);
     expect(s?.image).toBe(bigJpeg);
+    expect(s?.imageUrl).toBe("https://x/a~orig.jpg"); // the URL that succeeded
   });
 
   it("warns about each skipped candidate", async () => {
@@ -330,7 +340,7 @@ describe("newsText", () => {
 });
 
 describe("findSource for a news topic", () => {
-  const newsTopic = topic({ category: "black_holes", titleTr: "Rekor kara delik çifti", newsUrl: newsArticle.link });
+  const newsTopic = topic({ category: "black_holes", title: "Record black hole pair", newsUrl: newsArticle.link });
   const imgs: Record<string, Buffer> = { [PAIR]: bigJpeg, [XRAY]: Buffer.from("xray") };
   const sizes = (b: Buffer) => (b === bigJpeg ? { width: 2000, height: 1500 } : { width: 900, height: 640 });
   const newsNasa = () => fakeNasa({ download: vi.fn(async (u: string) => imgs[u] ?? smallJpeg) });
@@ -342,6 +352,7 @@ describe("findSource for a news topic", () => {
     expect(s!.sourceUrl).toBe(newsArticle.link);
     expect(s!.text).toContain("570 light-years apart");
     expect(s!.image).toBe(bigJpeg);
+    expect(s!.imageUrl).toBe(PAIR);
     expect(s!.credit).toBe(PAIR_CREDIT);
     expect(s!.extraPictures!.map((p) => [p.id, p.url, p.credit])).toEqual([["NEWS-2", XRAY, XRAY_CREDIT]]);
     expect(s!.extraPictures![0].description).toMatch(/^Chandra data \(purple\)/); // no caption text: the alt text

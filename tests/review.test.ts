@@ -7,9 +7,9 @@ describe("reviewFrames", () => {
     const ask = vi.fn(async (_a: any) => ({ problems: [], coverPictureBad: false, badPictureScenes: [] }));
     const dir = join("posts", "2026-12-05", "frames");
     const frames = [
-      { time: 1, what: "cover" as const, text: "Başlık", file: join(dir, "frame-1.jpg") },
-      { time: 4.6, what: "scene" as const, scene: 1, text: "Altıgen bir akım", file: join(dir, "frame-2.jpg") },
-      { time: 7.8, what: "scene" as const, scene: 2, text: "İkinci satır", file: join(dir, "frame-3.jpg") },
+      { time: 1, what: "cover" as const, text: "Title", file: join(dir, "frame-1.jpg") },
+      { time: 4.6, what: "scene" as const, scene: 1, text: "A six-sided jet stream", file: join(dir, "frame-2.jpg") },
+      { time: 7.8, what: "scene" as const, scene: 2, text: "The second line", file: join(dir, "frame-3.jpg") },
       { time: 10.3, what: "closing" as const, text: "closing card", file: join(dir, "frame-4.jpg") },
     ];
     await reviewFrames({ askJson: ask as any, frames });
@@ -19,8 +19,8 @@ describe("reviewFrames", () => {
     const lines = a.user.split("\n").slice(1);
     expect(lines).toEqual([
       `1. ${frames[0].file} (cover)`,
-      `2. ${frames[1].file} (scene 1: Altıgen bir akım)`,
-      `3. ${frames[2].file} (scene 2: İkinci satır)`,
+      `2. ${frames[1].file} (scene 1: A six-sided jet stream)`,
+      `3. ${frames[2].file} (scene 2: The second line)`,
       `4. ${frames[3].file} (closing card)`,
     ]);
     expect(a.system).toContain("vertical");
@@ -30,6 +30,7 @@ describe("reviewFrames", () => {
     expect(a.system).toContain("collage");
     expect(a.system).toContain("same picture area");
     expect(a.system).toContain("credit");
+    expect(a.system).toContain("The on-screen text is in English.");
     expect(a.system).toContain("Write each problem in Turkish");
     expect(a.system).not.toContain("ş ğ ı");
   });

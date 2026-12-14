@@ -1,4 +1,4 @@
-/** What each Reel scene shows: another NASA picture chosen for the slide, the cover whole, or a detail of it. */
+/** What each Reel scene shows: another NASA picture chosen for the scene, the cover whole, or a detail of it. */
 export type SlidePicture = { kind: "own"; image: Buffer; credit: string } | { kind: "whole" } | { kind: "detail" };
 
 export function escapeHtml(s: string): string {

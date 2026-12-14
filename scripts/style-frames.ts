@@ -37,15 +37,15 @@ async function main(): Promise<void> {
   const input: ReelInput = {
     content: {
       title: "The star that *Chinese* astronomers saw in daylight",
-      slides: [
-        { heading: "A guest star", body: "b", reel: ["In 1054 a new star appeared in Taurus", "It blazed in the sky for 23 days"] },
-        { heading: "Seen by day", body: "b", reel: ["Visible even at *noon*", "Brighter than every star in the night sky"] },
-        { heading: "Still growing", body: "b", reel: ["What it left behind is still expanding", "About 1,500 kilometres every second"] },
+      subject: "Crab Nebula · M1",
+      scenes: [
+        { label: "A guest star", lines: ["In 1054 a new star appeared in Taurus", "It blazed in the sky for 23 days"] },
+        { label: "Seen by day", lines: ["Visible even at *noon*", "Brighter than every star in the night sky"] },
+        { label: "Still growing", lines: ["What it left behind is still expanding", "About 1,500 kilometres every second"] },
       ],
       caption: "c",
       hashtags: [],
     },
-    subject: "Crab Nebula · M1",
     category: "stars_galaxies",
     credit: "NASA, ESA, J. Hester (ASU)",
     image: await download(),

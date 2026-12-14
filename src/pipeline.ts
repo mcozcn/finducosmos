@@ -14,8 +14,8 @@ import { reelFrameTimes, reelPlan, type ReelInput, type renderReel } from "./ren
 import { reviewFrames, type Review } from "./review.js";
 import { findSource } from "./sources.js";
 import { pickTopic, TopicRuleError } from "./topic.js";
-import { CATEGORY_LABEL_TR, type CarouselContent, type NewsItem, type SourceMaterial, type TopicChoice } from "./types.js";
-import { writeVerifiedCarousel, WriteError } from "./write.js";
+import { CATEGORY_LABEL_TR, type NewsItem, type ReelContent, type SourceMaterial, type TopicChoice } from "./types.js";
+import { writeVerifiedReel, WriteError } from "./write.js";
 
 export interface PipelineDeps {
   askJson: AskJson;
@@ -74,12 +74,12 @@ export async function runDailyPipeline(d: PipelineDeps): Promise<{ status: "skip
     } catch (err) {
       if (!(err instanceof TopicRuleError)) throw err;
       console.warn(`Topic ${i + 1} rejected: ${err.message}`);
-      tried.push(err.topic.titleTr);
+      tried.push(err.topic.title);
       if (err.topic.newsUrl) triedNews.push(err.topic.newsUrl);
-      failures.push(`${err.topic.titleTr} (${err.message})`);
+      failures.push(`${err.topic.title} (${err.message})`);
       continue;
     }
-    tried.push(pick.titleTr);
+    tried.push(pick.title);
     if (pick.newsUrl) triedNews.push(pick.newsUrl);
 
     // Up to two NASA items per topic: a flawed picture (black blocks, collage, diagram) gets one replacement.
@@ -108,8 +108,8 @@ export async function runDailyPipeline(d: PipelineDeps): Promise<{ status: "skip
     }
     if (!chosen) {
       const why = writeFailure ? "text failed the checks" : rejectedUrls.length ? "picture flawed" : "no NASA text or image";
-      console.warn(`Topic ${i + 1} has no usable NASA source (${why}): ${pick.titleTr}`);
-      failures.push(`${pick.titleTr} (${why})`);
+      console.warn(`Topic ${i + 1} has no usable NASA source (${why}): ${pick.title}`);
+      failures.push(`${pick.title} (${why})`);
       if (pick.useApod) imageApod = null; // do not offer APOD again today
     }
   }
@@ -127,7 +127,7 @@ export async function runDailyPipeline(d: PipelineDeps): Promise<{ status: "skip
     join(outDir, "content.json"),
     JSON.stringify({
       date, topic,
-      source: { text: source.text, sourceUrl: source.sourceUrl, credit: source.credit },
+      source: { text: source.text, sourceUrl: source.sourceUrl, credit: source.credit, imageUrl: source.imageUrl },
       content, verification, slidePictures: pictures.map((p) => p.meta), review, caption,
     }, null, 2) + "\n",
   );
@@ -138,13 +138,13 @@ export async function runDailyPipeline(d: PipelineDeps): Promise<{ status: "skip
   if (!d.issues || !d.releases) throw new Error("GitHub issue and release clients are needed for a live run");
 
   const reelUrl = await uploadReel(d.releases, date, video);
-  d.git.commitAndPush([`${relDir}/content.json`, `${relDir}/caption.txt`], `post: ${date} ${topic.titleTr}`);
+  d.git.commitAndPush([`${relDir}/content.json`, `${relDir}/caption.txt`], `post: ${date} ${topic.title}`);
   const issue = await d.issues.create(
-    `🎬 ${date} · ${topic.titleTr}`,
+    `🎬 ${date} · ${topic.title}`,
     issueBody({ content, topic, caption, reelUrl, sourceUrl: source.sourceUrl, review }),
   );
   const newsRef = topic.newsUrl ? { newsUrl: topic.newsUrl } : {};
-  const entry = { date, category: topic.category, title: topic.titleTr, status: "prepared" as const, issueUrl: issue.url, ...newsRef };
+  const entry = { date, category: topic.category, title: topic.title, status: "prepared" as const, issueUrl: issue.url, ...newsRef };
   history.push(entry);
   try {
     await saveHistory(historyPath, history);
@@ -159,11 +159,11 @@ export async function runDailyPipeline(d: PipelineDeps): Promise<{ status: "skip
 
 /** Writes and fact-checks the text, then renders the Reel and has it reviewed. */
 async function makeReel(d: PipelineDeps, topic: TopicChoice, source: SourceMaterial, outDir: string) {
-  const { content, verification } = await writeVerifiedCarousel({ askJson: d.askJson, topic, source });
+  const { content, verification } = await writeVerifiedReel({ askJson: d.askJson, topic, source });
   return { content, verification, ...(await illustrate(d, topic, source, content, outDir)) };
 }
 
-function reelInput(topic: TopicChoice, source: SourceMaterial, content: CarouselContent, pictures: SlidePictureChoice[]): ReelInput {
+function reelInput(topic: TopicChoice, source: SourceMaterial, content: ReelContent, pictures: SlidePictureChoice[]): ReelInput {
   return { content, category: topic.category, credit: source.credit, image: source.image, slidePictures: pictures.map((p) => p.picture) };
 }
 
@@ -173,7 +173,7 @@ function reelInput(topic: TopicChoice, source: SourceMaterial, content: Carousel
  */
 export async function illustrate(
   d: Pick<PipelineDeps, "askJson" | "nasa" | "sizeOf" | "renderReel" | "extractFrames">,
-  topic: TopicChoice, source: SourceMaterial, content: CarouselContent, outDir: string,
+  topic: TopicChoice, source: SourceMaterial, content: ReelContent, outDir: string,
 ): Promise<{ video: string; review: Review | null; pictures: SlidePictureChoice[] }> {
   const chosen = await chooseSlidePictures({ askJson: d.askJson, nasa: d.nasa, sizeOf: d.sizeOf, content, source });
   const pictures: SlidePictureChoice[] = chosen.pictures;
@@ -183,7 +183,7 @@ export async function illustrate(
     return { video, review: await checkFrames(d, video, input, outDir) };
   };
   let { video, review } = await renderAndReview();
-  const bad = (review?.badPictureScenes ?? []).map((n) => n - 1).filter((i) => i >= 0 && i < content.slides.length);
+  const bad = (review?.badPictureScenes ?? []).map((n) => n - 1).filter((i) => i >= 0 && i < content.scenes.length);
   if (bad.length && !review?.coverPictureBad) {
     // A rejected picture gives way to the editor's next option for that scene, then to the whole cover picture.
     for (const i of bad) pictures[i] = await chosen.replace(i);
@@ -222,7 +222,7 @@ function reviewSection(review: Review | null | undefined): string[] {
   ];
 }
 
-export function issueBody(p: { content: CarouselContent; topic: TopicChoice; caption: string; reelUrl: string; sourceUrl: string; review?: Review | null }): string {
+export function issueBody(p: { content: ReelContent; topic: TopicChoice; caption: string; reelUrl: string; sourceUrl: string; review?: Review | null }): string {
   return [
     `**${p.content.title.replace(/\*/g, "")}** · ${CATEGORY_LABEL_TR[p.topic.category]}`,
     "",

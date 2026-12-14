@@ -2,7 +2,7 @@ import { describe, it, expect, vi } from "vitest";
 import { createAskJson, type RunClaude } from "../src/claude.js";
 import { TopicSchema } from "../src/schemas.js";
 
-const topic = { category: "solar_system", titleTr: "Satürn", searchQueryEn: "saturn rings", useApod: false, newsUrl: null };
+const topic = { category: "solar_system", title: "Saturn", searchQueryEn: "saturn rings", useApod: false, newsUrl: null };
 const cli = (out: object | string, code = 0): RunClaude & ReturnType<typeof vi.fn> =>
   vi.fn(async () => ({ stdout: typeof out === "string" ? out : JSON.stringify(out), stderr: "", code })) as any;
 const ok = (structured: unknown) => ({ type: "result", subtype: "success", is_error: false, result: "", stop_reason: "end_turn", structured_output: structured });
@@ -19,7 +19,7 @@ describe("createAskJson (claude -p)", () => {
     expect(args[args.indexOf("--output-format") + 1]).toBe("json");
     expect(args).toContain("--no-session-persistence");
     const schema = JSON.parse(args[args.indexOf("--json-schema") + 1]);
-    expect(schema.required).toEqual(expect.arrayContaining(["category", "titleTr", "searchQueryEn", "useApod"]));
+    expect(schema.required).toEqual(expect.arrayContaining(["category", "title", "searchQueryEn", "useApod"]));
     expect(schema.properties.category.enum).toContain("black_holes");
     expect(schema).not.toHaveProperty("$schema"); // the CLI rejects zod's meta-schema URL
     expect(stdin).toBe("USER PROMPT");

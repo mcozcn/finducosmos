@@ -3,9 +3,9 @@ import type { Apod, NasaClient } from "./nasa.js";
 import type { NewsItem, NewsPicture, SourceMaterial, TopicChoice } from "./types.js";
 
 const MIN_TEXT = 200;
-/** Slides are 1080x1350; a 720px short edge is upscaled at most ~1.9x, which still looks clean. */
+/** Smallest short edge for the cover picture: smaller ones look soft once scaled to the vertical frame. */
 const MIN_SHORT_EDGE = 720;
-/** The slide strip is smaller than the cover, so slide pictures may be smaller too. */
+/** A scene's own picture is shown whole inside a smaller box than the cover, so it may be smaller too. */
 export const SLIDE_MIN_SHORT_EDGE = 600;
 /** Pictures taken from one article; more would only slow the day down. */
 const MAX_NEWS_PICTURES = 6;
@@ -163,7 +163,7 @@ async function newsSource(
     return null;
   }
   const [cover] = pictures.splice(coverAt, 1);
-  return { text, sourceUrl: item.link, credit: cover.credit, image: cover.image, extraPictures: pictures };
+  return { text, sourceUrl: item.link, credit: cover.credit, image: cover.image, imageUrl: cover.url, extraPictures: pictures };
 }
 
 function bigEnough(buf: Buffer, sizeOf: SizeOf, min = MIN_SHORT_EDGE): boolean {
@@ -192,9 +192,10 @@ export async function findSource(
     const a = deps.apod;
     if (a?.media_type !== "image" || excluded.has(apodPageUrl(a.date))) return null;
     // APOD is chosen for its picture: without a big enough one, drop it rather than invent an AI image.
+    const imageUrl = a.hdurl ?? a.url;
     let img: Buffer;
     try {
-      img = await deps.nasa.download(a.hdurl ?? a.url);
+      img = await deps.nasa.download(imageUrl);
     } catch (err) {
       console.warn(`APOD image could not be downloaded: ${(err as Error).message}`);
       return null;
@@ -208,6 +209,7 @@ export async function findSource(
       sourceUrl: apodPageUrl(a.date),
       credit: a.copyright ? `© ${a.copyright.replace(/\s+/g, " ").trim()}` : "NASA APOD",
       image: img,
+      imageUrl,
     };
   }
 
@@ -229,17 +231,17 @@ export async function findSource(
 
   // Text and picture always come from the same item: other results of a search show related but different objects.
   for (const it of items) {
-    const image = await imageOf(it);
-    if (image) return { text: stripHtml(it.description), sourceUrl: pageOf(it), credit: creditOf(it), image };
+    const picture = await imageOf(it);
+    if (picture) return { text: stripHtml(it.description), sourceUrl: pageOf(it), credit: creditOf(it), image: picture.image, imageUrl: picture.url };
   }
   console.warn(`No NASA image of ${MIN_SHORT_EDGE}px+ for "${topic.searchQueryEn}"; trying another topic`);
   return null;
 }
 
-/** The first big enough JPEG of a NASA library item, or null. */
+/** The first big enough JPEG of a NASA library item and the URL it came from, or null. */
 export async function downloadPicture(
   id: string, manifestUrl: string, nasa: NasaClient, sizeOf: SizeOf = (b) => imageSize(b), minShortEdge = MIN_SHORT_EDGE,
-): Promise<Buffer | null> {
+): Promise<{ image: Buffer; url: string } | null> {
   let urls: string[];
   try {
     urls = imageCandidates(await nasa.assetUrls(manifestUrl));
@@ -254,7 +256,7 @@ export async function downloadPicture(
   for (const url of urls) {
     try {
       const img = await nasa.download(url);
-      if (bigEnough(img, sizeOf, minShortEdge)) return img;
+      if (bigEnough(img, sizeOf, minShortEdge)) return { image: img, url };
       console.warn(`NASA ${id}: ${url.split("/").pop()} is smaller than ${minShortEdge}px`);
     } catch (err) {
       console.warn(`NASA ${id}: download failed (${(err as Error).message})`);

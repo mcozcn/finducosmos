@@ -20,7 +20,7 @@ export const ReviewSchema = z.object({
 export type Review = z.infer<typeof ReviewSchema>;
 
 const SYSTEM = `You are the last check before a vertical Instagram Reel about space is posted.
-You get stills taken from the rendered video: the cover, one from each scene and the closing card.
+You get stills taken from the rendered video: the cover, one from each scene and the closing card. The on-screen text is in English.
 Open every still with the Read tool and look at it as a viewer on a phone would.
 Report only things a viewer would notice as wrong or odd:
 - broken letters, or stray characters, symbols or HTML

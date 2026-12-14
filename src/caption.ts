@@ -1,7 +1,7 @@
 import { ACCOUNT_HANDLE } from "./config.js";
-import type { CarouselContent } from "./types.js";
+import type { ReelContent } from "./types.js";
 
-export const CORE_HASHTAGS = ["uzay", "astronomi", "space", "nasa", "evren"];
+export const CORE_HASHTAGS = ["space", "astronomy", "nasa", "universe", "astrophotography"];
 const MAX_CAPTION = 2200;
 const MAX_TAGS = 30;
 
@@ -10,7 +10,7 @@ const normTag = (t: string) => t.replace(/[^\p{L}\p{N}_]/gu, "");
 function dedupeTags(tags: string[]): string[] {
   const seen = new Set<string>();
   return tags.filter((t) => {
-    const key = t.toLocaleLowerCase("tr");
+    const key = t.toLocaleLowerCase("en");
     if (!t || seen.has(key)) return false;
     seen.add(key);
     return true;
@@ -18,7 +18,7 @@ function dedupeTags(tags: string[]): string[] {
 }
 
 export function buildCaption(
-  content: CarouselContent,
+  content: ReelContent,
   meta: { credit: string; sourceUrl: string },
 ): string {
   // Instagram's 30-tag limit counts every #tag in the caption, including any the model left in the body.
@@ -27,8 +27,8 @@ export function buildCaption(
   const footer = [
     "",
     `📷 ${meta.credit}`,
-    `Kaynak: ${meta.sourceUrl}`,
-    `Kaydet & takip et → ${ACCOUNT_HANDLE}`,
+    `Source: ${meta.sourceUrl}`,
+    `Follow for a new piece of the universe every day → ${ACCOUNT_HANDLE}`,
     ...(tags.length ? ["", tags.map((t) => `#${t}`).join(" ")] : []),
   ].join("\n");
   const room = MAX_CAPTION - footer.length;

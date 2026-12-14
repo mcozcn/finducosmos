@@ -1,7 +1,7 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from "vitest";
 import { reelSection, renderWithRetry, uploadReel } from "../src/reel-step.js";
 
-const input: any = { content: { title: "t", slides: [], caption: "c", hashtags: [] }, category: "solar_system", credit: "NASA", image: Buffer.from("x") };
+const input: any = { content: { title: "t", subject: "s", scenes: [], caption: "c", hashtags: [] }, category: "solar_system", credit: "NASA", image: Buffer.from("x") };
 beforeEach(() => { vi.spyOn(console, "warn").mockImplementation(() => {}); });
 afterEach(() => { vi.restoreAllMocks(); });
 

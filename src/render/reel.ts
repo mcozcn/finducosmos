@@ -4,8 +4,7 @@ import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { promisify } from "node:util";
 import { imageSize } from "image-size";
-import { CATEGORY_LABEL_EN, type CarouselContent, type Category } from "../types.js";
-import { reelLines } from "../write.js";
+import { CATEGORY_LABEL_EN, type Category, type ReelContent } from "../types.js";
 import { emphasize, escapeHtml, type SlidePicture } from "./text.js";
 
 export const REEL_W = 1080;
@@ -14,15 +13,15 @@ export const REEL_MAX_SECONDS = 45;
 const LEAD = 0.5;
 const CLOSING = 3.5;
 
-/** subject: the object's name (e.g. "Crab Nebula · M1"), shown above the cover title. */
-export interface ReelInput { content: CarouselContent; category: Category; credit: string; image: Buffer; slidePictures?: SlidePicture[]; subject?: string }
-/** fit: a picture chosen for the slide, shown whole (panels, insets and labels must not be cut) over a blurred fill. */
+export interface ReelInput { content: ReelContent; category: Category; credit: string; image: Buffer; slidePictures?: SlidePicture[] }
+/** fit: a picture chosen for the scene, shown whole (panels, insets and labels must not be cut) over a blurred fill. */
 export type Motion = "pan" | "push" | "pullback" | "fit";
 export interface ReelLine { text: string; start: number; duration: number }
-export interface ReelScene { id: string; start: number; duration: number; picture: string; motion: Motion; enter: "none" | "rise" | "wipe"; heading?: string; lines: ReelLine[]; credit: string }
+export interface ReelScene { id: string; start: number; duration: number; picture: string; motion: Motion; enter: "none" | "rise" | "wipe"; label: string; lines: ReelLine[]; credit: string }
 export interface ReelPlan {
   duration: number;
-  cover: { duration: number; title: string; subject?: string; category: string; picture: string; credit: string };
+  /** subject: the object's name (e.g. "Crab Nebula · M1"), shown above the cover title. */
+  cover: { duration: number; title: string; subject: string; category: string; picture: string; credit: string };
   scenes: ReelScene[];
   closing: { start: number; duration: number; credit: string };
   pictures: Record<string, Buffer>;
@@ -35,23 +34,23 @@ export const lineSeconds = (s: string) => round(Math.max(1.6, 0.6 + 0.3 * words(
 export function reelPlan(input: ReelInput): ReelPlan {
   const pictures: Record<string, Buffer> = { "cover.jpg": input.image };
   const coverDur = round(Math.max(3.5, 0.6 + 0.3 * words(input.content.title)));
-  const slides = input.content.slides.map((slide, i) => {
+  const scenePictures = input.content.scenes.map((scene, i) => {
     const pic = input.slidePictures?.[i];
     if (pic?.kind === "own") {
-      const picture = `slide-${i + 1}.jpg`;
+      const picture = `scene-${i + 1}.jpg`;
       pictures[picture] = pic.image;
-      return { slide, picture, motion: "fit" as Motion, credit: pic.credit || input.credit, lines: reelLines(slide) };
+      return { scene, picture, motion: "fit" as Motion, credit: pic.credit || input.credit };
     }
-    return { slide, picture: "cover.jpg", motion: (pic?.kind === "whole" ? "push" : "pullback") as Motion, credit: input.credit, lines: reelLines(slide) };
+    return { scene, picture: "cover.jpg", motion: (pic?.kind === "whole" ? "push" : "pullback") as Motion, credit: input.credit };
   });
-  const lineTotal = slides.reduce((t, s) => t + s.lines.reduce((u, l) => u + lineSeconds(l), 0), 0);
-  const room = REEL_MAX_SECONDS - coverDur - CLOSING - LEAD * slides.length;
+  const lineTotal = scenePictures.reduce((t, s) => t + s.scene.lines.reduce((u, l) => u + lineSeconds(l), 0), 0);
+  const room = REEL_MAX_SECONDS - coverDur - CLOSING - LEAD * scenePictures.length;
   const scale = Math.min(1, room / lineTotal);
 
   let t = coverDur;
-  const scenes = slides.map((s, i): ReelScene => {
+  const scenes = scenePictures.map((s, i): ReelScene => {
     let at = LEAD;
-    const lines = s.lines.map((text) => {
+    const lines = s.scene.lines.map((text) => {
       const duration = round(lineSeconds(text) * scale);
       const line = { text, start: round(at), duration };
       at += duration;
@@ -61,7 +60,7 @@ export function reelPlan(input: ReelInput): ReelPlan {
       id: `sahne${i + 1}`, start: round(t), duration: round(at), picture: s.picture, motion: s.motion,
       // A pull-back is its own entrance; the others alternate between rising and wiping in.
       enter: s.motion === "pullback" ? "none" : i % 2 === 0 ? "rise" : "wipe",
-      ...(s.slide.heading ? { heading: s.slide.heading } : {}),
+      label: s.scene.label,
       lines, credit: s.credit,
     };
     t += at;
@@ -70,7 +69,7 @@ export function reelPlan(input: ReelInput): ReelPlan {
   const credits = [...new Set([input.credit, ...scenes.map((s) => s.credit)])].join(" · ");
   return {
     duration: round(t + CLOSING),
-    cover: { duration: coverDur, title: input.content.title, ...(input.subject ? { subject: input.subject } : {}), category: CATEGORY_LABEL_EN[input.category], picture: "cover.jpg", credit: input.credit },
+    cover: { duration: coverDur, title: input.content.title, subject: input.content.subject, category: CATEGORY_LABEL_EN[input.category], picture: "cover.jpg", credit: input.credit },
     scenes,
     closing: { start: round(t), duration: CLOSING, credit: credits },
     pictures,
@@ -108,7 +107,7 @@ const FONT_FACES = FONT_FILES.map(({ file, family, weight, stretch, ext }) => {
   return `@font-face { font-family: "${family}"; font-weight: ${weight};${width} src: url("assets/fonts/${file}") format("woff2"); unicode-range: ${ext ? LATIN_EXT : LATIN}; }`;
 }).join("\n    ");
 
-/** Box a "fit" picture is shown whole in: above the heading and text, which start around y 1300. */
+/** Box a "fit" picture is shown whole in: above the label and text, which start around y 1300. */
 const FIT_TOP = 180;
 const FIT_H = 1040;
 
@@ -194,7 +193,7 @@ function enterJs(id: string, enter: ReelScene["enter"]): string {
   return "";
 }
 
-function sceneFile(id: string, css: string, body: string, js: string): string {
+function compositionFile(id: string, css: string, body: string, js: string): string {
   return `<template>
   <style>
     ${FONT_FACES}${BASE_CSS}${css}
@@ -225,10 +224,10 @@ function coverFile(p: ReelPlan): string {
     `    <div id="kapak-baslik" class="kapak-baslik clip" data-start="0" data-duration="${d}">${konu}${emphasize(p.cover.title)}</div>`,
     `    <div id="kapak-kredi" class="kredi clip" data-start="0" data-duration="${d}">${escapeHtml(p.cover.category)}</div>`,
   ].join("\n");
-  return sceneFile("kapak", ph.css, body, motionJs("kapak", "pan", p.pictures[p.cover.picture], d));
+  return compositionFile("kapak", ph.css, body, motionJs("kapak", "pan", p.pictures[p.cover.picture], d));
 }
 
-/** Old posts read whole body sentences (up to 180 characters), so longer lines get a smaller size. */
+/** Lines are written to 50 characters; anything longer still fits, at a smaller size. */
 function lineSize(text: string): string {
   const n = text.replace(/\*/g, "").length;
   return n <= 60 ? "" : n <= 110 ? " orta" : " kucuk";
@@ -250,17 +249,17 @@ function lineHeight(text: string): number {
   return Math.ceil(rows * px * 1.08) + 6;
 }
 
-function slideFile(p: ReelPlan, s: ReelScene, index: number): string {
+function sceneFile(p: ReelPlan, s: ReelScene, index: number): string {
   const ph = photo(s.id, s.picture, p.pictures[s.picture], s.duration, s.motion === "fit");
   const parts = [ph.html];
   const js = [motionJs(s.id, s.motion, p.pictures[s.picture], s.duration), enterJs(s.id, s.enter)];
   // Lines replace each other in one spot, so the scene's tallest line sets where the text starts:
-  // the block then ends at TEXT_BOTTOM, and the heading sits just above it.
+  // the block then ends at TEXT_BOTTOM, and the label sits just above it.
   const lineTop = TEXT_BOTTOM - Math.max(...s.lines.map((l) => lineHeight(l.text)));
   const css = `${ph.css}\n    .satir { top: ${lineTop}px; }\n    .baslik { top: ${lineTop - 64}px; }`;
-  if (s.heading) {
+  if (s.label) {
     const counter = `${String(index + 1).padStart(2, "0")}/${String(p.scenes.length).padStart(2, "0")}`;
-    parts.push(`    <div id="${s.id}-baslik" class="baslik clip" data-start="0.2" data-duration="${round(s.duration - 0.2)}">${counter}  ${escapeHtml(s.heading)}</div>`);
+    parts.push(`    <div id="${s.id}-baslik" class="baslik clip" data-start="0.2" data-duration="${round(s.duration - 0.2)}">${counter}  ${escapeHtml(s.label)}</div>`);
     js.push(`tl.fromTo("#${s.id}-baslik", { opacity: 0 }, { opacity: 1, duration: 0.3, ease: "power2.out" }, 0.2);`);
   }
   s.lines.forEach((l, i) => {
@@ -269,7 +268,7 @@ function slideFile(p: ReelPlan, s: ReelScene, index: number): string {
     js.push(`tl.fromTo("#${lid} > div", { yPercent: 105 }, { yPercent: 0, duration: 0.45, ease: "power4.out" }, ${l.start});`);
   });
   parts.push(`    <div id="${s.id}-kredi" class="kredi clip" data-start="0" data-duration="${s.duration}">Image · ${escapeHtml(s.credit)}</div>`);
-  return sceneFile(s.id, css, parts.join("\n"), js.filter(Boolean).join("\n      "));
+  return compositionFile(s.id, css, parts.join("\n"), js.filter(Boolean).join("\n      "));
 }
 
 function closingFile(p: ReelPlan): string {
@@ -291,7 +290,7 @@ function closingFile(p: ReelPlan): string {
     `tl.fromTo("#kapanis-ad", { opacity: 0 }, { opacity: 1, duration: 0.35, ease: "power2.out" }, 0.35);`,
     `tl.fromTo("#kapanis-cta", { opacity: 0 }, { opacity: 1, duration: 0.3, ease: "power2.out" }, 0.8);`,
   ].join("\n      ");
-  return sceneFile("kapanis", css, body, js);
+  return compositionFile("kapanis", css, body, js);
 }
 
 function host(id: string, start: number, duration: number): string {
@@ -333,7 +332,7 @@ ${hosts}
     "compositions/kapak.html": coverFile(p),
     "compositions/kapanis.html": closingFile(p),
   };
-  p.scenes.forEach((s, i) => { files[`compositions/${s.id}.html`] = slideFile(p, s, i); });
+  p.scenes.forEach((s, i) => { files[`compositions/${s.id}.html`] = sceneFile(p, s, i); });
   for (const [name, data] of Object.entries(p.pictures)) files[`assets/img/${name}`] = data;
   return files;
 }
