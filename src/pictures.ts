@@ -1,7 +1,7 @@
 import { z } from "zod";
 import type { AskJson } from "./claude.js";
 import type { NasaClient } from "./nasa.js";
-import type { SlidePicture } from "./render/editorial.js";
+import type { SlidePicture } from "./render/text.js";
 import { downloadPicture, searchPictures, SLIDE_MIN_SHORT_EDGE, type PictureCandidate, type SizeOf } from "./sources.js";
 import type { CarouselContent, SourceMaterial } from "./types.js";
 

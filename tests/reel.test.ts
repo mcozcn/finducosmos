@@ -2,7 +2,8 @@ import { describe, it, expect, afterEach, vi } from "vitest";
 import { mkdtemp, readFile, rm, stat, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { lineSeconds, reelPlan, reelProjectFiles, renderReel, type ReelInput } from "../src/render/reel.js";
+import { lineSeconds, reelFrameTimes, reelPlan, reelProjectFiles, renderReel, type ReelInput } from "../src/render/reel.js";
+import { emphasize, escapeHtml } from "../src/render/text.js";
 
 const img = Buffer.from("img"); // not a real image: sizes fall back to 16:9
 const input = (over: Partial<ReelInput> = {}): ReelInput => ({
@@ -16,6 +17,14 @@ const input = (over: Partial<ReelInput> = {}): ReelInput => ({
   image: img,
   slidePictures: [{ kind: "own", image: img, credit: "ESA" }, { kind: "detail" }],
   ...over,
+});
+
+describe("text helpers", () => {
+  it("escapes HTML and turns *word* into <em>", () => {
+    expect(escapeHtml(`<a href="x">&</a>`)).toBe("&lt;a href=&quot;x&quot;&gt;&amp;&lt;/a&gt;");
+    expect(emphasize("bir *iki* üç")).toBe("bir <em>iki</em> üç");
+    expect(emphasize("<b>*x*</b>")).toBe("&lt;b&gt;<em>x</em>&lt;/b&gt;");
+  });
 });
 
 describe("reelPlan", () => {
@@ -53,6 +62,41 @@ describe("reelPlan", () => {
     const slides = [1, 2, 3].map(() => ({ body: "b", reel: [long, long, long] }));
     const p = reelPlan(input({ content: { title: "t", slides, caption: "c", hashtags: [] }, slidePictures: [] }));
     expect(p.duration).toBeLessThanOrEqual(45.05);
+  });
+});
+
+describe("reelFrameTimes", () => {
+  it("picks one still for the cover, one per scene inside the scene, and one for the closing", () => {
+    const p = reelPlan(input());
+    const frames = reelFrameTimes(p);
+    expect(frames.map((f) => f.what)).toEqual(["cover", "scene", "scene", "closing"]);
+    expect(frames[0].time).toBeLessThanOrEqual(1);
+    expect(frames[0].text).toBe("Başlık x");
+    frames.slice(1, -1).forEach((f, i) => {
+      const s = p.scenes[i];
+      expect(f.scene).toBe(i + 1);
+      expect(f.time).toBeGreaterThan(s.start);
+      expect(f.time).toBeLessThan(s.start + s.duration);
+    });
+    // Line starts are scene-relative: scene 1 starts at 3.5, its line at 0.5, plus 0.6 for the line to settle.
+    expect(frames[1]).toEqual({ time: 4.6, what: "scene", scene: 1, text: "Bir iki üç dört beş altı yedi" });
+    const closing = frames.at(-1)!;
+    expect(closing.time).toBeGreaterThan(p.closing.start);
+    expect(closing.time).toBeLessThan(p.closing.start + p.closing.duration);
+    expect(closing.text).toBe("closing card");
+  });
+
+  it("shows each scene's longest line and stays inside a short scene", () => {
+    const p = reelPlan(input({
+      content: { title: "t", slides: [{ body: "b", reel: ["Kısa", "Bu satır en uzun olanı burada"] }], caption: "c", hashtags: [] }, slidePictures: [],
+    }));
+    const [, scene] = reelFrameTimes(p);
+    expect(scene.text).toBe("Bu satır en uzun olanı burada");
+    const s = p.scenes[0];
+    expect(scene.time).toBeCloseTo(Math.min(s.start + s.lines[1].start + 0.6, s.start + s.duration - 0.1), 5);
+    // A line that starts near the scene end is capped 0.1 s before it.
+    const short = { ...p, scenes: [{ ...s, duration: 1, lines: [{ text: "x", start: 0.8, duration: 0.2 }] }] };
+    expect(reelFrameTimes(short)[1].time).toBeCloseTo(s.start + 0.9, 5);
   });
 });
 

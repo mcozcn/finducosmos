@@ -6,7 +6,7 @@ import { promisify } from "node:util";
 import { imageSize } from "image-size";
 import { CATEGORY_LABEL_EN, type CarouselContent, type Category } from "../types.js";
 import { reelLines } from "../write.js";
-import { emphasize, escapeHtml, type SlidePicture } from "./editorial.js";
+import { emphasize, escapeHtml, type SlidePicture } from "./text.js";
 
 export const REEL_W = 1080;
 export const REEL_H = 1920;
@@ -77,6 +77,23 @@ export function reelPlan(input: ReelInput): ReelPlan {
   };
 }
 
+/** A still to check before posting: time in seconds, what it shows and the text on it. scene is 1-based. */
+export interface ReelFrame { time: number; what: "cover" | "scene" | "closing"; scene?: number; text: string }
+
+/** One still for the cover, one per scene (once its longest line has settled) and one for the closing card. */
+export function reelFrameTimes(plan: ReelPlan): ReelFrame[] {
+  const plain = (s: string) => s.replace(/\*/g, "");
+  const cover: ReelFrame = { time: round(Math.min(1.0, plan.cover.duration / 2)), what: "cover", text: plain(plan.cover.title) };
+  const scenes = plan.scenes.map((s, i): ReelFrame => {
+    const longest = s.lines.reduce((a, b) => (plain(b.text).length > plain(a.text).length ? b : a));
+    // Line starts are relative to their scene; 0.6 s lets the line finish rising in.
+    const time = round(Math.min(s.start + longest.start + 0.6, s.start + s.duration - 0.1));
+    return { time, what: "scene", scene: i + 1, text: plain(longest.text) };
+  });
+  const closing: ReelFrame = { time: round(plan.closing.start + 1.5), what: "closing", text: "closing card" };
+  return [cover, ...scenes, closing];
+}
+
 /** Fonts copied next to the project by renderReel. Archivo is one variable file per subset (width 62-125%, weight 100-900). */
 export const FONT_FILES: { pkg: string; file: string; family: string; weight: string; stretch?: string; ext?: boolean }[] = [
   { pkg: "@fontsource-variable/archivo", file: "archivo-latin-wdth-normal.woff2", family: "Archivo", weight: "100 900", stretch: "62% 125%" },
@@ -141,7 +158,7 @@ function photo(id: string, picture: string, image: Buffer, duration: number, who
       html: `    <div id="${id}-cerceve" class="cerceve clip" data-start="0" data-duration="${duration}" data-layout-allow-overflow>
       <div class="dolgu"><img id="${id}-dolgu-img" src="assets/img/${picture}" alt="" /></div>
       <div id="${id}-foto" class="sigdir"><img id="${id}-img" src="assets/img/${picture}" alt="" /></div>
-      <div class="perde alt"></div>
+      <div class="perde"></div>
     </div>`,
     };
   }
@@ -324,7 +341,7 @@ ${hosts}
 export type RunCommand = (cmd: string, args: string[], opts: { cwd: string; timeoutMs: number }) => Promise<void>;
 
 const execFileP = promisify(execFile);
-const defaultRun: RunCommand = async (cmd, args, { cwd, timeoutMs }) => {
+export const defaultRun: RunCommand = async (cmd, args, { cwd, timeoutMs }) => {
   // hyperframes honours both opt-outs; keep its usage telemetry off.
   const env = { ...process.env, DO_NOT_TRACK: "1", HYPERFRAMES_NO_TELEMETRY: "1" };
   await execFileP(cmd, args, { cwd, env, timeout: timeoutMs, maxBuffer: 32 * 1024 * 1024 });

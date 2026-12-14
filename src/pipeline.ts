@@ -1,18 +1,17 @@
 import { mkdir, writeFile } from "node:fs/promises";
-import { basename, join } from "node:path";
+import { join } from "node:path";
 import { buildCaption } from "./caption.js";
 import type { AskJson } from "./claude.js";
 import { todayIstanbul } from "./config.js";
 import { isPublished, lastCategory, loadHistory, recentNewsUrls, recentTitles, saveHistory } from "./history.js";
 import type { IssueClient } from "./github.js";
-import type { InstagramClient } from "./instagram.js";
 import type { NasaClient } from "./nasa.js";
-import type { renderCarousel } from "./render/render.js";
 import { chooseSlidePictures, type SlidePictureChoice } from "./pictures.js";
-import { makeReel, reelSection, type ReelResult } from "./reel-step.js";
+import { reelSection, renderWithRetry, uploadReel } from "./reel-step.js";
 import type { ReleaseClient } from "./release.js";
-import type { renderReel } from "./render/reel.js";
-import { reviewCards, type Review } from "./review.js";
+import type { extractFrames } from "./render/frames.js";
+import { reelFrameTimes, reelPlan, type ReelInput, type renderReel } from "./render/reel.js";
+import { reviewFrames, type Review } from "./review.js";
 import { findSource } from "./sources.js";
 import { pickTopic, TopicRuleError } from "./topic.js";
 import { CATEGORY_LABEL_TR, type CarouselContent, type NewsItem, type SourceMaterial, type TopicChoice } from "./types.js";
@@ -24,21 +23,14 @@ export interface PipelineDeps {
   /** Recent nasa.gov news; an empty list (also on feed errors) means a timeless topic. */
   news: () => Promise<NewsItem[]>;
   sizeOf?: (b: Buffer) => { width?: number; height?: number };
-  /** instagram: the bot posts; manual: the bot opens a GitHub issue with the cards and caption to post by hand. */
-  publishMode: "instagram" | "manual";
-  instagram: InstagramClient | null; // needed only for a live instagram run
-  issues: IssueClient | null; // needed only for a live manual run
-  render: typeof renderCarousel;
-  /** Renders the day's Reel; when missing the run has no Reel (tests, instagram mode). */
-  renderReel?: typeof renderReel;
-  /** Uploads the Reel; needed only for a live manual run. */
-  releases?: ReleaseClient | null;
-  git: {
-    commitAndPush(paths: string[], message: string): string;
-    rawUrl(repo: string, sha: string, path: string): string;
-    waitForUrl(url: string): Promise<void>;
-  };
-  repo: string; // "owner/name"
+  /** Opens the day's issue with the Reel and caption to post by hand; needed only for a live run. */
+  issues: IssueClient | null;
+  /** Uploads the Reel; needed only for a live run. */
+  releases: ReleaseClient | null;
+  renderReel: typeof renderReel;
+  /** Takes stills from the rendered Reel for the review. */
+  extractFrames: typeof extractFrames;
+  git: { commitAndPush(paths: string[], message: string): string };
   now: Date;
   root: string; // repo root on disk
   dryRun: boolean;
@@ -46,7 +38,7 @@ export interface PipelineDeps {
 
 const MAX_TOPIC_TRIES = 3;
 
-export async function runDailyPipeline(d: PipelineDeps): Promise<{ status: "skipped" | "dry_run" | "published" | "prepared"; date: string; files: string[]; issueUrl?: string }> {
+export async function runDailyPipeline(d: PipelineDeps): Promise<{ status: "skipped" | "dry_run" | "prepared"; date: string; files: string[]; issueUrl?: string }> {
   const date = todayIstanbul(d.now);
   const historyPath = join(d.root, "history.json");
   const history = await loadHistory(historyPath);
@@ -66,7 +58,7 @@ export async function runDailyPipeline(d: PipelineDeps): Promise<{ status: "skip
   const outDir = join(d.root, relDir);
   await mkdir(outDir, { recursive: true });
 
-  type Attempt = { topic: TopicChoice; source: SourceMaterial; made: Awaited<ReturnType<typeof makeCards>> };
+  type Attempt = { topic: TopicChoice; source: SourceMaterial; made: Awaited<ReturnType<typeof makeReel>> };
   let chosen: Attempt | null = null;
   let fallback: Attempt | null = null; // best effort when every topic's picture is flawed
   const tried: string[] = [];
@@ -96,9 +88,9 @@ export async function runDailyPipeline(d: PipelineDeps): Promise<{ status: "skip
     for (let k = 0; k < 2 && !chosen; k++) {
       const source = await findSource(pick, { nasa: d.nasa, apod: imageApod, sizeOf: d.sizeOf, excludeUrls: rejectedUrls, news });
       if (!source) break;
-      let made: Awaited<ReturnType<typeof makeCards>>;
+      let made: Awaited<ReturnType<typeof makeReel>>;
       try {
-        made = await makeCards(d, pick, source, outDir);
+        made = await makeReel(d, pick, source, outDir);
       } catch (err) {
         // Text that keeps failing the fact check (or the format rules) costs this topic, not the day.
         if (!(err instanceof WriteError)) throw err;
@@ -125,14 +117,10 @@ export async function runDailyPipeline(d: PipelineDeps): Promise<{ status: "skip
   const attempt = chosen ?? fallback;
   if (!attempt) throw new Error(`No usable topic after ${MAX_TOPIC_TRIES} tries: ${failures.join("; ")}`);
   const { topic, source, made } = attempt;
-  // The cards on disk belong to the last attempt; the fallback may be an earlier one, so render it again.
-  if (attempt !== chosen) {
-    await d.render({
-      content: made.content, category: topic.category, credit: source.credit, image: source.image,
-      slidePictures: made.pictures.map((p) => p.picture),
-    }, outDir);
-  }
-  const { content, verification, files, review, pictures } = made;
+  const { content, verification, review, pictures } = made;
+  let video = made.video;
+  // The Reel on disk belongs to the last attempt; the fallback may be an earlier one, so render it again.
+  if (attempt !== chosen) video = await renderWithRetry(d.renderReel, reelInput(topic, source, content, pictures), outDir);
 
   const caption = buildCaption(content, { credit: slideCredits(source, pictures), sourceUrl: source.sourceUrl });
   await writeFile(
@@ -146,94 +134,64 @@ export async function runDailyPipeline(d: PipelineDeps): Promise<{ status: "skip
 
   await writeFile(join(outDir, "caption.txt"), caption + "\n");
 
-  const reel = await makeReel(d, {
-    content, category: topic.category, credit: source.credit, image: source.image,
-    slidePictures: pictures.map((p) => p.picture),
-  }, outDir, date);
+  if (d.dryRun) return { status: "dry_run", date, files: [video] };
+  if (!d.issues || !d.releases) throw new Error("GitHub issue and release clients are needed for a live run");
 
-  if (d.dryRun) return { status: "dry_run", date, files };
-  if (d.publishMode === "instagram" && !d.instagram) throw new Error("Instagram client missing for a live run");
-  if (d.publishMode === "manual" && !d.issues) throw new Error("GitHub issue client missing for a manual run");
-
+  const reelUrl = await uploadReel(d.releases, date, video);
+  d.git.commitAndPush([`${relDir}/content.json`, `${relDir}/caption.txt`], `post: ${date} ${topic.titleTr}`);
+  const issue = await d.issues.create(
+    `🎬 ${date} · ${topic.titleTr}`,
+    issueBody({ content, topic, caption, reelUrl, sourceUrl: source.sourceUrl, review }),
+  );
   const newsRef = topic.newsUrl ? { newsUrl: topic.newsUrl } : {};
-  const relFiles = files.map((f) => `${relDir}/${basename(f)}`);
-  const sha = d.git.commitAndPush([...relFiles, `${relDir}/content.json`, `${relDir}/caption.txt`], `post: ${date} ${topic.titleTr}`);
-  const urls = relFiles.map((p) => d.git.rawUrl(d.repo, sha, p));
-  for (const u of urls) await d.git.waitForUrl(u);
-
-  if (d.publishMode === "manual") {
-    const issue = await d.issues!.create(
-      `📸 ${date} · ${topic.titleTr}`,
-      issueBody({ content, topic, caption, urls, sourceUrl: source.sourceUrl, review, reel }),
-    );
-    const entry = { date, category: topic.category, title: topic.titleTr, status: "prepared" as const, issueUrl: issue.url, ...newsRef };
-    history.push(entry);
-    try {
-      await saveHistory(historyPath, history);
-      d.git.commitAndPush(["history.json"], `history: ${date} prepared`);
-    } catch (err) {
-      console.error(`::error::Opened ${issue.url} for ${date} but history push failed; add this entry to history.json by hand: ${JSON.stringify(entry)}`);
-      throw err;
-    }
-    console.log(`Ready to post: ${issue.url}`);
-    return { status: "prepared", date, files, issueUrl: issue.url };
-  }
-
-  let published: { mediaId: string; permalink?: string };
-  try {
-    published = await d.instagram!.publishCarousel(urls, caption);
-  } catch (err) {
-    const e = err as { stage?: string; creationId?: string };
-    if (e.stage === "publish") {
-      console.error(`::error::Publish outcome unknown for ${date} — check Instagram before re-running (creation ${e.creationId ?? "unknown"})`);
-    }
-    throw err;
-  }
-  const { mediaId, permalink } = published;
-  const entry = { date, category: topic.category, title: topic.titleTr, status: "published" as const, mediaId, ...(permalink ? { permalink } : {}), ...newsRef };
+  const entry = { date, category: topic.category, title: topic.titleTr, status: "prepared" as const, issueUrl: issue.url, ...newsRef };
   history.push(entry);
   try {
     await saveHistory(historyPath, history);
-    d.git.commitAndPush(["history.json"], `history: ${date} published`);
+    d.git.commitAndPush(["history.json"], `history: ${date} prepared`);
   } catch (err) {
-    // The post is live but unrecorded: a re-run would double-post, so surface what to add by hand.
-    console.error(`::error::Published ${date} (mediaId ${mediaId}, ${permalink ?? "no permalink"}) but history push failed; add this entry to history.json by hand: ${JSON.stringify(entry)}`);
+    console.error(`::error::Opened ${issue.url} for ${date} but history push failed; add this entry to history.json by hand: ${JSON.stringify(entry)}`);
     throw err;
   }
-  return { status: "published", date, files };
+  console.log(`Ready to post: ${issue.url}`);
+  return { status: "prepared", date, files: [video], issueUrl: issue.url };
 }
 
-/** Writes and fact-checks the text, renders the cards and has them reviewed; a rejected crop falls back to the whole picture. */
-async function makeCards(d: PipelineDeps, topic: TopicChoice, source: SourceMaterial, outDir: string) {
+/** Writes and fact-checks the text, then renders the Reel and has it reviewed. */
+async function makeReel(d: PipelineDeps, topic: TopicChoice, source: SourceMaterial, outDir: string) {
   const { content, verification } = await writeVerifiedCarousel({ askJson: d.askJson, topic, source });
   return { content, verification, ...(await illustrate(d, topic, source, content, outDir)) };
 }
 
+function reelInput(topic: TopicChoice, source: SourceMaterial, content: CarouselContent, pictures: SlidePictureChoice[]): ReelInput {
+  return { content, category: topic.category, credit: source.credit, image: source.image, slidePictures: pictures.map((p) => p.picture) };
+}
+
 /**
- * Picks a picture for each info slide (another NASA picture, or the cover whole or in detail), renders the cards
- * and has them reviewed; any picture the reviewer rejects falls back to the whole cover picture once.
+ * Picks a picture for each scene (another NASA picture, or the cover whole or in detail), renders the Reel and has
+ * stills from it reviewed; a scene picture the reviewer rejects gives way to the editor's next option once.
  */
 export async function illustrate(
-  d: Pick<PipelineDeps, "askJson" | "nasa" | "sizeOf" | "render">,
+  d: Pick<PipelineDeps, "askJson" | "nasa" | "sizeOf" | "renderReel" | "extractFrames">,
   topic: TopicChoice, source: SourceMaterial, content: CarouselContent, outDir: string,
-) {
+): Promise<{ video: string; review: Review | null; pictures: SlidePictureChoice[] }> {
   const chosen = await chooseSlidePictures({ askJson: d.askJson, nasa: d.nasa, sizeOf: d.sizeOf, content, source });
   const pictures: SlidePictureChoice[] = chosen.pictures;
-  const renderNow = () => d.render({
-    content, category: topic.category, credit: source.credit, image: source.image,
-    slidePictures: pictures.map((p) => p.picture),
-  }, outDir);
-  let files = await renderNow();
-  let review = await checkCards(d.askJson, files, content);
-  const bad = (review?.badPictureCards ?? []).map((card) => card - 2).filter((i) => i >= 0 && i < content.slides.length);
+  const renderAndReview = async () => {
+    const input = reelInput(topic, source, content, pictures);
+    const video = await renderWithRetry(d.renderReel, input, outDir);
+    const frames = await d.extractFrames(video, reelFrameTimes(reelPlan(input)), join(outDir, "frames"));
+    return { video, review: await checkFrames(d.askJson, frames) };
+  };
+  let { video, review } = await renderAndReview();
+  const bad = (review?.badPictureScenes ?? []).map((n) => n - 1).filter((i) => i >= 0 && i < content.slides.length);
   if (bad.length && !review?.coverPictureBad) {
-    // A rejected picture gives way to the editor's next option for that slide, then to the whole cover picture.
+    // A rejected picture gives way to the editor's next option for that scene, then to the whole cover picture.
     for (const i of bad) pictures[i] = await chosen.replace(i);
-    console.warn(`Reviewer rejected the picture on card(s) ${bad.map((i) => i + 2).join(", ")}; using other pictures there`);
-    files = await renderNow();
-    review = await checkCards(d.askJson, files, content);
+    console.warn(`Reviewer rejected the picture in scene(s) ${bad.map((i) => i + 1).join(", ")}; using other pictures there`);
+    ({ video, review } = await renderAndReview());
   }
-  return { files, review, pictures };
+  return { video, review, pictures };
 }
 
 export function slideCredits(source: SourceMaterial, pictures: SlidePictureChoice[]): string {
@@ -241,43 +199,32 @@ export function slideCredits(source: SourceMaterial, pictures: SlidePictureChoic
 }
 
 /** A failed check must not cost the day's post: it is reported in the issue instead. */
-async function checkCards(askJson: AskJson, files: string[], content: CarouselContent): Promise<Review | null> {
+async function checkFrames(askJson: AskJson, frames: Awaited<ReturnType<typeof extractFrames>>): Promise<Review | null> {
   try {
-    return await reviewCards({ askJson, files, content });
+    return await reviewFrames({ askJson, frames });
   } catch (err) {
-    console.warn(`Card review failed: ${(err as Error).message}`);
+    console.warn(`Frame review failed: ${(err as Error).message}`);
     return null;
   }
 }
 
 function reviewSection(review: Review | null | undefined): string[] {
   if (review === undefined) return [];
-  if (review === null) return ["> ⚠️ **Otomatik görsel kontrol yapılamadı.** Paylaşmadan önce kartlara kendin bir göz at.", ""];
+  if (review === null) return ["> ⚠️ **Otomatik görsel kontrol yapılamadı.** Paylaşmadan önce videoya kendin bir göz at.", ""];
   if (review.problems.length === 0) return ["> ✅ Otomatik görsel kontrol: sorun bulunmadı.", ""];
   return [
     "> ⚠️ **Otomatik görsel kontrol notları** — paylaşmadan önce bak:",
-    ...review.problems.map((p) => `> - Kart ${p.card}: ${p.detail}`),
+    ...review.problems.map((p) => `> - Kare ${p.frame}: ${p.detail}`),
     "",
   ];
 }
 
-export function issueBody(p: { content: CarouselContent; topic: TopicChoice; caption: string; urls: string[]; sourceUrl: string; review?: Review | null; reel?: ReelResult | null }): string {
-  const cards = p.urls.map((u, i) => `**${i + 1}/${p.urls.length}**\n\n![Kart ${i + 1}](${u})`).join("\n\n");
+export function issueBody(p: { content: CarouselContent; topic: TopicChoice; caption: string; reelUrl: string; sourceUrl: string; review?: Review | null }): string {
   return [
     `**${p.content.title.replace(/\*/g, "")}** · ${CATEGORY_LABEL_TR[p.topic.category]}`,
     "",
     ...reviewSection(p.review),
-    "### Nasıl paylaşılır",
-    `1. Aşağıdaki ${p.urls.length} kartı sırayla kaydet (telefonda görsele uzun bas → Kaydet).`,
-    "2. Caption'ı kopyala (kutunun sağ üstündeki kopyala düğmesi).",
-    "3. Instagram → + → Gönderi → kartları 1'den başlayarak sırayla seç → caption'ı yapıştır → Paylaş.",
-    "4. Paylaştıktan sonra bu issue'yu kapat.",
-    "",
-    ...reelSection(p.reel),
-    "### Kartlar",
-    "",
-    cards,
-    "",
+    ...reelSection(p.reelUrl),
     "### Caption",
     "",
     "```text",

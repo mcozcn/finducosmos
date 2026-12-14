@@ -25,7 +25,7 @@ async function setup(dryRun: boolean) {
     const keys = Object.keys(a.schema.shape);
     if (keys.includes("slides")) return { slides: [{ slide: 1, searches: ["voyager family portrait"] }] };
     if (keys.includes("choices")) return { choices: [{ slide: 1, picks: ["PIA23681"], reason: "portre" }, { slide: 2, picks: ["cover-whole"], reason: "boş" }] };
-    return { problems: [], coverPictureBad: false, badPictureCards: [] };
+    return { problems: [], coverPictureBad: false, badPictureScenes: [] };
   });
   const d: any = {
     askJson,
@@ -35,42 +35,40 @@ async function setup(dryRun: boolean) {
       download: vi.fn(async () => Buffer.from("img")),
     },
     sizeOf: () => ({ width: 2000, height: 2000 }),
-    render: vi.fn(async (_i: any, dir: string) => ["01", "02", "03", "04"].map((n) => join(dir, `${n}.jpg`))),
-    git: { commitAndPush: vi.fn(() => "sha9"), rawUrl: (r: string, s: string, p: string) => `https://raw/${r}/${s}/${p}`, waitForUrl: vi.fn(async () => {}) },
+    renderReel: vi.fn(async (_i: any, dir: string) => join(dir, "reel.mp4")),
+    extractFrames: vi.fn(async (_v: string, frames: any[], dir: string) => frames.map((f, i) => ({ ...f, file: join(dir, `frame-${i + 1}.jpg`) }))),
+    releases: { uploadAsset: vi.fn(async () => "https://x/reel-2026-12-05.mp4") },
+    git: { commitAndPush: vi.fn(() => "sha9") },
     issues: { create: vi.fn(), update: vi.fn(async () => {}) },
-    repo: "o/r", root, dryRun, publishMode: "manual", instagram: null, now: new Date(),
+    root, dryRun, now: new Date(),
   };
   return d;
 }
 
 describe("redoDay", () => {
-  it("re-renders and re-uploads the Reel and links it in the updated issue", async () => {
-    const d = await setup(false);
-    d.renderReel = vi.fn(async (_i: any, dir: string) => join(dir, "reel.mp4"));
-    d.releases = { uploadAsset: vi.fn(async () => "https://x/reel-2026-12-05.mp4") };
-    await redoDay(d, "2026-12-05");
-    expect(d.releases.uploadAsset).toHaveBeenCalledWith("reel-2026-12-05.mp4", expect.any(String));
-    expect(d.issues.update.mock.calls[0][1]).toContain("https://x/reel-2026-12-05.mp4");
-  });
-
-  it("keeps the text, re-picks pictures, commits the cards and updates the day's issue", async () => {
+  it("keeps the text, re-picks pictures, re-renders and uploads the Reel, commits content and caption and updates the issue", async () => {
     const d = await setup(false);
     const r = await redoDay(d, "2026-12-05");
-    expect(r).toMatchObject({ status: "redone", issueUrl: "https://github.com/o/r/issues/2" });
+    expect(r).toMatchObject({ status: "redone", issueUrl: "https://github.com/o/r/issues/2", files: [join(d.root, "posts/2026-12-05/reel.mp4")] });
     expect(d.nasa.assetUrls).toHaveBeenCalledWith("https://images-assets.nasa.gov/image/PIA23645/collection.json");
-    expect(d.render.mock.calls[0][0].slidePictures.map((p: any) => p.kind)).toEqual(["own", "whole"]);
+    expect(d.renderReel.mock.calls[0][0].slidePictures.map((p: any) => p.kind)).toEqual(["own", "whole"]);
+    expect(d.releases.uploadAsset).toHaveBeenCalledWith("reel-2026-12-05.mp4", join(d.root, "posts/2026-12-05/reel.mp4"));
+    expect(d.git.commitAndPush.mock.calls[0][0]).toEqual(["posts/2026-12-05/content.json", "posts/2026-12-05/caption.txt"]);
     const [num, body] = d.issues.update.mock.calls[0];
     expect(num).toBe(2);
-    expect(body).toContain("https://raw/o/r/sha9/posts/2026-12-05/01.jpg");
+    expect(body).toContain("[🎬 Reel videosunu indir](https://x/reel-2026-12-05.mp4)");
+    expect(body).not.toContain("Kartlar");
     const json = JSON.parse(await readFile(join(d.root, "posts/2026-12-05/content.json"), "utf8"));
     expect(json.content.slides[0].body).toBe("Aile portresi");
     expect(json.slidePictures[0].pick).toBe("PIA23681");
     expect(json.verification.attempts).toBe(1);
   });
 
-  it("a dry run renders but commits nothing and leaves the issue alone", async () => {
+  it("a dry run renders but uploads and commits nothing and leaves the issue alone", async () => {
     const d = await setup(true);
     expect((await redoDay(d, "2026-12-05")).status).toBe("dry_run");
+    expect(d.renderReel).toHaveBeenCalled();
+    expect(d.releases.uploadAsset).not.toHaveBeenCalled();
     expect(d.git.commitAndPush).not.toHaveBeenCalled();
     expect(d.issues.update).not.toHaveBeenCalled();
   });
