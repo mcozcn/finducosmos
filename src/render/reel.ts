@@ -347,7 +347,7 @@ export const defaultRun: RunCommand = async (cmd, args, { cwd, timeoutMs }) => {
 };
 const HYPERFRAMES_BIN = fileURLToPath(new URL("../../node_modules/.bin/hyperframes", import.meta.url));
 const LOGO = fileURLToPath(new URL("../../assets/logo-cosmos.png", import.meta.url));
-const RENDER_TIMEOUT_MS = 120_000;
+const RENDER_TIMEOUT_MS = 300_000;
 
 /** Writes the day's HyperFrames project to <outDir>/reel and renders <outDir>/reel.mp4. */
 export async function renderReel(input: ReelInput, outDir: string, run: RunCommand = defaultRun): Promise<string> {

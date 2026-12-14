@@ -219,7 +219,7 @@ describe("renderReel", () => {
     const [cmd, args, opts] = run.mock.calls[0] as any;
     expect(cmd).toMatch(/node_modules[\\/]\.bin[\\/]hyperframes$/);
     expect(args).toEqual(["render", "--quality", "looks", "--crf", "26", "--max-bitrate", "8M", "-o", join(out, "reel.mp4")]);
-    expect(opts).toEqual({ cwd: join(out, "reel"), timeoutMs: 120_000 });
+    expect(opts).toEqual({ cwd: join(out, "reel"), timeoutMs: 300_000 });
     expect(await readFile(join(out, "reel/index.html"), "utf8")).toContain('data-composition-id="main"');
     for (const f of ["archivo-latin-wdth-normal.woff2", "archivo-latin-ext-wdth-normal.woff2", "ibm-plex-mono-latin-400-normal.woff2", "ibm-plex-mono-latin-500-normal.woff2"]) {
       await stat(join(out, "reel/assets/fonts", f));

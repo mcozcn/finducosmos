@@ -1,7 +1,7 @@
 import type { ReleaseClient } from "./release.js";
 import type { ReelInput, renderReel } from "./render/reel.js";
 
-export const REEL_RENDER_TIMEOUT_MS = 180_000;
+export const REEL_RENDER_TIMEOUT_MS = 330_000;
 const ATTEMPTS = 2;
 
 const short = (err: unknown) => String((err as Error)?.message ?? err).replace(/\s+/g, " ").slice(0, 200);
