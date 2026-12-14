@@ -219,7 +219,9 @@ describe("issueBody", () => {
       review: { problems: [{ frame: 2, detail: "Metin taşıyor" }], coverPictureBad: false, badPictureScenes: [] },
     });
     expect(body.startsWith("**Bir kara delik** · Kara Delikler")).toBe(true);
-    const order = ["Kare 2: Metin taşıyor", "### Nasıl paylaşılır", "1. Aşağıdaki linkten videoyu telefona indir.",
+    expect(body).toContain("Kare 1 kapak");
+    expect(body).toContain("son kare kapanış");
+    const order = ["Kare 1 kapak", "Kare 2: Metin taşıyor", "### Nasıl paylaşılır", "1. Aşağıdaki linkten videoyu telefona indir.",
       "2. Instagram → + → Reel → videoyu seç.", "3. İstersen müzik ekle.", "4. Caption'ı kopyalayıp yapıştır → Paylaş.",
       "5. Paylaştıktan sonra bu issue'yu kapat.", "### Reel", "[🎬 Reel videosunu indir](https://x/r.mp4)", "### Caption", "Kaynak: https://s"];
     const at = order.map((t) => body.indexOf(t));
@@ -490,6 +492,14 @@ describe("runDailyPipeline recent news", () => {
 });
 
 describe("Reel render failures", () => {
+  it("still prepares the post when taking the stills fails, and says the check could not run", async () => {
+    const d = await deps({ extractFrames: vi.fn(async () => { throw new Error("ffmpeg: no such file"); }) } as any);
+    expect((await runDailyPipeline(d)).status).toBe("prepared");
+    expect(d.renderReel).toHaveBeenCalledTimes(1);
+    expect(d.releases!.uploadAsset).toHaveBeenCalledTimes(1);
+    expect((d.issues!.create as any).mock.calls[0][1]).toContain("kontrol yapılamadı");
+  });
+
   it("fails the day when the Reel cannot be rendered twice", async () => {
     const d = await deps({ renderReel: vi.fn(async () => { throw new Error("ffmpeg missing"); }) } as any);
     await expect(runDailyPipeline(d)).rejects.toThrow(/Reel render failed twice: ffmpeg missing/);

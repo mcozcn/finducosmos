@@ -180,8 +180,7 @@ export async function illustrate(
   const renderAndReview = async () => {
     const input = reelInput(topic, source, content, pictures);
     const video = await renderWithRetry(d.renderReel, input, outDir);
-    const frames = await d.extractFrames(video, reelFrameTimes(reelPlan(input)), join(outDir, "frames"));
-    return { video, review: await checkFrames(d.askJson, frames) };
+    return { video, review: await checkFrames(d, video, input, outDir) };
   };
   let { video, review } = await renderAndReview();
   const bad = (review?.badPictureScenes ?? []).map((n) => n - 1).filter((i) => i >= 0 && i < content.slides.length);
@@ -198,12 +197,15 @@ export function slideCredits(source: SourceMaterial, pictures: SlidePictureChoic
   return [...new Set([source.credit, ...pictures.flatMap((p) => (p.meta.credit ? [p.meta.credit] : []))])].join(" · ");
 }
 
-/** A failed check must not cost the day's post: it is reported in the issue instead. */
-async function checkFrames(askJson: AskJson, frames: Awaited<ReturnType<typeof extractFrames>>): Promise<Review | null> {
+/** Takes stills and has them reviewed. A failed check must not cost the day's post: it is reported in the issue instead. */
+async function checkFrames(
+  d: Pick<PipelineDeps, "askJson" | "extractFrames">, video: string, input: ReelInput, outDir: string,
+): Promise<Review | null> {
   try {
-    return await reviewFrames({ askJson, frames });
+    const frames = await d.extractFrames(video, reelFrameTimes(reelPlan(input)), join(outDir, "frames"));
+    return await reviewFrames({ askJson: d.askJson, frames });
   } catch (err) {
-    console.warn(`Frame review failed: ${(err as Error).message}`);
+    console.warn(`Frame check failed: ${(err as Error)?.message ?? err}`);
     return null;
   }
 }
@@ -214,6 +216,7 @@ function reviewSection(review: Review | null | undefined): string[] {
   if (review.problems.length === 0) return ["> ✅ Otomatik görsel kontrol: sorun bulunmadı.", ""];
   return [
     "> ⚠️ **Otomatik görsel kontrol notları** — paylaşmadan önce bak:",
+    "> _(Kare 1 kapak, ortadakiler sırayla sahneler, son kare kapanış.)_",
     ...review.problems.map((p) => `> - Kare ${p.frame}: ${p.detail}`),
     "",
   ];
