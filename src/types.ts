@@ -17,6 +17,15 @@ export const CATEGORY_LABEL_TR: Record<Category, string> = {
   apod: "Günün Görüntüsü",
 };
 
+export const CATEGORY_LABEL_EN: Record<Category, string> = {
+  solar_system: "Solar System",
+  stars_galaxies: "Stars & Galaxies",
+  black_holes: "Black Holes",
+  missions_history: "Missions & History",
+  scale: "Scale",
+  apod: "Picture of the Day",
+};
+
 export interface HistoryEntry {
   date: string; // YYYY-MM-DD, Europe/Istanbul
   category: Category;

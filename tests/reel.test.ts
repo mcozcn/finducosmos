@@ -62,12 +62,13 @@ describe("reelProjectFiles", () => {
       content: { title: "t", slides: [{ heading: "H", body: "b", reel: ["Kısa", "Bu satır iki sıraya taşacak kadar uzun"] }, { body: "b", reel: ["Kısa"] }], caption: "c", hashtags: [] },
       slidePictures: [],
     })));
-    // Tallest line wraps to 2 rows of 84px: ceil(2 × 94.08) + 6 = 195 → top 1690 − 195.
-    expect(files["compositions/sahne1.html"]).toContain(".satir { top: 1495px; }");
-    expect(files["compositions/sahne1.html"]).toContain(".baslik { top: 1435px; }");
-    // One row: ceil(94.08) + 6 = 101 → top 1589.
-    expect(files["compositions/sahne2.html"]).toContain(".satir { top: 1589px; }");
-    expect(files["compositions/kapak.html"]).toContain(".kapak-baslik { position: absolute; left: 120px; bottom: 230px;");
+    // Tallest line wraps to 2 rows of 76px: ceil(2 × 82.08) + 6 = 171 → top 1690 − 171; the label sits 64px above.
+    expect(files["compositions/sahne1.html"]).toContain(".satir { top: 1519px; }");
+    expect(files["compositions/sahne1.html"]).toContain(".baslik { top: 1455px; }");
+    // One row: ceil(82.08) + 6 = 89 → top 1601.
+    expect(files["compositions/sahne2.html"]).toContain(".satir { top: 1601px; }");
+    // The cover title's bottom edge is at y 1660.
+    expect(files["compositions/kapak.html"]).toContain(".kapak-baslik { position: absolute; left: 120px; bottom: 260px;");
   });
 
   it("writes a root, one file per scene and the pictures", () => {
@@ -92,7 +93,30 @@ describe("reelProjectFiles", () => {
     expect(s1).toContain("x &amp; <em>y</em>");
     expect(s1).toContain("left: 120px");
     expect(s1).toContain('window.__timelines["sahne1"]');
-    expect(files["compositions/kapanis.html"]).toContain("@finducosmos");
+    expect(files["compositions/kapanis.html"]).toContain("Images · NASA");
+  });
+
+  it("uses only the approved type design", () => {
+    const files = reelProjectFiles(reelPlan(input()));
+    const all = Object.values(files).filter((v): v is string => typeof v === "string").join("\n");
+    expect(all).toContain('"Archivo"');
+    expect(all).toContain('"IBM Plex Mono"');
+    for (const banned of ["Instrument Serif", "#f1d7a6", "italic", "uppercase", "Space Grotesk", "Orbitron"]) expect(all).not.toContain(banned);
+    expect([...all.matchAll(/letter-spacing:\s*([\d.]+)em/g)].every((m) => Number(m[1]) <= 0.06)).toBe(true);
+    expect(all).toContain("Follow for a new piece of the universe every day");
+  });
+
+  it("shows the subject above the cover title, the English category, a scene counter and the image credit", () => {
+    const files = reelProjectFiles(reelPlan(input({ subject: "Crab Nebula · M1" })));
+    const cover = files["compositions/kapak.html"] as string;
+    expect(cover).toContain('<div id="kapak-konu" class="konu">Crab Nebula · M1</div>Başlık <em>x</em>');
+    expect(cover).toContain(">Stars &amp; Galaxies</div>");
+    expect(files["index.html"]).toContain('<html lang="en">');
+    const s1 = files["compositions/sahne1.html"] as string;
+    expect(s1).toContain(">01/02  Aynı ayna</div>");
+    expect(s1).toContain('{ opacity: 0 }, { opacity: 1, duration: 0.3, ease: "power2.out" }, 0.2);');
+    expect(s1).toContain(">Image · ESA</div>");
+    expect(reelProjectFiles(reelPlan(input()))["compositions/kapak.html"]).not.toContain("konu\"");
   });
 
   it("keeps the closing text inside the safe zone (x 120-880)", () => {
@@ -111,7 +135,7 @@ describe("reelProjectFiles", () => {
     expect(s1).toContain('id="sahne1-s1" class="satir clip"');
     expect(s1).toMatch(/id="sahne1-s2" class="satir orta clip"/);
     expect(s1).toMatch(/id="sahne1-s3" class="satir kucuk clip"/);
-    expect(s1).toContain(".satir.orta > div { font-size: 64px; }");
+    expect(s1).toContain(".satir.orta > div { font-size: 62px; }");
     expect(s1).toContain(".satir.kucuk > div { font-size: 52px; }");
   });
 
@@ -148,7 +172,9 @@ describe("renderReel", () => {
     expect(args).toEqual(["render", "--quality", "looks", "--crf", "26", "--max-bitrate", "8M", "-o", join(out, "reel.mp4")]);
     expect(opts).toEqual({ cwd: join(out, "reel"), timeoutMs: 120_000 });
     expect(await readFile(join(out, "reel/index.html"), "utf8")).toContain('data-composition-id="main"');
-    await stat(join(out, "reel/assets/fonts/inter-tight-latin-ext-500-normal.woff2"));
+    for (const f of ["archivo-latin-wdth-normal.woff2", "archivo-latin-ext-wdth-normal.woff2", "ibm-plex-mono-latin-400-normal.woff2", "ibm-plex-mono-latin-500-normal.woff2"]) {
+      await stat(join(out, "reel/assets/fonts", f));
+    }
     await stat(join(out, "reel/assets/img/logo.png"));
   });
 
