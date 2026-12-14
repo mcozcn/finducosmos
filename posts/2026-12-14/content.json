@@ -1,0 +1,121 @@
+{
+  "date": "2026-12-14",
+  "topic": {
+    "category": "stars_galaxies",
+    "titleTr": "Yengeç Bulutsusu: 1054'te Gündüz Bile Görülen Süpernovanın Kalıntısı",
+    "searchQueryEn": "Crab Nebula",
+    "useApod": false,
+    "newsUrl": null
+  },
+  "source": {
+    "text": "The Crab Nebula is one of the most intricately structured and highly dynamical objects ever observed. The new Hubble image of the Crab was assembled from 24 individual exposures taken with the NASA/ESA Hubble Space Telescope",
+    "sourceUrl": "https://images.nasa.gov/details/PIA03606",
+    "credit": "NASA/ESA/JPL/Arizona State Univ."
+  },
+  "content": {
+    "title": "Yengeç Bulutsusu'nun Hubble görüntüsü: tek kare değil, *24* poz",
+    "slides": [
+      {
+        "heading": "Karmaşık bir hedef",
+        "body": "Yengeç Bulutsusu, bugüne kadar gözlenmiş en ince yapılı ve en hareketli nesnelerden biri. Şunu düşünün: Hubble bu bulutsunun yeni bir görüntüsünü çekti.",
+        "imageQueriesEn": [
+          "Crab Nebula Hubble",
+          "Crab Nebula filaments",
+          "supernova remnant nebula"
+        ],
+        "reel": [
+          "Yengeç Bulutsusu",
+          "Gözlenen en *karmaşık* yapılı nesnelerden biri",
+          "Ve en hareketlilerinden biri"
+        ]
+      },
+      {
+        "heading": "24 parça",
+        "body": "Hubble'ın Yengeç Bulutsusu görüntüsü tek bir çekim değil. NASA/ESA Hubble Uzay Teleskobu ile alınan 24 ayrı pozun birleştirilmesiyle oluşturuldu.",
+        "imageQueriesEn": [
+          "Crab Nebula Hubble mosaic",
+          "Hubble Space Telescope in orbit",
+          "Hubble Space Telescope artist concept"
+        ],
+        "reel": [
+          "Hubble'ın görüntüsü tek bir çekim değil",
+          "*24* ayrı pozdan birleştirildi",
+          "Hepsi NASA/ESA Hubble ile alındı"
+        ]
+      }
+    ],
+    "caption": "Yengeç Bulutsusu'nun Hubble görüntüsü 24 ayrı pozdan birleştirildi.\n\nNASA'ya göre Yengeç Bulutsusu, bugüne kadar gözlenmiş en ince yapılı ve en hareketli nesnelerden biri. Bu görüntü de NASA ile ESA'nın ortak gözlemevi Hubble Uzay Teleskobu'yla elde edildi. Yani bu görüntünün arkasında iki uzay ajansının ortak çalıştığı bir teleskop var 🔭\n\nBir dahaki sefere bulutsuya bakarken 24 ayrı pozdan birleştirildiğini hatırlayın.\n\nSizce Hubble'ın çektiği görüntülerden en çok hangisini görmek isterdiniz: Yengeç Bulutsusu mu, yoksa başka bir bulutsu mu? Yorumlara yazın.",
+    "hashtags": [
+      "YengeçBulutsusu",
+      "CrabNebula",
+      "Hubble",
+      "HubbleSpaceTelescope",
+      "uzay",
+      "astronomi",
+      "bulutsu",
+      "nebula",
+      "NASA",
+      "ESA",
+      "space",
+      "gökbilim"
+    ]
+  },
+  "verification": {
+    "supported": true,
+    "unsupported": [],
+    "attempts": 3
+  },
+  "slidePictures": [
+    {
+      "pick": "GSFC_20171208_Archive_e000273",
+      "reason": "Hubble's close-up of the Crab Nebula's core shows the same intricately structured, dynamic nebula the slide describes.",
+      "sourceUrl": "https://images.nasa.gov/details/GSFC_20171208_Archive_e000273",
+      "credit": "NASA/GSFC",
+      "searches": [
+        "Crab Nebula Hubble",
+        "Crab Nebula filaments",
+        "supernova remnant nebula"
+      ],
+      "offered": [
+        "PIA17563",
+        "GSFC_20171208_Archive_e000273",
+        "GSFC_20171208_Archive_e002159",
+        "GSFC_20171208_Archive_e000053",
+        "PIA21474",
+        "PIA13449",
+        "PIA08516",
+        "GSFC_20171208_Archive_e002190"
+      ]
+    },
+    {
+      "pick": "s90-34002",
+      "reason": "A real photo of the Hubble Space Telescope in orbit, the telescope that took the 24 exposures.",
+      "sourceUrl": "https://images.nasa.gov/details/s90-34002",
+      "credit": "NASA/JSC",
+      "replaced": "sts061-57-021",
+      "searches": [
+        "Crab Nebula Hubble mosaic",
+        "Hubble Space Telescope in orbit",
+        "Hubble Space Telescope artist concept"
+      ],
+      "offered": [
+        "sts061-57-021",
+        "s90-34002",
+        "s31-10-018",
+        "s31-03-002",
+        "S88-31631",
+        "PIA09200",
+        "PIA13288",
+        "PIA03516",
+        "S88-47723",
+        "PIA16609"
+      ]
+    }
+  ],
+  "review": {
+    "problems": [],
+    "coverPictureBad": false,
+    "badPictureCards": []
+  },
+  "caption": "Yengeç Bulutsusu'nun Hubble görüntüsü 24 ayrı pozdan birleştirildi.\n\nNASA'ya göre Yengeç Bulutsusu, bugüne kadar gözlenmiş en ince yapılı ve en hareketli nesnelerden biri. Bu görüntü de NASA ile ESA'nın ortak gözlemevi Hubble Uzay Teleskobu'yla elde edildi. Yani bu görüntünün arkasında iki uzay ajansının ortak çalıştığı bir teleskop var 🔭\n\nBir dahaki sefere bulutsuya bakarken 24 ayrı pozdan birleştirildiğini hatırlayın.\n\nSizce Hubble'ın çektiği görüntülerden en çok hangisini görmek isterdiniz: Yengeç Bulutsusu mu, yoksa başka bir bulutsu mu? Yorumlara yazın.\n📷 NASA/ESA/JPL/Arizona State Univ. · NASA/GSFC · NASA/JSC\nKaynak: https://images.nasa.gov/details/PIA03606\nKaydet & takip et → @finducosmos\n\n#uzay #astronomi #space #nasa #evren #YengeçBulutsusu #CrabNebula #Hubble #HubbleSpaceTelescope #bulutsu #nebula #ESA #gökbilim"
+}
