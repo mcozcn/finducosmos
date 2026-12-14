@@ -2,9 +2,9 @@
 
 Bu rehber bir kez yapılır. Sıra önemlidir.
 
-**İki paylaşım modu var** (repo değişkeni `PUBLISH_MODE`):
-- `manual` (varsayılan): Bot her gün kartları ve caption'ı hazırlar, repoda bir **issue** açar; sen telefondan kaydedip paylaşırsın. Instagram API'si, §2 ve §3 **gerekmez**. GitHub bildirimlerini açık tut (mobil uygulama ya da e-posta).
-- `instagram`: Bot kendisi paylaşır. §2 ve §3 gerekir; `PUBLISH_MODE=instagram` değişkenini ekle.
+Bot her gün bir Reel ve caption hazırlar, repoda bir **issue** açar; sen videoyu indirip Instagram'da paylaşırsın. Instagram API'si gerekmez. GitHub bildirimlerini açık tut (mobil uygulama ya da e-posta).
+
+> `IG_USER_ID`, `IG_ACCESS_TOKEN` ve `GH_PAT` secret'ları artık kullanılmıyor; repo sahibi bunları silebilir.
 
 ## 1. Anahtarları al
 
@@ -17,57 +17,46 @@ Bu rehber bir kez yapılır. Sıra önemlidir.
 `claude setup-token` tarayıcıda giriş yaptırır ve 1 yıl geçerli bir token yazdırır; hiçbir yere kaydetmez, kopyala.
 Token dolmadan yenile (takvime not al). Repoya ayrıca `ANTHROPIC_API_KEY` ekleme: ikisi birden varsa CLI API anahtarını kullanır.
 
-## 2. Instagram API (Instagram Login) — yalnızca `instagram` modu
+## 2. Secret'ları ekle
 
-1. Hesabın Creator veya Business olmalı (Ayarlar → Hesap türü).
-2. developers.facebook.com → **Uygulama oluştur** → kullanım: "Diğer" → tür: **Business**.
-3. Uygulamaya **Instagram** ürününü ekle → "API setup with Instagram login".
-4. İzinleri (permissions) ekle: `instagram_business_basic`, `instagram_business_content_publish`.
-5. "Generate access tokens" bölümünde Instagram hesabını ekle ve **token oluştur**. Bu kısa ömürlü değil, 60 günlük uzun ömürlü token'dır; kopyala.
-6. IG kullanıcı ID'ni al:
-   ```bash
-   curl "https://graph.instagram.com/v23.0/me?fields=user_id,username&access_token=TOKEN"
-   ```
-   Dönen `user_id` → `IG_USER_ID`. Token → `IG_ACCESS_TOKEN`.
-7. Uygulama "Development" modunda kalabilir; kendi hesabına paylaşım için yeterlidir.
-
-## 3. Token yenileme için PAT — yalnızca `instagram` modu
-
-github.com/settings/personal-access-tokens → **Fine-grained token** → yalnızca `finducosmos` reposu → Repository permissions → **Secrets: Read and write**. Süreyi 1 yıl seç; dolmadan yenile. → `GH_PAT`.
-
-## 4. Secret'ları ekle
-
-Repo → Settings → Secrets and variables → Actions → **New repository secret**: `CLAUDE_CODE_OAUTH_TOKEN`, `NASA_API_KEY` (ve `instagram` modunda ayrıca `IG_USER_ID`, `IG_ACCESS_TOKEN`, `GH_PAT`).
+Repo → Settings → Secrets and variables → Actions → **New repository secret**: `CLAUDE_CODE_OAUTH_TOKEN`, `NASA_API_KEY`.
 
 Ya da terminalden, her biri değeri gizli sorar:
 ```
 gh secret set CLAUDE_CODE_OAUTH_TOKEN -R mcozcn/finducosmos
 ```
 
-## 5. Deneme (paylaşmaz)
+## 3. Deneme (issue açmaz, yüklemez)
 
-Actions → **daily-post** → Run workflow → `dry_run` işaretli → çalıştır. Bitince **Artifacts** altındaki `carousel-…` zip'ini indir, kartlara bak.
+Actions → **daily-post** → Run workflow → `dry_run` işaretli → çalıştır. Bitince **Artifacts** altındaki `reel-…` zip'ini indir; `posts/<tarih>/reel.mp4` videosuna ve `caption.txt`'ye bak.
 
-Her çalıştırma `posts/<tarih>/reel.mp4` dosyasını da üretir; canlı manuel çalıştırmada bu dosya `reels` release'ine yüklenir ve issue'da linklenir.
+Aynı günde birkaç örnek Reel üretmek için `exclude_topics` alanına kaçınılacak konu başlıklarını `|` ile ayırarak yaz (yalnızca dry run için).
 
-## 6. Repoyu public yap
+## 4. İlk gerçek çalıştırma
 
-Instagram görselleri herkese açık URL'den çeker. Settings → General → Danger Zone → Change visibility → Public. (Secret'lar görünmez.)
+Actions → daily-post → Run workflow → `dry_run` **işaretsiz**. Video `reels` release'ine yüklenir, bir issue açılır. Issue'daki videoyu ve caption'ı kontrol et, aşağıdaki akışla paylaş.
 
-## 7. İlk gerçek paylaşım
+## 5. Günlük otomasyonu aç
 
-Actions → daily-post → Run workflow → `dry_run` **işaretsiz**. Instagram'da gönderiyi kontrol et.
+Settings → Secrets and variables → Actions → **Variables** → `ENABLE_SCHEDULE` = `true`. Artık her gün 16:07 (İstanbul) civarında Reel hazırlanır; GitHub geciktirirse 18:07 ve 20:07'de tekrar dener (cron `7 13,15,17 * * *`; hazırlanmış günü atlar). Kapatmak için `false` yap.
 
-## 8. Günlük otomasyonu aç
+## Günlük akış: issue'dan paylaşma
 
-Settings → Secrets and variables → Actions → **Variables** → `ENABLE_SCHEDULE` = `true`. Artık her gün 16:07'de paylaşımı hazırlar; GitHub geciktirirse 18:07 ve 20:07'de tekrar dener (hazırlanmış günü atlar). Kapatmak için `false` yap.
+1. Açılan issue'daki videoyu telefona indir.
+2. Instagram'da **Reel** olarak yükle.
+3. Issue'daki caption'ı kopyalayıp yapıştır.
+4. Paylaşınca issue'yu kapat.
+
+Issue'nun üstündeki otomatik görsel kontrol notlarına (varsa) paylaşmadan önce bak.
+
+## Aynı günü yeniden üretme
+
+Actions → daily-post → Run workflow → `redo_date` = `YYYY-MM-DD`: o günün metni aynı kalır, görseller yeniden seçilir, Reel yeniden render edilir ve günün issue'su güncellenir.
 
 ## Sorun giderme
 
-- Workflow kırmızıysa GitHub e-posta atar; çoğunlukla o gün paylaşım yapılmamıştır. İSTİSNA: logda "Publish outcome unknown" ya da history `::error::` notu varsa gönderi yayında olabilir; tekrar çalıştırmadan önce Instagram'ı kontrol et. Logda hangi adımın düştüğü yazar.
-- "failed fact verification" → içerik kaynakla uyuşmadı; bilerek paylaşılmadı. Elle tekrar çalıştırabilirsin.
+- Workflow kırmızıysa GitHub e-posta atar; çoğunlukla o gün için Reel hazırlanmamıştır. Logda hangi adımın düştüğü yazar. FFmpeg ya da Chrome adımı düşerse Reel üretilemez (zorunlu adımlardır).
+- "failed fact verification" → içerik kaynakla uyuşmadı; bilerek hazırlanmadı. Elle tekrar çalıştırabilirsin.
 - "Claude failed … Failed to authenticate" → `CLAUDE_CODE_OAUTH_TOKEN` süresi dolmuş ya da yanlış; `claude setup-token` ile yenisini al ve secret'ı güncelle.
-- refresh-ig-token auth hatası → `GH_PAT` süresi dolmuş olabilir, 3. adımı tekrarla.
 - `main` dalında branch protection/ruleset varsa github-actions'ın push etmesine izin ver; yoksa bot commit'i düşer.
-- Token hatası → Actions → refresh-ig-token → Run workflow. O da düşerse 2. adımı tekrarla.
-- Çalıştırma, tarih, `mediaId`, permalink ve history girdisi JSON'unu içeren bir `::error::` notuyla kırmızı bittiyse gönderi Instagram'da YAYINDADIR; yalnızca `history.json` push'u başarısız olmuştur. O JSON girdisini `history.json` dosyasına elle ekleyip commit et; yoksa bir sonraki çalıştırma aynı günü tekrar paylaşabilir.
+- Logda `::error::Opened … but history push failed` notu varsa issue açılmıştır ama `history.json` güncellenmemiştir; notta yazan JSON girdisini `history.json` dosyasına elle ekleyip commit et, yoksa bir sonraki çalıştırma aynı günü tekrar hazırlayabilir.

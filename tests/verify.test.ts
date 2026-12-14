@@ -1,54 +1,55 @@
 import { describe, it, expect, vi } from "vitest";
-import { verifyCarousel } from "../src/verify.js";
-import type { CarouselContent } from "../src/types.js";
+import { verifyReel } from "../src/verify.js";
+import type { ReelContent } from "../src/types.js";
 
-const content: CarouselContent = {
-  title: "Satürn'ün *halkaları*",
-  slides: [{ heading: "Buz", body: "Halkalar buzdan oluşur." }, { body: "Halkalar ince." }],
-  caption: "Satürn hakkında kısa bir yazı.",
-  hashtags: ["uzay"],
+const content: ReelContent = {
+  title: "Saturn's *rings*",
+  subject: "Saturn",
+  scenes: [{ label: "Ice", lines: ["The rings are made of ice", "Mostly water ice"] }, { label: "Thin", lines: ["The rings are thin"] }],
+  caption: "A short note about Saturn.",
+  hashtags: ["space"],
 };
 
-describe("verifyCarousel", () => {
-  it("sends the source and every text (title, heading — body, caption) to the checker", async () => {
+describe("verifyReel", () => {
+  it("sends the source and every sentence: title, subject, label — line for each line, caption", async () => {
     const ask = vi.fn(async (_a: any) => ({ supported: true, unsupported: [] }));
-    await verifyCarousel({ askJson: ask as any, content, sourceText: "Saturn's rings are made of ice." });
+    await verifyReel({ askJson: ask as any, content, sourceText: "Saturn's rings are made of ice." });
     const { system, user } = ask.mock.calls[0][0];
     expect(system).toContain("fact checker");
+    expect(system).toContain("English Instagram Reel text against an English NASA source text");
     expect(user).toContain("SOURCE TEXT:\nSaturn's rings are made of ice.");
-    expect(user).toContain("- Satürn'ün *halkaları*");
-    expect(user).toContain("- Buz — Halkalar buzdan oluşur.");
-    expect(user).toContain("- Halkalar ince.");
-    expect(user).toContain("- Satürn hakkında kısa bir yazı.");
+    const listed = user.split("\n").filter((l: string) => l.startsWith("- "));
+    expect(listed).toEqual([
+      "- Saturn's *rings*",
+      "- subject: Saturn",
+      "- Ice — The rings are made of ice",
+      "- Ice — Mostly water ice",
+      "- Thin — The rings are thin",
+      "- A short note about Saturn.",
+    ]);
   });
 
-  it("tells the checker that Turkish number formatting is not a mismatch", async () => {
+  it("allows unit conversion and rounding, with no Turkish number-format note", async () => {
     const ask = vi.fn(async (_a: any) => ({ supported: true, unsupported: [] }));
-    await verifyCarousel({ askJson: ask as any, content, sourceText: "s" });
-    expect(ask.mock.calls[0][0].system).toContain("43,2 = 43.2");
+    await verifyReel({ askJson: ask as any, content, sourceText: "s" });
+    const { system } = ask.mock.calls[0][0];
+    expect(system).toContain("Unit conversions or rounding");
+    expect(system).not.toContain("43,2 = 43.2");
+    expect(system).not.toContain("Turkish");
   });
 
   it("passes when the checker says supported with no sentences listed", async () => {
     const ask = vi.fn(async () => ({ supported: true, unsupported: [] }));
-    expect(await verifyCarousel({ askJson: ask as any, content, sourceText: "s" })).toEqual({ supported: true, unsupported: [] });
+    expect(await verifyReel({ askJson: ask as any, content, sourceText: "s" })).toEqual({ supported: true, unsupported: [] });
   });
 
   it("fails when the checker lists sentences, even if it also says supported", async () => {
-    const ask = vi.fn(async () => ({ supported: true, unsupported: ["Halkalar ince."] }));
-    expect(await verifyCarousel({ askJson: ask as any, content, sourceText: "s" })).toEqual({ supported: false, unsupported: ["Halkalar ince."] });
+    const ask = vi.fn(async () => ({ supported: true, unsupported: ["Thin — The rings are thin"] }));
+    expect(await verifyReel({ askJson: ask as any, content, sourceText: "s" })).toEqual({ supported: false, unsupported: ["Thin — The rings are thin"] });
   });
 
   it("fails when the checker says unsupported", async () => {
     const ask = vi.fn(async () => ({ supported: false, unsupported: [] }));
-    expect((await verifyCarousel({ askJson: ask as any, content, sourceText: "s" })).supported).toBe(false);
-  });
-
-  it("checks the Reel lines too", async () => {
-    const ask = vi.fn(async (_a: any) => ({ supported: true, unsupported: [] }));
-    const withReel = { ...content, slides: [{ body: "Halkalar ince.", reel: ["Halkalar *ince*", "Çok ince"] }] };
-    await verifyCarousel({ askJson: ask as any, content: withReel, sourceText: "s" });
-    const { user } = ask.mock.calls[0][0];
-    expect(user).toContain("- Halkalar *ince*");
-    expect(user).toContain("- Çok ince");
+    expect((await verifyReel({ askJson: ask as any, content, sourceText: "s" })).supported).toBe(false);
   });
 });

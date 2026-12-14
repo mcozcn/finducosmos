@@ -5,7 +5,12 @@ import { join } from "node:path";
 import { issueBody, runDailyPipeline, type PipelineDeps } from "../src/pipeline.js";
 
 const NOW = new Date("2026-11-21T16:00:00Z"); // 19:00 Istanbul
-const content = { title: "Başlık *x*", slides: [{ body: "a" }, { body: "b" }], caption: "c", hashtags: ["uzay", "a", "b", "c", "d", "e", "f", "g"] };
+const content = {
+  title: "Title *x*", subject: "Saturn",
+  scenes: [{ label: "A", lines: ["Line a"] }, { label: "B", lines: ["Line b"] }],
+  caption: "c", hashtags: ["saturn", "a", "b", "c", "d", "e", "f", "g"],
+};
+const REEL_URL = "https://github.com/mcozcn/finducosmos/releases/download/reels/reel-2026-11-21.mp4";
 const roots: string[] = [];
 beforeEach(() => { vi.spyOn(console, "warn").mockImplementation(() => {}); });
 afterEach(async () => {
@@ -22,10 +27,10 @@ async function deps(over: Partial<PipelineDeps> = {}): Promise<PipelineDeps & { 
     const keys = Object.keys(schema.shape);
     if (keys.includes("searchQueryEn")) {
       topicCalls++;
-      return { category: "solar_system", titleTr: `Satürn ${topicCalls}`, searchQueryEn: "saturn", useApod: false };
+      return { category: "solar_system", title: `Saturn ${topicCalls}`, searchQueryEn: "saturn", useApod: false };
     }
-    if (keys.includes("slides")) return content;
-    if (keys.includes("badPictureCards")) return { problems: [], coverPictureBad: false, badPictureCards: [] };
+    if (keys.includes("subject")) return content;
+    if (keys.includes("badPictureScenes")) return { problems: [], coverPictureBad: false, badPictureScenes: [] };
     if (keys.includes("choices")) return { choices: [] };
     return { supported: true, unsupported: [] };
   });
@@ -38,12 +43,15 @@ async function deps(over: Partial<PipelineDeps> = {}): Promise<PipelineDeps & { 
       download: vi.fn(async () => Buffer.from("img")),
     },
     sizeOf: () => ({ width: 2000, height: 2000 }),
-    publishMode: "instagram",
-    instagram: { publishCarousel: vi.fn(async () => ({ mediaId: "M1", permalink: "https://ig/p" })), refreshToken: vi.fn() },
     issues: { create: vi.fn(async () => ({ url: "https://github.com/mcozcn/finducosmos/issues/7", number: 7 })) },
-    render: vi.fn(async (_i: any, dir: string) => [join(dir, "01.jpg"), join(dir, "02.jpg"), join(dir, "03.jpg"), join(dir, "04.jpg")]),
-    git: { commitAndPush: vi.fn(() => "abc123"), rawUrl: (r: string, s: string, p: string) => `https://raw/${r}/${s}/${p}`, waitForUrl: vi.fn(async () => {}) },
-    repo: "mcozcn/finducosmos",
+    releases: { uploadAsset: vi.fn(async () => REEL_URL) },
+    renderReel: vi.fn(async (_i: any, dir: string) => {
+      const file = join(dir, "reel.mp4");
+      await writeFile(file, "mp4");
+      return file;
+    }),
+    extractFrames: vi.fn(async (_v: string, frames: any[], dir: string) => frames.map((f, i) => ({ ...f, file: join(dir, `frame-${i + 1}.jpg`) }))),
+    git: { commitAndPush: vi.fn(() => "abc123") },
     now: NOW,
     root,
     dryRun: false,
@@ -53,56 +61,47 @@ async function deps(over: Partial<PipelineDeps> = {}): Promise<PipelineDeps & { 
 }
 
 describe("runDailyPipeline", () => {
-  it("publishes and records history", async () => {
+  it("uploads the Reel once, commits only the content and caption, opens the issue and records the day", async () => {
     const d = await deps();
     const r = await runDailyPipeline(d);
-    expect(r.status).toBe("published");
-    expect(d.instagram!.publishCarousel).toHaveBeenCalledWith(
-      ["https://raw/mcozcn/finducosmos/abc123/posts/2026-11-21/01.jpg", "https://raw/mcozcn/finducosmos/abc123/posts/2026-11-21/02.jpg",
-       "https://raw/mcozcn/finducosmos/abc123/posts/2026-11-21/03.jpg", "https://raw/mcozcn/finducosmos/abc123/posts/2026-11-21/04.jpg"],
-      expect.stringContaining("#uzay"),
-    );
+    expect(r).toMatchObject({ status: "prepared", issueUrl: "https://github.com/mcozcn/finducosmos/issues/7" });
+    expect(d.releases!.uploadAsset).toHaveBeenCalledTimes(1);
+    expect(d.releases!.uploadAsset).toHaveBeenCalledWith("reel-2026-11-21.mp4", join(d.root, "posts/2026-11-21/reel.mp4"));
+    expect((d.git.commitAndPush as any).mock.calls[0][0]).toEqual(["posts/2026-11-21/content.json", "posts/2026-11-21/caption.txt"]);
+    expect(d.git.commitAndPush).toHaveBeenCalledTimes(2); // content, then history
+    const [title, body] = (d.issues!.create as any).mock.calls[0];
+    expect(title).toBe("🎬 2026-11-21 · Saturn 1");
+    expect(body).toContain(`[🎬 Reel videosunu indir](${REEL_URL})`);
+    expect(body).not.toContain("Kartlar");
+    expect(body).toContain("```text");
+    expect(body).toContain("#space");
     const history = JSON.parse(await readFile(join(d.root, "history.json"), "utf8"));
-    expect(history).toEqual([{ date: "2026-11-21", category: "solar_system", title: "Satürn 1", status: "published", mediaId: "M1", permalink: "https://ig/p" }]);
-    expect(d.git.commitAndPush).toHaveBeenCalledTimes(2); // images, then history
+    expect(history).toEqual([{ date: "2026-11-21", category: "solar_system", title: "Saturn 1", status: "prepared", issueUrl: "https://github.com/mcozcn/finducosmos/issues/7" }]);
     const contentJson = JSON.parse(await readFile(join(d.root, "posts/2026-11-21/content.json"), "utf8"));
     expect(contentJson.source.sourceUrl).toBe("https://images.nasa.gov/details/N1");
+    expect(contentJson.source.imageUrl).toBe("https://x/a~orig.jpg");
+    expect(contentJson.content.scenes.map((s: any) => s.label)).toEqual(["A", "B"]);
+    expect((d.git.commitAndPush as any).mock.calls[0][1]).toBe("post: 2026-11-21 Saturn 1");
     expect(contentJson.verification).toEqual({ supported: true, unsupported: [], attempts: 1 });
-    const wait = (d.git.waitForUrl as any).mock;
-    expect(wait.calls).toHaveLength(4);
-    const publishOrder = (d.instagram!.publishCarousel as any).mock.invocationCallOrder[0];
-    for (const o of wait.invocationCallOrder) expect(o).toBeLessThan(publishOrder);
+    const uploaded = (d.releases!.uploadAsset as any).mock.invocationCallOrder[0];
+    expect(uploaded).toBeLessThan((d.issues!.create as any).mock.invocationCallOrder[0]);
   });
 
-  it("logs a ::error:: annotation and rethrows when the history push fails after publishing", async () => {
+  it("logs a ::error:: annotation and rethrows when the history push fails after the issue is open", async () => {
     const d = await deps();
     (d.git.commitAndPush as any).mockReturnValueOnce("abc123").mockImplementationOnce(() => { throw new Error("push rejected"); });
     const errSpy = vi.spyOn(console, "error").mockImplementation(() => {});
     await expect(runDailyPipeline(d)).rejects.toThrow("push rejected");
-    expect(d.instagram!.publishCarousel).toHaveBeenCalledTimes(1);
     const logged = errSpy.mock.calls.map((c) => String(c[0])).join("\n");
     expect(logged).toContain("::error::");
-    expect(logged).toContain("M1");
+    expect(logged).toContain("https://github.com/mcozcn/finducosmos/issues/7");
     errSpy.mockRestore();
   });
 
-  it("logs 'Publish outcome unknown' and rethrows when publishCarousel fails at the publish stage", async () => {
-    const d = await deps();
-    (d.instagram!.publishCarousel as any).mockRejectedValueOnce(Object.assign(new Error("Instagram publish: HTTP 502 (creation car)"), { stage: "publish" }));
-    const errSpy = vi.spyOn(console, "error").mockImplementation(() => {});
-    await expect(runDailyPipeline(d)).rejects.toThrow("HTTP 502");
-    const logged = errSpy.mock.calls.map((c) => String(c[0])).join("\n");
-    expect(logged).toContain("::error::Publish outcome unknown for 2026-11-21");
-    errSpy.mockRestore();
-  });
-
-  it("does not log publish-unknown for earlier-stage failures", async () => {
-    const d = await deps();
-    (d.instagram!.publishCarousel as any).mockRejectedValueOnce(new Error("create item failed"));
-    const errSpy = vi.spyOn(console, "error").mockImplementation(() => {});
-    await expect(runDailyPipeline(d)).rejects.toThrow("create item");
-    expect(errSpy).not.toHaveBeenCalled();
-    errSpy.mockRestore();
+  it("fails when a live run has no issue or release client", async () => {
+    const d = await deps({ releases: null });
+    await expect(runDailyPipeline(d)).rejects.toThrow("issue and release clients");
+    expect(d.git.commitAndPush).not.toHaveBeenCalled();
   });
 
   it("does not offer an APOD that carries a copyright", async () => {
@@ -119,7 +118,7 @@ describe("runDailyPipeline", () => {
     const r = await runDailyPipeline(d);
     expect(r.status).toBe("skipped");
     expect(d.git.commitAndPush).not.toHaveBeenCalled();
-    expect(d.instagram!.publishCarousel).not.toHaveBeenCalled();
+    expect(d.issues!.create).not.toHaveBeenCalled();
   });
 
   it("dry run still renders when today is already done", async () => {
@@ -130,13 +129,14 @@ describe("runDailyPipeline", () => {
     expect(await readFile(join(d.root, "history.json"), "utf8")).toBe(done);
   });
 
-  it("dry run renders but never pushes or publishes", async () => {
+  it("dry run renders the Reel but never uploads, pushes or opens an issue", async () => {
     const d = await deps({ dryRun: true });
     const r = await runDailyPipeline(d);
-    expect(r.status).toBe("dry_run");
-    expect(r.files).toHaveLength(4);
+    expect(r).toEqual({ status: "dry_run", date: "2026-11-21", files: [join(d.root, "posts/2026-11-21/reel.mp4")] });
+    expect(await readFile(join(d.root, "posts/2026-11-21/caption.txt"), "utf8")).toContain("#space");
     expect(d.git.commitAndPush).not.toHaveBeenCalled();
-    expect(d.instagram!.publishCarousel).not.toHaveBeenCalled();
+    expect(d.releases!.uploadAsset).not.toHaveBeenCalled();
+    expect(d.issues!.create).not.toHaveBeenCalled();
     expect(await readFile(join(d.root, "history.json"), "utf8")).toBe("[]");
   });
 
@@ -145,7 +145,7 @@ describe("runDailyPipeline", () => {
     const err = await runDailyPipeline(d).catch((e) => e);
     expect(err.message).toContain("no NASA text or image");
     expect(d.nasa.search).toHaveBeenCalledTimes(3);
-    expect(d.render).not.toHaveBeenCalled();
+    expect(d.renderReel).not.toHaveBeenCalled();
   });
 
   it("tries a new topic when NASA has no source text, up to 3 times", async () => {
@@ -154,7 +154,7 @@ describe("runDailyPipeline", () => {
     await expect(runDailyPipeline(d)).rejects.toThrow("No usable topic after 3 tries");
     expect(d.nasa.search).toHaveBeenCalledTimes(3);
     const topicPrompts = (d.askJson as any).mock.calls.map((c: any) => c[0]).filter((a: any) => Object.keys(a.schema.shape).includes("searchQueryEn")).map((a: any) => a.user);
-    expect(topicPrompts[1]).toContain("Satürn 1");
+    expect(topicPrompts[1]).toContain("Saturn 1");
   });
 });
 
@@ -164,12 +164,27 @@ describe("runDailyPipeline topic retries", () => {
 
   it("asks for another topic when the model repeats a recent title, and excludes it", async () => {
     const d = await deps();
-    await writeFile(join(d.root, "history.json"), JSON.stringify([{ date: "2026-11-20", category: "scale", title: "Satürn 1", status: "published", mediaId: "M0" }]));
+    await writeFile(join(d.root, "history.json"), JSON.stringify([{ date: "2026-11-20", category: "scale", title: "Saturn 1", status: "published", mediaId: "M0" }]));
     const r = await runDailyPipeline(d);
-    expect(r.status).toBe("published");
+    expect(r.status).toBe("prepared");
     const prompts = topicCalls(d);
     expect(prompts).toHaveLength(2);
-    expect(JSON.parse(await readFile(join(d.root, "history.json"), "utf8")).at(-1).title).toBe("Satürn 2");
+    expect(JSON.parse(await readFile(join(d.root, "history.json"), "utf8")).at(-1).title).toBe("Saturn 2");
+  });
+
+  it("starts the first topic request with the excluded titles, and also skips news items of that title", async () => {
+    const article = {
+      title: "NASA Roman Reveals Milky Way Heart", link: "https://science.nasa.gov/roman/mw/",
+      published: new Date("2026-11-20T15:00:00Z"), categories: [], summary: "s", html: "<p>x</p>",
+    };
+    const d = await deps({ excludeTopics: ["Saturn's rings", "Mars"], news: vi.fn(async () => [article]) } as any);
+    await runDailyPipeline(d);
+    const first = topicCalls(d)[0];
+    expect(first.user).toContain("Saturn's rings");
+    expect(first.user).toContain("Mars");
+    const d2 = await deps({ excludeTopics: [article.title], news: vi.fn(async () => [article]) } as any);
+    await runDailyPipeline(d2);
+    expect(topicCalls(d2)[0].user).not.toContain(article.link);
   });
 
   it("gives up after 3 rule-breaking topics and lists why", async () => {
@@ -190,23 +205,23 @@ describe("runDailyPipeline topic retries", () => {
       if (keys.includes("searchQueryEn")) {
         n++;
         return n === 1
-          ? { category: "apod", titleTr: "Minik Bulutsu", searchQueryEn: "nebula", useApod: true }
-          : { category: "solar_system", titleTr: "Satürn", searchQueryEn: "saturn", useApod: false };
+          ? { category: "apod", title: "A small nebula", searchQueryEn: "nebula", useApod: true }
+          : { category: "solar_system", title: "Saturn", searchQueryEn: "saturn", useApod: false };
       }
-      if (keys.includes("slides")) return content;
-      if (keys.includes("badPictureCards")) return { problems: [], coverPictureBad: false, badPictureCards: [] };
-    if (keys.includes("choices")) return { choices: [] };
+      if (keys.includes("subject")) return content;
+      if (keys.includes("badPictureScenes")) return { problems: [], coverPictureBad: false, badPictureScenes: [] };
+      if (keys.includes("choices")) return { choices: [] };
       return { supported: true, unsupported: [] };
     });
     (d as any).sizeOf = (b: Buffer) => (b.toString() === "apod" ? { width: 600, height: 400 } : { width: 2000, height: 2000 });
     (d.nasa.download as any).mockImplementation(async (u: string) => Buffer.from(u.includes("apod") ? "apod" : "img"));
     const r = await runDailyPipeline(d);
-    expect(r.status).toBe("published");
+    expect(r.status).toBe("prepared");
     const prompts = topicCalls(d).map((a: any) => a.user);
     expect(prompts[0]).toContain("Tiny Nebula");
     expect(prompts[1]).not.toContain("Tiny Nebula");
     expect(prompts[1]).toContain("useApod must be false");
-    expect((d.render as any).mock.calls[0][0].image.toString()).toBe("img");
+    expect((d.renderReel as any).mock.calls[0][0].image.toString()).toBe("img");
   });
 
   it("rethrows errors that are not topic rule breaks without retrying", async () => {
@@ -217,69 +232,54 @@ describe("runDailyPipeline topic retries", () => {
   });
 });
 
-describe("runDailyPipeline manual mode", () => {
-  it("commits the cards and caption, opens an issue, records the day as prepared, never touches Instagram", async () => {
-    const d = await deps({ publishMode: "manual" } as any);
-    const r = await runDailyPipeline(d);
-    expect(r).toMatchObject({ status: "prepared", issueUrl: "https://github.com/mcozcn/finducosmos/issues/7" });
-    expect(d.instagram!.publishCarousel).not.toHaveBeenCalled();
-    const [paths] = (d.git.commitAndPush as any).mock.calls[0];
-    expect(paths).toContain("posts/2026-11-21/caption.txt");
-    const [title, body] = (d.issues!.create as any).mock.calls[0];
-    expect(title).toContain("2026-11-21");
-    expect(title).toContain("Satürn 1");
-    expect(body).toContain("![Kart 1](https://raw/mcozcn/finducosmos/abc123/posts/2026-11-21/01.jpg)");
-    expect(body).toContain("![Kart 4](https://raw/mcozcn/finducosmos/abc123/posts/2026-11-21/04.jpg)");
-    expect(body).toContain("```text");
-    expect(body).toContain("#uzay");
-    const history = JSON.parse(await readFile(join(d.root, "history.json"), "utf8"));
-    expect(history).toEqual([{ date: "2026-11-21", category: "solar_system", title: "Satürn 1", status: "prepared", issueUrl: "https://github.com/mcozcn/finducosmos/issues/7" }]);
-    const order = (d.issues!.create as any).mock.invocationCallOrder[0];
-    for (const o of (d.git.waitForUrl as any).mock.invocationCallOrder) expect(o).toBeLessThan(order);
-  });
-
-  it("skips a day that is already prepared", async () => {
-    const d = await deps({ publishMode: "manual" } as any);
-    await writeFile(join(d.root, "history.json"), JSON.stringify([{ date: "2026-11-21", category: "apod", title: "x", status: "prepared", issueUrl: "u" }]));
-    expect((await runDailyPipeline(d)).status).toBe("skipped");
-    expect(d.issues!.create).not.toHaveBeenCalled();
-  });
-
-  it("writes caption.txt in a dry run and opens no issue", async () => {
-    const d = await deps({ publishMode: "manual", dryRun: true } as any);
-    await runDailyPipeline(d);
-    expect(await readFile(join(d.root, "posts/2026-11-21/caption.txt"), "utf8")).toContain("#uzay");
-    expect(d.issues!.create).not.toHaveBeenCalled();
-  });
-
-  it("shows the plain title and category label in the issue", () => {
-    const body = issueBody({ content: { title: "Bir *kara* delik", slides: [], caption: "c", hashtags: [] }, topic: { category: "black_holes", titleTr: "t", searchQueryEn: "q", useApod: false }, caption: "c", urls: ["u1", "u2"], sourceUrl: "s" });
-    expect(body).toContain("**Bir kara delik** · Kara Delikler");
-    expect(body).toContain("2 kartı sırayla kaydet");
+describe("issueBody", () => {
+  it("shows the plain title, the review, how to post, the Reel link, the caption and the source, in that order", () => {
+    const body = issueBody({
+      content: { title: "A *black* hole", subject: "Sgr A*", scenes: [], caption: "c", hashtags: [] },
+      topic: { category: "black_holes", title: "t", searchQueryEn: "q", useApod: false },
+      caption: "cap", reelUrl: "https://x/r.mp4", sourceUrl: "https://s",
+      review: { problems: [{ frame: 2, detail: "Metin taşıyor" }], coverPictureBad: false, badPictureScenes: [] },
+    });
+    expect(body.startsWith("**A black hole** · Kara Delikler")).toBe(true);
+    expect(body).toContain("Kare 1 kapak");
+    expect(body).toContain("son kare kapanış");
+    const order = ["Kare 1 kapak", "Kare 2: Metin taşıyor", "### Nasıl paylaşılır", "1. Aşağıdaki linkten videoyu telefona indir.",
+      "2. Instagram → + → Reel → videoyu seç.", "3. İstersen müzik ekle.", "4. Caption'ı kopyalayıp yapıştır → Paylaş.",
+      "5. Paylaştıktan sonra bu issue'yu kapat.", "### Reel", "[🎬 Reel videosunu indir](https://x/r.mp4)", "### Caption", "Kaynak: https://s"];
+    const at = order.map((t) => body.indexOf(t));
+    expect(at.every((i) => i >= 0)).toBe(true);
+    expect([...at].sort((x, y) => x - y)).toEqual(at);
+    expect(body).not.toContain("Kartlar");
   });
 });
 
-describe("runDailyPipeline card review", () => {
-  const isReview = (a: any) => Object.keys(a.schema.shape).includes("badPictureCards");
+describe("runDailyPipeline frame review", () => {
+  const isReview = (a: any) => Object.keys(a.schema.shape).includes("badPictureScenes");
 
-  it("shows the whole picture on an info card whose crop the reviewer rejects, and renders again", async () => {
-    const d = await deps({ publishMode: "manual" } as any);
+  it("replaces the picture of a scene the reviewer rejects, renders, extracts and reviews again", async () => {
+    const d = await deps();
     let reviews = 0;
     const base = (d.askJson as any).getMockImplementation();
     (d.askJson as any).mockImplementation(async (a: any) => {
       if (!isReview(a)) return base(a);
       reviews++;
-      return reviews === 1 ? { problems: [{ card: 3, detail: "Görsel alanı boş" }], badPictureCards: [3, 1, 9] } : { problems: [], badPictureCards: [] };
+      return reviews === 1
+        ? { problems: [{ frame: 3, detail: "Görsel alanı boş" }], coverPictureBad: false, badPictureScenes: [2, 0, 9] }
+        : { problems: [], coverPictureBad: false, badPictureScenes: [] };
     });
     await runDailyPipeline(d);
-    expect(d.render).toHaveBeenCalledTimes(2);
-    expect((d.render as any).mock.calls[1][0].slidePictures.map((p: any) => p.kind)).toEqual(["detail", "whole"]);
+    expect(d.renderReel).toHaveBeenCalledTimes(2);
+    expect(d.extractFrames).toHaveBeenCalledTimes(2);
+    expect(reviews).toBe(2);
+    // Only scene 2 (index 1) gets a replacement: the editor's next option, here the whole cover picture.
+    expect((d.renderReel as any).mock.calls[0][0].slidePictures.map((p: any) => p.kind)).toEqual(["detail", "detail"]);
+    expect((d.renderReel as any).mock.calls[1][0].slidePictures.map((p: any) => p.kind)).toEqual(["detail", "whole"]);
     const [, body] = (d.issues!.create as any).mock.calls[0];
     expect(body).toContain("sorun bulunmadı");
   });
 
   it("switches to the next NASA item for the same topic when the picture itself is defective", async () => {
-    const d = await deps({ publishMode: "manual" } as any);
+    const d = await deps();
     (d.nasa.search as any).mockImplementation(async () => [
       { nasaId: "BAD", title: "t", description: "x".repeat(250), center: "JPL", assetManifestUrl: "m1" },
       { nasaId: "GOOD", title: "t", description: "y".repeat(250), center: "GSFC", assetManifestUrl: "m2" },
@@ -290,70 +290,71 @@ describe("runDailyPipeline card review", () => {
       if (!isReview(a)) return base(a);
       reviews++;
       return reviews === 1
-        ? { problems: [{ card: 1, detail: "Görselde siyah blok var" }], coverPictureBad: true, badPictureCards: [2] }
-        : { problems: [], coverPictureBad: false, badPictureCards: [] };
+        ? { problems: [{ frame: 1, detail: "Görselde siyah blok var" }], coverPictureBad: true, badPictureScenes: [2] }
+        : { problems: [], coverPictureBad: false, badPictureScenes: [] };
     });
     await runDailyPipeline(d);
-    expect(d.render).toHaveBeenCalledTimes(2);
-    expect((d.render as any).mock.calls[1][0].credit).toBe("NASA/GSFC");
+    expect(d.renderReel).toHaveBeenCalledTimes(2);
+    expect((d.renderReel as any).mock.calls[1][0].credit).toBe("NASA/GSFC");
     const json = JSON.parse(await readFile(join(d.root, "posts/2026-11-21/content.json"), "utf8"));
     expect(json.source.sourceUrl).toBe("https://images.nasa.gov/details/GOOD");
   });
 
   it("moves to another topic when no clean picture exists for the first one", async () => {
-    const d = await deps({ publishMode: "manual" } as any);
+    const d = await deps();
     let reviews = 0;
     const base = (d.askJson as any).getMockImplementation();
     (d.askJson as any).mockImplementation(async (a: any) => {
       if (!isReview(a)) return base(a);
       reviews++;
       return reviews === 1
-        ? { problems: [{ card: 1, detail: "Kapak bir diyagram" }], coverPictureBad: true, badPictureCards: [] }
-        : { problems: [], coverPictureBad: false, badPictureCards: [] };
+        ? { problems: [{ frame: 1, detail: "Kapak bir diyagram" }], coverPictureBad: true, badPictureScenes: [] }
+        : { problems: [], coverPictureBad: false, badPictureScenes: [] };
     });
     await runDailyPipeline(d);
     const history = JSON.parse(await readFile(join(d.root, "history.json"), "utf8"));
-    expect(history[0].title).toBe("Satürn 2");
+    expect(history[0].title).toBe("Saturn 2");
     const [, body] = (d.issues!.create as any).mock.calls[0];
     expect(body).toContain("sorun bulunmadı");
   });
 
   it("falls back to the first attempt, re-rendered, with the notes when every topic's picture is flawed", async () => {
-    const d = await deps({ publishMode: "manual" } as any);
+    const d = await deps();
     const base = (d.askJson as any).getMockImplementation();
     (d.askJson as any).mockImplementation(async (a: any) =>
-      isReview(a) ? { problems: [{ card: 1, detail: "Görselde siyah blok var" }], coverPictureBad: true, badPictureCards: [] } : base(a));
+      isReview(a) ? { problems: [{ frame: 1, detail: "Görselde siyah blok var" }], coverPictureBad: true, badPictureScenes: [] } : base(a));
     expect((await runDailyPipeline(d)).status).toBe("prepared");
-    expect(JSON.parse(await readFile(join(d.root, "history.json"), "utf8"))[0].title).toBe("Satürn 1");
-    expect(d.render).toHaveBeenCalledTimes(4); // 3 topics + the fallback rendered again
+    expect(JSON.parse(await readFile(join(d.root, "history.json"), "utf8"))[0].title).toBe("Saturn 1");
+    expect(d.renderReel).toHaveBeenCalledTimes(4); // 3 topics + the fallback rendered again
+    expect((d.renderReel as any).mock.calls[3][0].content.title).toBe("Title *x*");
     const [, body] = (d.issues!.create as any).mock.calls[0];
-    expect(body).toContain("Kart 1: Görselde siyah blok var");
+    expect(body).toContain("Kare 1: Görselde siyah blok var");
   });
 
   it("keeps the first picture and reports it when no other NASA item exists", async () => {
-    const d = await deps({ publishMode: "manual" } as any);
+    const d = await deps();
     const base = (d.askJson as any).getMockImplementation();
     (d.askJson as any).mockImplementation(async (a: any) =>
-      isReview(a) ? { problems: [{ card: 1, detail: "Görselde siyah blok var" }], coverPictureBad: true, badPictureCards: [] } : base(a));
+      isReview(a) ? { problems: [{ frame: 1, detail: "Görselde siyah blok var" }], coverPictureBad: true, badPictureScenes: [] } : base(a));
     expect((await runDailyPipeline(d)).status).toBe("prepared");
     const [, body] = (d.issues!.create as any).mock.calls[0];
-    expect(body).toContain("Kart 1: Görselde siyah blok var");
+    expect(body).toContain("Kare 1: Görselde siyah blok var");
   });
 
   it("puts the reviewer's notes at the top of the issue", async () => {
-    const d = await deps({ publishMode: "manual" } as any);
+    const d = await deps();
     const base = (d.askJson as any).getMockImplementation();
     (d.askJson as any).mockImplementation(async (a: any) =>
-      isReview(a) ? { problems: [{ card: 3, detail: "Metin görselin üstüne taşıyor" }], coverPictureBad: false, badPictureCards: [] } : base(a));
+      isReview(a) ? { problems: [{ frame: 3, detail: "Metin görselin üstüne taşıyor" }], coverPictureBad: false, badPictureScenes: [] } : base(a));
     await runDailyPipeline(d);
     const [, body] = (d.issues!.create as any).mock.calls[0];
-    expect(body).toContain("Kart 3: Metin görselin üstüne taşıyor");
-    expect(body.indexOf("kontrol notları")).toBeLessThan(body.indexOf("### Kartlar"));
-    expect(d.render).toHaveBeenCalledTimes(1);
+    expect(body).toContain("Kare 3: Metin görselin üstüne taşıyor");
+    expect(body.indexOf("kontrol notları")).toBeLessThan(body.indexOf("### Reel"));
+    expect(d.renderReel).toHaveBeenCalledTimes(1);
   });
 
   it("still prepares the post when the review itself fails, and says so", async () => {
-    const d = await deps({ publishMode: "manual" } as any);
+    const d = await deps();
     const base = (d.askJson as any).getMockImplementation();
     (d.askJson as any).mockImplementation(async (a: any) => {
       if (isReview(a)) throw new Error("Claude failed (api_error)");
@@ -364,19 +365,23 @@ describe("runDailyPipeline card review", () => {
     expect(body).toContain("kontrol yapılamadı");
   });
 
-  it("lets the reviewer read only the day's folder", async () => {
+  it("reviews stills taken at the plan's frame times, and lets the reviewer read only the frames folder", async () => {
     const d = await deps({ dryRun: true } as any);
     await runDailyPipeline(d);
+    const [video, frames, dir] = (d.extractFrames as any).mock.calls[0];
+    expect(video).toBe(join(d.root, "posts/2026-11-21/reel.mp4"));
+    expect(dir).toBe(join(d.root, "posts/2026-11-21/frames"));
+    expect(frames.map((f: any) => f.what)).toEqual(["cover", "scene", "scene", "closing"]);
     const call = (d.askJson as any).mock.calls.map((c: any) => c[0]).find(isReview);
-    expect(call.readDirs).toEqual([join(d.root, "posts/2026-11-21")]);
-    expect(call.user).toContain("01.jpg");
+    expect(call.readDirs).toEqual([join(d.root, "posts/2026-11-21/frames")]);
+    expect(call.user).toContain("frame-1.jpg");
   });
 });
 
-describe("runDailyPipeline slide pictures", () => {
-  it("gives a slide the NASA picture the editor picked, with its credit on the card and in the caption", async () => {
-    const d = await deps({ publishMode: "manual" } as any);
-    const withQueries = { ...content, slides: [{ body: "a", imageQueriesEn: ["voyager family portrait"] }, { body: "b" }] };
+describe("runDailyPipeline scene pictures", () => {
+  it("gives a scene the NASA picture the editor picked, with its credit in the scene and in the caption", async () => {
+    const d = await deps();
+    const withQueries = { ...content, scenes: [{ label: "A", lines: ["Line a"], imageQueriesEn: ["voyager family portrait"] }, { label: "B", lines: ["Line b"] }] };
     (d.nasa.search as any).mockImplementation(async (q: string) =>
       q === "voyager family portrait"
         ? [{ nasaId: "PIA23681", title: "Voyager 1 Perspective for Family Portrait", description: "Simulated view", center: "JPL", credit: "NASA/JPL-Caltech", assetManifestUrl: "m-portrait" }]
@@ -384,15 +389,15 @@ describe("runDailyPipeline slide pictures", () => {
     const base = (d.askJson as any).getMockImplementation();
     (d.askJson as any).mockImplementation(async (a: any) => {
       const keys = Object.keys(a.schema.shape);
-      if (keys.includes("slides")) return withQueries;
+      if (keys.includes("subject")) return withQueries;
       if (keys.includes("choices")) {
         expect(a.user).toContain("candidate PIA23681: Voyager 1 Perspective for Family Portrait");
-        return { choices: [{ slide: 1, picks: ["PIA23681"], reason: "Aile portresi bakış açısı" }, { slide: 2, picks: ["cover-whole"], reason: "boş fotoğraf" }] };
+        return { choices: [{ scene: 1, picks: ["PIA23681"], reason: "Family portrait view" }, { scene: 2, picks: ["cover-whole"], reason: "empty photo" }] };
       }
       return base(a);
     });
     await runDailyPipeline(d);
-    const pics = (d.render as any).mock.calls[0][0].slidePictures;
+    const pics = (d.renderReel as any).mock.calls[0][0].slidePictures;
     expect(pics[0]).toMatchObject({ kind: "own", credit: "NASA/JPL-Caltech" });
     expect(pics[1]).toEqual({ kind: "whole" });
     expect(d.nasa.assetUrls).toHaveBeenCalledWith("m-portrait");
@@ -405,7 +410,7 @@ describe("runDailyPipeline slide pictures", () => {
 
 describe("runDailyPipeline text failures", () => {
   it("moves to another topic when the text fails the fact check three times", async () => {
-    const d = await deps({ publishMode: "manual" } as any);
+    const d = await deps();
     let topics = 0;
     const base = (d.askJson as any).getMockImplementation();
     (d.askJson as any).mockImplementation(async (a: any) => {
@@ -415,11 +420,11 @@ describe("runDailyPipeline text failures", () => {
       return base(a);
     });
     expect((await runDailyPipeline(d)).status).toBe("prepared");
-    expect(JSON.parse(await readFile(join(d.root, "history.json"), "utf8"))[0].title).toBe("Satürn 2");
+    expect(JSON.parse(await readFile(join(d.root, "history.json"), "utf8"))[0].title).toBe("Saturn 2");
   });
 
   it("fails the day only when every topic's text fails", async () => {
-    const d = await deps({ publishMode: "manual" } as any);
+    const d = await deps();
     const base = (d.askJson as any).getMockImplementation();
     (d.askJson as any).mockImplementation(async (a: any) =>
       Object.keys(a.schema.shape).includes("unsupported") ? { supported: false, unsupported: ["x"] } : base(a));
@@ -436,7 +441,7 @@ describe("runDailyPipeline recent news", () => {
     html: `<p>${"Roman stitched 28 fields of view into a mosaic of 300 million stars. ".repeat(5)}</p>
 <figure><img src="https://assets.science.nasa.gov/dynamicimage/assets/science/rst/mw.jpg?w=1024"/><figcaption>Credit: NASA, STScI</figcaption></figure>`,
   };
-  const newsTopic = { category: "stars_galaxies", titleTr: "Samanyolu'nun kalbi", searchQueryEn: "milky way", useApod: false, newsUrl: article.link };
+  const newsTopic = { category: "stars_galaxies", title: "The Milky Way's heart", searchQueryEn: "milky way", useApod: false, newsUrl: article.link };
 
   it("makes the day's post from a chosen news article", async () => {
     const d = await deps({ news: vi.fn(async () => [article]) } as any);
@@ -447,6 +452,7 @@ describe("runDailyPipeline recent news", () => {
     expect(saved.topic.newsUrl).toBe(article.link);
     expect(saved.source.sourceUrl).toBe(article.link);
     expect(saved.source.credit).toBe("NASA, STScI");
+    expect(saved.source.imageUrl).toBe("https://assets.science.nasa.gov/dynamicimage/assets/science/rst/mw.jpg?w=2400");
     expect(d.nasa.download).toHaveBeenCalledWith("https://assets.science.nasa.gov/dynamicimage/assets/science/rst/mw.jpg?w=2400");
     const topicCall = (d.askJson as any).mock.calls.map((c: any) => c[0]).find((a: any) => Object.keys(a.schema.shape).includes("searchQueryEn"));
     expect(topicCall.user).toContain("link: https://science.nasa.gov/roman/mw/");
@@ -460,13 +466,13 @@ describe("runDailyPipeline recent news", () => {
     d.askJson = vi.fn(async (a: any) => {
       if (!Object.keys(a.schema.shape).includes("searchQueryEn")) return base(a);
       topicCalls++;
-      return topicCalls === 1 ? newsTopic : { category: "solar_system", titleTr: "Satürn", searchQueryEn: "saturn", useApod: false, newsUrl: null };
+      return topicCalls === 1 ? newsTopic : { category: "solar_system", title: "Saturn", searchQueryEn: "saturn", useApod: false, newsUrl: null };
     }) as any;
     await runDailyPipeline(d);
     const calls = (d.askJson as any).mock.calls.map((c: any) => c[0]).filter((a: any) => Object.keys(a.schema.shape).includes("searchQueryEn"));
     expect(calls[1].user).toContain("No recent NASA news today");
     const saved = JSON.parse(await readFile(join(d.root, "posts/2026-11-21/content.json"), "utf8"));
-    expect(saved.topic.titleTr).toBe("Satürn");
+    expect(saved.topic.title).toBe("Saturn");
   });
 
   const newsDeps = async (over: Partial<PipelineDeps> = {}) => {
@@ -477,17 +483,10 @@ describe("runDailyPipeline recent news", () => {
   };
 
   it("records the news link in a prepared post's history entry", async () => {
-    const d = await newsDeps({ publishMode: "manual" } as any);
+    const d = await newsDeps();
     expect((await runDailyPipeline(d)).status).toBe("prepared");
     const history = JSON.parse(await readFile(join(d.root, "history.json"), "utf8"));
     expect(history[0]).toMatchObject({ status: "prepared", newsUrl: article.link });
-  });
-
-  it("records the news link in a published post's history entry", async () => {
-    const d = await newsDeps();
-    expect((await runDailyPipeline(d)).status).toBe("published");
-    const history = JSON.parse(await readFile(join(d.root, "history.json"), "utf8"));
-    expect(history[0]).toMatchObject({ status: "published", newsUrl: article.link });
   });
 
   it("leaves newsUrl out of a timeless post's history entry", async () => {
@@ -500,7 +499,7 @@ describe("runDailyPipeline recent news", () => {
   it("does not offer a story already posted on a recent day", async () => {
     const d = await deps({ news: vi.fn(async () => [article]) } as any);
     await writeFile(join(d.root, "history.json"), JSON.stringify([
-      { date: "2026-11-20", category: "stars_galaxies", title: "Samanyolu'nun kalbi", status: "published", mediaId: "M0", newsUrl: article.link },
+      { date: "2026-11-20", category: "stars_galaxies", title: "Samanyolu'nun kalbi", status: "prepared", issueUrl: "u", newsUrl: article.link },
     ]));
     await runDailyPipeline(d);
     const topicCall = (d.askJson as any).mock.calls.map((c: any) => c[0]).find((a: any) => Object.keys(a.schema.shape).includes("searchQueryEn"));
@@ -510,88 +509,33 @@ describe("runDailyPipeline recent news", () => {
 
   it("goes on with a timeless topic when reading the news fails", async () => {
     const d = await deps({ news: vi.fn(async () => { throw new Error("feed down"); }) } as any);
-    expect((await runDailyPipeline(d)).status).toBe("published");
+    expect((await runDailyPipeline(d)).status).toBe("prepared");
     expect(console.warn).toHaveBeenCalledWith(expect.stringContaining("feed down"));
   });
 });
 
-describe("Reel", () => {
-  const reelUrl = "https://github.com/mcozcn/finducosmos/releases/download/reels/reel-2026-11-21.mp4";
-  const reelDeps = (over: any = {}) => deps({
-    publishMode: "manual",
-    renderReel: vi.fn(async (_i: any, dir: string) => join(dir, "reel.mp4")),
-    releases: { uploadAsset: vi.fn(async () => reelUrl) },
-    ...over,
-  } as any);
-
-  it("uploads the video and links it in the issue", async () => {
-    const d: any = await reelDeps();
-    const r = await runDailyPipeline(d);
-    expect(r.status).toBe("prepared");
-    expect(d.renderReel.mock.calls[0][0]).toMatchObject({ category: "solar_system", content: { title: "Başlık *x*" } });
-    expect(d.releases.uploadAsset).toHaveBeenCalledWith("reel-2026-11-21.mp4", expect.stringMatching(/reel\.mp4$/));
-    const body = d.issues.create.mock.calls[0][1];
-    expect(body).toContain("### Reel");
-    expect(body).toContain(`[🎬 Reel videosunu indir](${reelUrl})`);
+describe("Reel render failures", () => {
+  it("still prepares the post when taking the stills fails, and says the check could not run", async () => {
+    const d = await deps({ extractFrames: vi.fn(async () => { throw new Error("ffmpeg: no such file"); }) } as any);
+    expect((await runDailyPipeline(d)).status).toBe("prepared");
+    expect(d.renderReel).toHaveBeenCalledTimes(1);
+    expect(d.releases!.uploadAsset).toHaveBeenCalledTimes(1);
+    expect((d.issues!.create as any).mock.calls[0][1]).toContain("kontrol yapılamadı");
   });
 
-  it("still prepares the carousel when the Reel fails, with a warning", async () => {
-    const d: any = await reelDeps({ renderReel: vi.fn(async () => { throw new Error("ffmpeg missing"); }) });
-    const r = await runDailyPipeline(d);
-    expect(r.status).toBe("prepared");
-    expect(d.releases.uploadAsset).not.toHaveBeenCalled();
-    expect(d.issues.create.mock.calls[0][1]).toContain("> ⚠️ Reel üretilemedi: video üretilemedi (ffmpeg missing). Carousel'i her zamanki gibi paylaşabilirsin.");
+  it("fails the day when the Reel cannot be rendered twice", async () => {
+    const d = await deps({ renderReel: vi.fn(async () => { throw new Error("ffmpeg missing"); }) } as any);
+    await expect(runDailyPipeline(d)).rejects.toThrow(/Reel render failed twice: ffmpeg missing/);
+    expect(d.renderReel).toHaveBeenCalledTimes(2);
+    expect(d.releases!.uploadAsset).not.toHaveBeenCalled();
+    expect(d.issues!.create).not.toHaveBeenCalled();
   });
 
-  it("warns when the upload fails", async () => {
-    const d: any = await reelDeps({ releases: { uploadAsset: vi.fn(async () => { throw new Error("HTTP 500"); }) } });
-    await runDailyPipeline(d);
-    expect(d.issues.create.mock.calls[0][1]).toContain("Reel üretilemedi: video yüklenemedi (HTTP 500)");
-  });
-
-  it("survives a render that rejects with a non-Error", async () => {
-    const d: any = await reelDeps({ renderReel: vi.fn(async () => { throw "boom plain"; }) });
-    const r = await runDailyPipeline(d);
-    expect(r.status).toBe("prepared");
-    expect(d.issues.create.mock.calls[0][1]).toContain("Reel üretilemedi: video üretilemedi (boom plain)");
-  });
-
-  it("survives an upload that rejects with a non-Error", async () => {
-    const d: any = await reelDeps({ releases: { uploadAsset: vi.fn(async () => { throw "upload plain"; }) } });
-    const r = await runDailyPipeline(d);
-    expect(r.status).toBe("prepared");
-    expect(d.issues.create.mock.calls[0][1]).toContain("Reel üretilemedi: video yüklenemedi (upload plain)");
-  });
-
-  it("gives up on a render that never settles and still prepares the carousel", async () => {
-    vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout"] });
-    try {
-      const d: any = await reelDeps({ renderReel: vi.fn(() => new Promise<string>(() => {})) });
-      let settled = false;
-      const run = runDailyPipeline(d).finally(() => { settled = true; });
-      // the pipeline does real async work before the render starts; keep advancing until the 180 s timer has fired
-      while (!settled) {
-        await vi.advanceTimersByTimeAsync(180_000);
-        await new Promise((res) => setImmediate(res));
-      }
-      const r = await run;
-      expect(r.status).toBe("prepared");
-      expect(d.issues.create.mock.calls[0][1]).toContain("Reel üretilemedi: video üretilemedi (180 sn içinde bitmedi)");
-    } finally {
-      vi.useRealTimers();
-    }
-  });
-
-  it("renders but never uploads in a dry run", async () => {
-    const d: any = await reelDeps({ dryRun: true });
-    await runDailyPipeline(d);
-    expect(d.renderReel).toHaveBeenCalled();
-    expect(d.releases.uploadAsset).not.toHaveBeenCalled();
-  });
-
-  it("skips the Reel in instagram mode", async () => {
-    const d: any = await reelDeps({ publishMode: "instagram" });
-    await runDailyPipeline(d);
-    expect(d.renderReel).not.toHaveBeenCalled();
+  it("goes on when the second render attempt works", async () => {
+    const d = await deps();
+    const ok = (d.renderReel as any).getMockImplementation();
+    (d.renderReel as any).mockImplementationOnce(async () => { throw new Error("chrome crashed"); }).mockImplementation(ok);
+    expect((await runDailyPipeline(d)).status).toBe("prepared");
+    expect(d.renderReel).toHaveBeenCalledTimes(2);
   });
 });

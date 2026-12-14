@@ -1,32 +1,32 @@
 import type { AskJson } from "./claude.js";
-import { CarouselSchema } from "./schemas.js";
-import type { CarouselContent, Slide, SourceMaterial, TopicChoice } from "./types.js";
-import { verifyCarousel } from "./verify.js";
+import { ReelSchema } from "./schemas.js";
+import type { ReelContent, SourceMaterial, TopicChoice } from "./types.js";
+import { verifyReel } from "./verify.js";
 
-const SYSTEM = `You write Turkish Instagram carousel posts for a space and astronomy page.
+const SYSTEM = `You write short vertical videos (Instagram Reels) for an English-language space and astronomy page.
 Use ONLY facts stated in the provided NASA source text. Do not add any number, date, name or claim that is not in the source.
 If the source does not support a detail, leave it out rather than guessing.
 
-THE SLIDES TELL THE STORY
-Most people only swipe the slides and never open the caption, so the slides alone must carry one complete story with a payoff.
-Before writing, find the single most surprising fact, contrast or consequence in the source. The whole carousel builds toward it.
-- Cover title: open a curiosity gap. Use a concrete number, name or contrast from the source and leave a question in the reader's mind that the slides answer. Never a bare topic label ("Satürn'ün halkaları") and never a vague teaser ("Bunu bilmiyordunuz!").
-- First slide (setup): ground the reader: what we are looking at, or what one would normally expect.
-- Middle slide (turn): the surprise, the detail that breaks that expectation, told with the source's concrete numbers or names.
-- Last slide (payoff): what it means; the one sentence a reader could repeat to a friend. It answers the cover's question.
-With only two slides, merge setup and turn into the first slide. Each slide continues the previous one and makes the reader want the next; never a list of unrelated facts.
-Write like you are telling a friend, not like an encyclopedia: short sentences, direct address is welcome ("Şunu düşünün:"). No abstract filler such as "evrenin gizemleri", "büyüleyici", "inanılmaz bir yolculuk".
-The optional slide heading is a 1-3 word label for that beat, not a summary of the body.
+THE SCENES TELL THE STORY
+Most people only watch the video and never open the caption, so the cover and the scenes alone must carry one complete story with a payoff.
+Before writing, find the single most surprising fact, contrast or consequence in the source. The whole Reel builds toward it.
+- Cover title (the hook): open a curiosity gap. Use a concrete number, name or contrast from the source and leave a question in the viewer's mind that the scenes answer. Never a bare topic label ("Saturn's rings") and never a vague teaser ("You didn't know this!"). Wrap exactly one word in *asterisks*.
+- subject: the official name as the source gives it; never invent a catalogue number. Shown small above the title, e.g. "Crab Nebula · M1" or "Europa Clipper".
+- First scene (setup): ground the viewer: what we are looking at, or what one would normally expect.
+- Middle scene (turn): the surprise, the detail that breaks that expectation.
+- Last scene (payoff): what it means; the one sentence a viewer could repeat to a friend. It answers the cover's question.
+With only two scenes, merge setup and turn into the first. Each scene continues the previous one; never a list of unrelated facts. No clickbait lies: the scenes keep the cover's promise.
+Each scene has a 1-3 word label (sentence case, e.g. "Same mirror") naming the beat, and 1-3 lines shown one at a time.
+Lines: each line is read in about two seconds, carries one idea and never ends mid-sentence; at most 50 characters. At most one word per scene may be wrapped in *asterisks*.
+Numbers: keep the source's concrete numbers and names in the lines ("100 times wider than Hubble's view", not "much wider").
+Write like you are telling a friend, not like an encyclopedia: short sentences, plain words. Never use filler such as "mysteries of the universe", "mind-blowing", "incredible journey" or "you won't believe".
+Each scene gets its own picture, so do not write "this image" in the lines; give each scene 2-3 varied image searches (one specific, one broader; for a spacecraft or mission also '<name> artist concept') for a picture of exactly what it says.
 
 THE CAPTION ADDS, IT DOES NOT REPEAT
-Open the caption with a line that works on its own in the feed (people see only the first ~125 characters). Then add context or a detail from the source that the slides did not use, if there is one, and end with one specific question readers can answer in the comments. Do not retell the slides.
+Open the caption with a line that works on its own in the feed (people see only the first ~125 characters). Then add context or a detail from the source that the scenes did not use, if there is one. The caption ends with one specific question viewers can answer in the comments. Do not retell the scenes.
 
-Tone: curious, clear, friendly; natural Turkish. No clickbait lies: the slides must keep the cover's promise.
-No emoji anywhere in the title, slide headings or slide bodies. The caption may use at most two emoji.
-Each info slide gets its own picture, so do not write "this image" / "bu görüntüde" on info slides; give each slide 2-3 varied image searches (one specific, one broader; for a spacecraft or mission also '<name> artist concept') for a picture of exactly what it says.
-
-THE REEL
-The same story also becomes a short vertical video. For each slide write "reel": 1-3 short lines (max 50 characters each) that tell that slide's body in order, one line on screen at a time. Shorten and split the body; add no fact that the body does not state. One word per slide may be wrapped in *asterisks* for emphasis. No emoji.`;
+Tone: curious, clear, friendly; natural English.
+No emoji anywhere in the title, subject, labels or lines. The caption may use at most two emoji.`;
 
 /** The text for this topic could not be written within the rules; another topic may work. */
 export class WriteError extends Error {
@@ -36,55 +36,64 @@ export class WriteError extends Error {
   }
 }
 
-const MAX_BODY = 180;
 export const HASHTAGS_MIN = 8;
 export const HASHTAGS_MAX = 12;
-export const REEL_MAX_LINES = 3;
-export const REEL_MAX_CHARS = 50;
+export const MAX_LINES = 3;
+export const MAX_LINE_CHARS = 50;
+const MAX_TITLE_CHARS = 60;
+const MAX_SUBJECT_CHARS = 32;
 const visibleLength = (s: string) => s.replace(/\*/g, "").length;
-
-/** The slide's Reel lines: the writer's when they follow the rules, else the body's first sentences. */
-export function reelLines(slide: Slide): string[] {
-  const own = (slide.reel ?? []).map(stripEmoji).filter(Boolean);
-  if (own.length >= 1 && own.length <= REEL_MAX_LINES && own.every((l) => visibleLength(l) <= REEL_MAX_CHARS)) return own;
-  // Split after . ! ? … followed by a space, so "19.000" or "2,4" stay whole.
-  const sentences = stripEmoji(slide.body).split(/(?<=[.!?…])\s+/).map((s) => s.trim()).filter(Boolean);
-  return (sentences.length ? sentences : [slide.body]).slice(0, REEL_MAX_LINES);
-}
+const emphasisCount = (s: string) => s.match(/\*[^*]+\*/g)?.length ?? 0;
 
 interface ShapeProblem { message: string; fatal: boolean }
 
-/** Rules the schema cannot enforce. Fatal ones break the slides; the rest are fixed up after one rewrite. */
-export function shapeProblems(c: CarouselContent): ShapeProblem[] {
+/** Rules the schema cannot enforce. Fatal ones break the Reel; too many or too few hashtags is fixed up after one rewrite. */
+export function shapeProblems(c: ReelContent): ShapeProblem[] {
   const problems: ShapeProblem[] = [];
-  if (c.slides.length < 2 || c.slides.length > 3) problems.push({ message: `Carousel must have 2-3 slides, got ${c.slides.length}`, fatal: true });
-  for (const s of c.slides) {
-    if (s.body.length > MAX_BODY) problems.push({ message: `Slide body exceeds ${MAX_BODY} characters (${s.body.length}): ${s.body.slice(0, 40)}…`, fatal: true });
+  const fatal = (message: string) => problems.push({ message, fatal: true });
+  if (c.scenes.length < 2 || c.scenes.length > 3) fatal(`Reel must have 2-3 scenes, got ${c.scenes.length}`);
+  for (const [i, s] of c.scenes.entries()) {
+    if (s.lines.length < 1 || s.lines.length > MAX_LINES) fatal(`Scene ${i + 1} must have 1-${MAX_LINES} lines, got ${s.lines.length}`);
+    for (const l of s.lines) {
+      if (visibleLength(l) > MAX_LINE_CHARS) fatal(`Scene ${i + 1} line exceeds ${MAX_LINE_CHARS} characters (${visibleLength(l)}): ${l}`);
+    }
+    if (!s.label.trim()) fatal(`Scene ${i + 1} label is empty`);
+    const emphasised = s.lines.reduce((n, l) => n + emphasisCount(l), 0);
+    if (emphasised > 1) fatal(`Scene ${i + 1} may have at most one *word*, got ${emphasised}`);
   }
+  if (emphasisCount(c.title) !== 1) fatal(`Title must have exactly one *word*, got ${emphasisCount(c.title)}: ${c.title}`);
+  if (visibleLength(c.title) > MAX_TITLE_CHARS) fatal(`Title exceeds ${MAX_TITLE_CHARS} characters (${visibleLength(c.title)}): ${c.title}`);
+  const subject = c.subject.trim();
+  if (!subject || subject.length > MAX_SUBJECT_CHARS) fatal(`Subject must be 1-${MAX_SUBJECT_CHARS} characters, got ${subject.length}: ${subject}`);
   if (c.hashtags.length < HASHTAGS_MIN || c.hashtags.length > HASHTAGS_MAX) {
     problems.push({ message: `Hashtags must be ${HASHTAGS_MIN}-${HASHTAGS_MAX}, got ${c.hashtags.length}`, fatal: false });
-  }
-  for (const [i, s] of c.slides.entries()) {
-    if (!s.reel) continue; // a missing reel is made from the body
-    if (s.reel.length < 1 || s.reel.length > REEL_MAX_LINES) {
-      problems.push({ message: `Slide ${i + 1} reel must have 1-${REEL_MAX_LINES} lines, got ${s.reel.length}`, fatal: false });
-    }
-    for (const l of s.reel) {
-      if (visibleLength(l) > REEL_MAX_CHARS) problems.push({ message: `Slide ${i + 1} reel line exceeds ${REEL_MAX_CHARS} characters (${visibleLength(l)}): ${l}`, fatal: false });
-    }
   }
   return problems;
 }
 
-export async function writeCarousel(args: {
+/** Strips emoji from the on-screen text, so the shape rules are checked on what will be shown. */
+function clean(c: ReelContent): ReelContent {
+  return {
+    ...c,
+    title: stripEmoji(c.title),
+    subject: stripEmoji(c.subject),
+    scenes: c.scenes.map((s) => ({
+      label: stripEmoji(s.label),
+      lines: s.lines.map(stripEmoji).filter(Boolean),
+      ...(s.imageQueriesEn?.length ? { imageQueriesEn: s.imageQueriesEn } : {}),
+    })),
+  };
+}
+
+export async function writeReel(args: {
   askJson: AskJson;
   topic: TopicChoice;
   source: SourceMaterial;
   feedback?: string[];
-}): Promise<CarouselContent> {
-  const ask = (shapeFeedback: string[]) => {
+}): Promise<ReelContent> {
+  const ask = async (shapeFeedback: string[]) => {
     const parts = [
-      `TOPIC: ${args.topic.titleTr}`,
+      `TOPIC: ${args.topic.title}`,
       `NASA SOURCE TEXT:\n${args.source.text}`,
     ];
     if (args.feedback?.length) {
@@ -93,7 +102,7 @@ export async function writeCarousel(args: {
     if (shapeFeedback.length) {
       parts.push(`Your previous draft broke these format rules. Fix them:\n${shapeFeedback.map((f) => `- ${f}`).join("\n")}`);
     }
-    return args.askJson({ schema: CarouselSchema, system: SYSTEM, user: parts.join("\n\n") });
+    return clean(await args.askJson({ schema: ReelSchema, system: SYSTEM, user: parts.join("\n\n") }));
   };
 
   let c = await ask([]);
@@ -104,21 +113,11 @@ export async function writeCarousel(args: {
   }
   const fatal = problems.find((p) => p.fatal);
   if (fatal) throw new WriteError(fatal.message);
-  if (problems.length) console.warn(`Accepting carousel with: ${problems.map((p) => p.message).join("; ")}`);
-  return {
-    ...c,
-    title: stripEmoji(c.title),
-    slides: c.slides.map((s) => ({
-      ...(s.heading ? { heading: stripEmoji(s.heading) } : {}),
-      body: stripEmoji(s.body),
-      ...(s.imageQueriesEn?.length ? { imageQueriesEn: s.imageQueriesEn } : {}),
-      reel: reelLines(s),
-    })),
-    hashtags: c.hashtags.slice(0, HASHTAGS_MAX),
-  };
+  if (problems.length) console.warn(`Accepting Reel with: ${problems.map((p) => p.message).join("; ")}`);
+  return { ...c, hashtags: c.hashtags.slice(0, HASHTAGS_MAX) };
 }
 
-/** Slides are typeset text; emoji render as off-topic coloured blobs there, so they are removed whatever the model wrote. */
+/** On-screen text is typeset; emoji render as off-topic coloured blobs there, so they are removed whatever the model wrote. */
 export function stripEmoji(s: string): string {
   return s
     .replace(/[\p{Extended_Pictographic}\p{Regional_Indicator}\u{1F3FB}-\u{1F3FF}\u200D\uFE0E\uFE0F\u20E3]/gu, "")
@@ -135,20 +134,20 @@ export interface Verification {
   attempts: number;
 }
 
-export async function writeVerifiedCarousel(args: {
+export async function writeVerifiedReel(args: {
   askJson: AskJson;
   topic: TopicChoice;
   source: SourceMaterial;
-}): Promise<{ content: CarouselContent; verification: Verification }> {
+}): Promise<{ content: ReelContent; verification: Verification }> {
   // Every rejected sentence stays in the feedback, so a rewrite cannot slip an earlier claim back in.
   const rejected: string[] = [];
   let last: string[] = [];
   for (let attempt = 1; attempt <= MAX_WRITE_ATTEMPTS; attempt++) {
-    const content = await writeCarousel({ ...args, feedback: rejected.length ? [...rejected] : undefined });
-    const v = await verifyCarousel({ askJson: args.askJson, content, sourceText: args.source.text });
+    const content = await writeReel({ ...args, feedback: rejected.length ? [...rejected] : undefined });
+    const v = await verifyReel({ askJson: args.askJson, content, sourceText: args.source.text });
     if (v.supported) return { content, verification: { supported: true, unsupported: v.unsupported, attempts: attempt } };
     last = v.unsupported;
     for (const s of v.unsupported) if (!rejected.includes(s)) rejected.push(s);
   }
-  throw new WriteError(`Carousel failed fact verification ${MAX_WRITE_ATTEMPTS} times: ${last.join(" | ")}`);
+  throw new WriteError(`Reel failed fact verification ${MAX_WRITE_ATTEMPTS} times: ${last.join(" | ")}`);
 }

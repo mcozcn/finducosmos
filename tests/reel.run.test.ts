@@ -19,7 +19,7 @@ describe("renderReel default runner", () => {
     const out = await mkdtemp(join(tmpdir(), "fc-reel-"));
     try {
       await renderReel({
-        content: { title: "t", slides: [{ body: "Bir." }, { body: "İki." }], caption: "c", hashtags: [] },
+        content: { title: "t", subject: "s", scenes: [{ label: "A", lines: ["One."] }, { label: "B", lines: ["Two."] }], caption: "c", hashtags: [] },
         category: "stars_galaxies", credit: "NASA", image: Buffer.from("img"),
       }, out);
       expect(calls[0].opts.env).toMatchObject({ DO_NOT_TRACK: "1", HYPERFRAMES_NO_TELEMETRY: "1" });

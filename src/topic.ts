@@ -2,9 +2,10 @@ import type { AskJson } from "./claude.js";
 import { TopicSchema } from "./schemas.js";
 import { CATEGORIES, type Category, type NewsItem, type TopicChoice } from "./types.js";
 
-const SYSTEM = `You choose one topic per day for a Turkish-language Instagram page about space and astronomy.
-Audience: curious general public in Turkey. Topics must be things NASA has published images and descriptions about.
-Prefer surprising, concrete, visual topics. Write titleTr in natural Turkish.
+const SYSTEM = `You choose one topic per day for an English-language Instagram page about space and astronomy.
+Audience: curious general public. Topics must be things NASA has published images and descriptions about.
+Prefer surprising, concrete, visual topics. Write title in natural English.
+The recent titles list may contain Turkish titles (older posts); a topic about the same object or event as any of them, in any language, counts as a repeat.
 Recent NASA news: if the list holds a story that is genuinely interesting and visual for this audience (a new image, a discovery, a launch or landing, a record), choose it and set newsUrl to its link; the topic is then that story.
 Never choose contracts, vendor selections, seminars, event announcements, puzzles, staff news or policy news without a picture.
 If no news item qualifies, set newsUrl to null and choose a timeless topic.`;
@@ -52,7 +53,7 @@ export async function pickTopic(args: {
   if (t.useApod && !args.apodTitle) throw new TopicRuleError("Topic wants APOD but there is no image APOD today", t);
   if (t.useApod && t.newsUrl) throw new TopicRuleError("Topic wants both APOD and a news story; choose one", t);
   if (t.newsUrl && !news.some((n) => n.link === t.newsUrl)) throw new TopicRuleError(`Topic newsUrl is not in the news list: ${t.newsUrl}`, t);
-  const norm = (s: string) => s.trim().toLocaleLowerCase("tr");
-  if (banned.some((b) => norm(b) === norm(t.titleTr))) throw new TopicRuleError(`Topic repeats a recent title: ${t.titleTr}`, t);
+  const norm = (s: string) => s.trim().toLowerCase();
+  if (banned.some((b) => norm(b) === norm(t.title))) throw new TopicRuleError(`Topic repeats a recent title: ${t.title}`, t);
   return t;
 }

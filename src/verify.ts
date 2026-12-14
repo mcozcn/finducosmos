@@ -1,24 +1,26 @@
 import type { AskJson } from "./claude.js";
 import { VerifySchema } from "./schemas.js";
-import type { CarouselContent } from "./types.js";
+import type { ReelContent } from "./types.js";
 
-const SYSTEM = `You are a strict fact checker. You compare Turkish Instagram slide text against an English NASA source text.
+const SYSTEM = `You are a strict fact checker. You compare English Instagram Reel text against an English NASA source text.
 A sentence is supported only if every fact in it (numbers, names, dates, causes, comparisons) is stated in or directly implied by the source.
 Rhetorical hooks, questions and calls to action without factual claims count as supported.
-A faithful Turkish paraphrase of a stated fact is supported. Turkish number formatting (decimal comma, thousands dot: 43,2 = 43.2; 24.749 = 24,749) and unit conversions or rounding of numbers given in the source do not make a sentence unsupported.`;
+A faithful paraphrase of a stated fact is supported. Unit conversions or rounding of numbers given in the source do not make a sentence unsupported.`;
 
-export async function verifyCarousel(args: {
+export async function verifyReel(args: {
   askJson: AskJson;
-  content: CarouselContent;
+  content: ReelContent;
   sourceText: string;
 }): Promise<{ supported: boolean; unsupported: string[] }> {
+  const c = args.content;
+  // The cover title, the subject, every scene line with its label, and the caption.
   const sentences = [
-    args.content.title,
-    ...args.content.slides.map((s) => [s.heading, s.body].filter(Boolean).join(" — ")),
-    ...args.content.slides.flatMap((s) => s.reel ?? []),
-    args.content.caption,
+    c.title,
+    `subject: ${c.subject}`,
+    ...c.scenes.flatMap((s) => s.lines.map((l) => `${s.label} — ${l}`)),
+    c.caption,
   ];
-  const user = `SOURCE TEXT:\n${args.sourceText}\n\nSLIDE TEXTS TO CHECK (one per line):\n${sentences.map((s) => `- ${s}`).join("\n")}\n\nList every unsupported sentence verbatim.`;
+  const user = `SOURCE TEXT:\n${args.sourceText}\n\nREEL TEXTS TO CHECK (one per line):\n${sentences.map((s) => `- ${s}`).join("\n")}\n\nList every unsupported sentence verbatim.`;
   const r = await args.askJson({ schema: VerifySchema, system: SYSTEM, user });
   return { supported: r.supported && r.unsupported.length === 0, unsupported: r.unsupported };
 }

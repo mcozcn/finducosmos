@@ -5,4 +5,5 @@ node_modules/
 posts/*/html/
 posts/*/reel/
 posts/*/reel.mp4
+posts/*/frames/
 posts/e2e-reel/

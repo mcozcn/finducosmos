@@ -3,7 +3,7 @@ import { tmpdir } from "node:os";
 import { z } from "zod";
 import { CLAUDE_EFFORT, CLAUDE_FALLBACK_MODEL, CLAUDE_MODEL } from "./config.js";
 
-/** readDirs: folders Claude may open files from (read-only), e.g. to look at rendered cards. */
+/** readDirs: folders Claude may open files from (read-only), e.g. to look at stills from the rendered Reel. */
 export type AskJson = <S extends z.ZodType>(args: { schema: S; system: string; user: string; readDirs?: string[] }) => Promise<z.infer<S>>;
 
 /** Runs the Claude Code CLI with the prompt on stdin; resolves with stdout whatever the exit code. */
