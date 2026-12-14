@@ -57,7 +57,7 @@ GitHub issue'ları Türkçe kalır, çünkü onları kullanıcı okur.
     imageQueriesEn: string[],  // 2-3 NASA Image Library araması (bugünkü kural)
   }>,
   caption: string,   // 300-900 karakter, hashtag yok, sahneleri tekrarlamaz, bir soruyla biter
-  hashtags: string[] // 8-12, '#' olmadan, yalnızca İngilizce
+  hashtags: string[] // 3 konuya özgü etiket, '#' olmadan, İngilizce; açıklamaya #space #nasa eklenir, toplam en fazla 5 (Instagram kuralı)
 }
 ```
 

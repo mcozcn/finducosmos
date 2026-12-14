@@ -18,7 +18,7 @@ export const ReelSchema = z.object({
     imageQueriesEn: z.array(z.string()).describe("2-3 varied English NASA Image Library searches (2-5 words each) for a picture of exactly what this scene says; for a spacecraft or mission also '<name> artist concept'"),
   })).describe("2 or 3 scenes that tell one story in order: setup, turn, payoff"),
   caption: z.string().describe("English Instagram caption body, 300-900 characters, no hashtags; adds to the scenes instead of repeating them and ends with one specific question"),
-  hashtags: z.array(z.string()).describe("8-12 English hashtags without '#'"),
+  hashtags: z.array(z.string()).describe("3 English hashtags without '#', the most specific to this Reel: the object, mission or telescope (e.g. 'GreatRedSpot', 'Juno', 'Jupiter'); not generic ones like space or nasa, which are added automatically"),
 });
 
 export const VerifySchema = z.object({

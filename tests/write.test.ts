@@ -12,7 +12,7 @@ const good: ReelContent = {
     { label: "Falling", lines: ["The ice falls onto Saturn", "A little every day"] },
   ],
   caption: "About Saturn. What would you ask Cassini?",
-  hashtags: ["space", "saturn", "rings", "planet", "nasa", "cassini", "ice", "universe"],
+  hashtags: ["Saturn", "Cassini", "SaturnRings"],
 };
 
 /** A writer that returns `bad` first and `second` (default: the same) on the rewrite. */
@@ -90,21 +90,21 @@ describe("writeReel", () => {
     expect(shapeProblems(withScene(0, { lines: [`*${"y".repeat(50)}*`] }))).toEqual([]);
   });
 
-  it("asks once for 8-12 hashtags, then trims extras instead of failing", async () => {
+  it("asks once for 1-5 hashtags, then trims extras instead of failing", async () => {
     const many = Array.from({ length: 20 }, (_, i) => `t${i}`);
     const ask = vi.fn(async (_args: any) => ({ ...good, hashtags: many }));
     const warn = vi.spyOn(console, "warn").mockImplementation(() => {});
     const c = await writeReel({ askJson: ask as any, topic, source });
     expect(ask).toHaveBeenCalledTimes(2);
-    expect((ask.mock.calls[1][0] as any).user).toContain("Hashtags must be 8-12");
-    expect(c.hashtags).toHaveLength(12);
+    expect((ask.mock.calls[1][0] as any).user).toContain("Hashtags must be 1-5");
+    expect(c.hashtags).toHaveLength(5);
     warn.mockRestore();
   });
 
-  it("accepts too few hashtags after the rewrite (core tags are added by the caption)", async () => {
-    const ask = vi.fn(async (_args: any) => ({ ...good, hashtags: ["space"] }));
+  it("accepts no hashtags after the rewrite (core tags are added by the caption)", async () => {
+    const ask = vi.fn(async (_args: any) => ({ ...good, hashtags: [] }));
     const warn = vi.spyOn(console, "warn").mockImplementation(() => {});
-    await expect(writeReel({ askJson: ask as any, topic, source })).resolves.toMatchObject({ hashtags: ["space"] });
+    await expect(writeReel({ askJson: ask as any, topic, source })).resolves.toMatchObject({ hashtags: [] });
     warn.mockRestore();
   });
 

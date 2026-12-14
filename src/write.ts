@@ -36,8 +36,8 @@ export class WriteError extends Error {
   }
 }
 
-export const HASHTAGS_MIN = 8;
-export const HASHTAGS_MAX = 12;
+export const HASHTAGS_MIN = 1;
+export const HASHTAGS_MAX = 5;
 export const MAX_LINES = 3;
 export const MAX_LINE_CHARS = 50;
 const MAX_TITLE_CHARS = 60;
