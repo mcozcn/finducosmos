@@ -111,9 +111,8 @@ describe("reelProjectFiles", () => {
       content: withScenes(["Short", "This line is long enough to wrap twice"], ["Short"]),
       slidePictures: [],
     })));
-    // Tallest line wraps to 2 rows of 76px: ceil(2 × 82.08) + 6 = 171 → top 1690 − 171; the label sits 64px above.
+    // Tallest line wraps to 2 rows of 76px: ceil(2 × 82.08) + 6 = 171 → top 1690 − 171.
     expect(files["compositions/sahne1.html"]).toContain(".satir { top: 1519px; }");
-    expect(files["compositions/sahne1.html"]).toContain(".baslik { top: 1455px; }");
     // One row: ceil(82.08) + 6 = 89 → top 1601.
     expect(files["compositions/sahne2.html"]).toContain(".satir { top: 1601px; }");
     // The cover title's bottom edge is at y 1660.
@@ -155,19 +154,20 @@ describe("reelProjectFiles", () => {
     expect(all).toContain("Follow for a new piece of the universe every day");
   });
 
-  it("shows the subject above the cover title, the English category, a scene counter and the image credit", () => {
+  it("shows only the big text: no subject, category, scene counter or image credit over the picture", () => {
     const files = reelProjectFiles(reelPlan(input()));
     const cover = files["compositions/kapak.html"] as string;
-    expect(cover).toContain('<div id="kapak-konu" class="konu">Crab Nebula · M1</div>Title <em>x</em>');
-    expect(cover).toContain(">Stars &amp; Galaxies</div>");
+    expect(cover).toContain(">Title <em>x</em></div>");
+    expect(cover).not.toContain("Crab Nebula · M1");
+    expect(cover).not.toContain("Stars &amp; Galaxies");
     expect(files["index.html"]).toContain('<html lang="en">');
-    const s1 = files["compositions/sahne1.html"] as string;
-    expect(s1).toContain(">01/02  Same mirror</div>");
-    expect(files["compositions/sahne2.html"]).toContain(">02/02  Short</div>");
-    expect(s1).toContain('{ opacity: 0 }, { opacity: 1, duration: 0.3, ease: "power2.out" }, 0.2);');
-    expect(s1).toContain(">Image · ESA</div>");
-    const noSubject = input({ content: { ...input().content, subject: "" } });
-    expect(reelProjectFiles(reelPlan(noSubject))["compositions/kapak.html"]).not.toContain("konu\"");
+    for (const id of ["sahne1", "sahne2"]) {
+      const scene = files[`compositions/${id}.html`] as string;
+      expect(scene).not.toMatch(/\d\d\/\d\d {2}/);
+      expect(scene).not.toContain("Image · ");
+      expect(scene).not.toContain('class="baslik');
+      expect(scene).not.toContain('class="kredi');
+    }
   });
 
   it("keeps the closing text inside the safe zone (x 120-880)", () => {

@@ -125,16 +125,13 @@ const BASE_CSS = `
     .sigdir { position: absolute; left: 0; top: ${FIT_TOP}px; width: ${REEL_W}px; height: ${FIT_H}px; }
     .sigdir img { display: block; width: 100%; height: 100%; object-fit: contain; }
     .marka { position: absolute; left: 120px; top: 300px; width: 840px; text-align: center; font: 600 30px/1 "Archivo"; font-stretch: 125%; text-shadow: 0 1px 12px rgba(0,0,0,0.6); }
-    .konu { margin-bottom: 28px; font: 500 30px/1 "IBM Plex Mono"; letter-spacing: 0.02em; color: ${DIM}; }
     .kapak-baslik { position: absolute; left: 120px; bottom: 260px; width: 840px; text-align: center; font: 600 100px/1 "Archivo"; font-stretch: 82%; letter-spacing: -0.015em; }
     .kapak-baslik em { font-style: normal; font-weight: 800; }
-    .baslik { position: absolute; left: 120px; top: 790px; width: 840px; text-align: center; white-space: pre; font: 500 28px/1 "IBM Plex Mono"; letter-spacing: 0.02em; color: ${DIM}; }
     .satir { position: absolute; left: 120px; top: 850px; width: 840px; text-align: center; overflow: hidden; }
     .satir > div { font: 400 76px/1.08 "Archivo"; font-stretch: 100%; padding-bottom: 6px; }
     .satir.orta > div { font-size: 62px; }
     .satir.kucuk > div { font-size: 52px; }
-    .satir em { font-style: normal; font-weight: 700; }
-    .kredi { position: absolute; left: 120px; top: 1720px; width: 840px; text-align: center; font: 400 22px/1.3 "IBM Plex Mono"; color: ${DIM}; }`;
+    .satir em { font-style: normal; font-weight: 700; }`;
 
 /** Size that covers the vertical frame, and how far it may pan sideways without showing an edge. */
 function fit(image: Buffer): { w: number; h: number; slack: number } {
@@ -215,14 +212,12 @@ ${body}
 function coverFile(p: ReelPlan): string {
   const d = p.cover.duration;
   const ph = photo("kapak", p.cover.picture, p.pictures[p.cover.picture], d);
-  const konu = p.cover.subject ? `<div id="kapak-konu" class="konu">${escapeHtml(p.cover.subject)}</div>` : "";
   const body = [
     ph.html,
     `    <div id="kapak-marka" class="marka clip" data-start="0" data-duration="${d}">finducosmos</div>`,
     // On screen from frame 0, subject included: the first frame is the thumbnail and the hook.
-    // The subject sits in the title block so it stays 28px above however many rows the title takes.
-    `    <div id="kapak-baslik" class="kapak-baslik clip" data-start="0" data-duration="${d}">${konu}${emphasize(p.cover.title)}</div>`,
-    `    <div id="kapak-kredi" class="kredi clip" data-start="0" data-duration="${d}">${escapeHtml(p.cover.category)}</div>`,
+    // Only the title over the picture: small labels collided with the big text and the platforms' own UI.
+    `    <div id="kapak-baslik" class="kapak-baslik clip" data-start="0" data-duration="${d}">${emphasize(p.cover.title)}</div>`,
   ].join("\n");
   return compositionFile("kapak", ph.css, body, motionJs("kapak", "pan", p.pictures[p.cover.picture], d));
 }
@@ -249,25 +244,19 @@ function lineHeight(text: string): number {
   return Math.ceil(rows * px * 1.08) + 6;
 }
 
-function sceneFile(p: ReelPlan, s: ReelScene, index: number): string {
+function sceneFile(p: ReelPlan, s: ReelScene): string {
   const ph = photo(s.id, s.picture, p.pictures[s.picture], s.duration, s.motion === "fit");
   const parts = [ph.html];
   const js = [motionJs(s.id, s.motion, p.pictures[s.picture], s.duration), enterJs(s.id, s.enter)];
   // Lines replace each other in one spot, so the scene's tallest line sets where the text starts:
-  // the block then ends at TEXT_BOTTOM, and the label sits just above it.
+  // the block then ends at TEXT_BOTTOM. No label or credit around it: they collided with the lines.
   const lineTop = TEXT_BOTTOM - Math.max(...s.lines.map((l) => lineHeight(l.text)));
-  const css = `${ph.css}\n    .satir { top: ${lineTop}px; }\n    .baslik { top: ${lineTop - 64}px; }`;
-  if (s.label) {
-    const counter = `${String(index + 1).padStart(2, "0")}/${String(p.scenes.length).padStart(2, "0")}`;
-    parts.push(`    <div id="${s.id}-baslik" class="baslik clip" data-start="0.2" data-duration="${round(s.duration - 0.2)}">${counter}  ${escapeHtml(s.label)}</div>`);
-    js.push(`tl.fromTo("#${s.id}-baslik", { opacity: 0 }, { opacity: 1, duration: 0.3, ease: "power2.out" }, 0.2);`);
-  }
+  const css = `${ph.css}\n    .satir { top: ${lineTop}px; }`;
   s.lines.forEach((l, i) => {
     const lid = `${s.id}-s${i + 1}`;
     parts.push(`    <div id="${lid}" class="satir${lineSize(l.text)} clip" data-start="${l.start}" data-duration="${l.duration}"><div>${emphasize(l.text)}</div></div>`);
     js.push(`tl.fromTo("#${lid} > div", { yPercent: 105 }, { yPercent: 0, duration: 0.45, ease: "power4.out" }, ${l.start});`);
   });
-  parts.push(`    <div id="${s.id}-kredi" class="kredi clip" data-start="0" data-duration="${s.duration}">Image · ${escapeHtml(s.credit)}</div>`);
   return compositionFile(s.id, css, parts.join("\n"), js.filter(Boolean).join("\n      "));
 }
 
@@ -332,7 +321,7 @@ ${hosts}
     "compositions/kapak.html": coverFile(p),
     "compositions/kapanis.html": closingFile(p),
   };
-  p.scenes.forEach((s, i) => { files[`compositions/${s.id}.html`] = sceneFile(p, s, i); });
+  p.scenes.forEach((s) => { files[`compositions/${s.id}.html`] = sceneFile(p, s); });
   for (const [name, data] of Object.entries(p.pictures)) files[`assets/img/${name}`] = data;
   return files;
 }
