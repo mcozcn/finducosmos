@@ -38,7 +38,7 @@ Actions → daily-post → Run workflow → `dry_run` **işaretsiz**. Video `ree
 
 ## 5. Günlük otomasyonu aç
 
-Settings → Secrets and variables → Actions → **Variables** → `ENABLE_SCHEDULE` = `true`. Artık her gün 16:07 (İstanbul) civarında Reel hazırlanır; GitHub geciktirirse 18:07 ve 20:07'de tekrar dener (cron `7 13,15,17 * * *`; hazırlanmış günü atlar). Kapatmak için `false` yap.
+Settings → Secrets and variables → Actions → **Variables** → `ENABLE_SCHEDULE` = `true`. Artık her gün 06:07 (İstanbul) civarında Reel hazırlanır; GitHub geciktirirse 08:07 ve 10:07'de tekrar dener (cron `7 3,5,7 * * *`; hazırlanmış günü atlar). Kapatmak için `false` yap.
 
 ## Günlük akış: issue'dan paylaşma
 

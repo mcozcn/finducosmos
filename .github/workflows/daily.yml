@@ -1,9 +1,9 @@
 name: daily-post
 on:
   schedule:
-    # 16:07, 18:07 and 20:07 Europe/Istanbul. GitHub can delay (or drop) scheduled runs by hours, so there
+    # 06:07, 08:07 and 10:07 Europe/Istanbul. GitHub can delay (or drop) scheduled runs by hours, so there
     # are three slots off the full hour; once the day is prepared, later runs skip it.
-    - cron: "7 13,15,17 * * *"
+    - cron: "7 3,5,7 * * *"
   workflow_dispatch:
     inputs:
       dry_run:
