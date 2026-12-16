@@ -76,5 +76,13 @@
     "status": "prepared",
     "issueUrl": "https://github.com/mcozcn/finducosmos/issues/11",
     "newsUrl": "https://www.nasa.gov/image-article/cyclones-spinning-in-opposite-directions/"
+  },
+  {
+    "date": "2026-12-16",
+    "category": "stars_galaxies",
+    "title": "Hubble Peers Into the Coalsack, a Dark Nebula Hiding Newborn Stars",
+    "status": "prepared",
+    "issueUrl": "https://github.com/mcozcn/finducosmos/issues/12",
+    "newsUrl": "https://science.nasa.gov/missions/hubble/hubble-reveals-the-darker-side-of-star-formation/"
   }
 ]
