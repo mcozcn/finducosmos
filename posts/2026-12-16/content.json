@@ -1,0 +1,130 @@
+{
+  "date": "2026-12-16",
+  "topic": {
+    "category": "stars_galaxies",
+    "title": "Hubble Peers Into the Coalsack, a Dark Nebula Hiding Newborn Stars",
+    "searchQueryEn": "Coalsack Nebula Hubble",
+    "useApod": false,
+    "newsUrl": "https://science.nasa.gov/missions/hubble/hubble-reveals-the-darker-side-of-star-formation/"
+  },
+  "source": {
+    "text": "Explore Hubble Hubble Home Overview About Hubble The History of Hubble Hubble Timeline Why Have a Telescope in Space? Hubble by the Numbers At the Museum FAQs Impact & Benefits Hubble’s Impact & Benefits Science Impacts Cultural Impact Technology Benefits Impact on Human Spaceflight Astro Community Impacts Science Hubble Science Science Themes Science Highlights Science Behind Discoveries Universe Uncovered Hubble’s Partners in Science Hubble & Citizen Science SI & Hubble Science Explore the Night Sky Observatory Hubble Observatory Hubble Design Mission Operations Science Operations Astronaut Missions to Hubble Hubble vs. Webb Hubble vs. Roman Team Hubble Team Career Aspirations Hubble Astronauts Multimedia Images Videos Online Activities e-Books Sonifications Podcasts 3D Hubble Models Lithographs Fact Sheets Posters Hubble on the NASA App Glossary News Hubble News Social Media Media Resources 35th Anniversary More Online Activities 4 min read Hubble Reveals the Darker Side of Star Formation This new image from the NASA/ESA Hubble Space Telescope features a rarely seen site of star formation. First identified in images from Hubble, this dark and dusty scene is in the constellation Cygnus (The Swan), and it’s inhabited by two remarkable concentrations of gas and dust above and to the right of the two bright stars in this image. The Northern Coalsack Nebula, where these small packets of dust and gas reside, is an absorption nebula that is visible not by emitting light, but by an absence of light. Such “dark nebulae” appear as holes in the endless field of stars in the sky — in reality, they block and absorb light emitted by the stars within and behind them. (Some holes, however, really are just holes .) They are a natural part of molecular clouds, which are regions filled with cold hydrogen molecules in which stars can form. In this area of the Northern Coalsack, the stars that formed have worn away much of the gas clouds that created them. The pair of bright stars in this image are helping to do just that. The smaller star is an O-type star, the hottest and most luminous class of star; the larger is a star of the slightly cooler B type, but it is a supergiant star and even more massive. These types of stars live relatively short lives, but they emit intense stellar winds and ultraviolet radiation that ionizes and disperses gas clouds. The result is that this area of space is largely transparent, with just a few misty, translucent clouds spread across the background. The two dark globules, which would normally be nearly invisible, are revealed by the strong ultraviolet radiation falling on them — this powerful radiation ionizes the hydrogen atoms in the clouds, which then emit light in a characteristic red color and drift away from the globules. Astronomers have named these clumps “Free-floating Evaporating Gaseous Globules”, or “frEGGs”! Much of the molecular cloud that once inhabited this region has been disintegrated, leaving behind only these frEGGs and the background gas. The frEGGs have not yet eroded away because they are denser than the rest of the cloud they were once embedded in. Within these dense clumps, new stars are forming. In the future, these hidden young stars may one day be revealed, either from the stellar winds and radiation from the newborn stars themselves, or from the massive stars continuing to chip away at the frEGGs’ borders. The Northern Coalsack sits near one end of the so-called “Great Rift”, an expanse of dark nebula that crosses through the center of the Milky Way galaxy as we see it from Earth. We see this feature because Earth sits out on one of our galaxy’s spiral arms, and when we look toward the middle of the galaxy’s disk, we peer through a network of overlapping dusty clouds. These clouds must be truly vast to block the light from the billions of stars on our galaxy’s far side: the dust grains that block our view are individually no larger than particles in a wisp of smoke. To evade this dusty obstacle, it’s necessary to move beyond what our eyes can see and into infrared astronomy. Infrared light can more easily pass through gas and dust clouds, rendering nebulae transparent. Hubble is well suited to tracing sculpted, dusty clouds like these frEGGs, bringing out intricate details for closer study. Astronomers used Hubble to carry out an observing program (# 15208 ; PI: Sahai) to study two dozen frEGGs. With Hubble’s sensitive Advanced Camera for Surveys working to pick out the faint glow of frEGGs, researchers aim to understand how frEGGs form and how their formation shapes the birth of stars within them. Text credit: ESA/Hubble Facebook logo @NASAHubble @NASAHubble Instagram logo @NASAHubble Media Contact : Claire Andreoli NASA’s Goddard Space Flight Center , Greenbelt, MD claire.andreoli@nasa.gov",
+    "sourceUrl": "https://science.nasa.gov/missions/hubble/hubble-reveals-the-darker-side-of-star-formation/",
+    "credit": "NASA, ESA/Hubble, and R. Sahai",
+    "imageUrl": "https://assets.science.nasa.gov/dynamicimage/assets/science/missions/hubble/nebulae/absorption/Hubble_NorthernCoalsack_potm2612a.jpg?w=2400"
+  },
+  "content": {
+    "title": "Two dark clumps in Cygnus are hiding *newborn* stars",
+    "subject": "Northern Coalsack Nebula",
+    "scenes": [
+      {
+        "label": "A hole in the sky",
+        "lines": [
+          "The Northern Coalsack is a dark nebula in Cygnus.",
+          "It looks like a *hole* in the field of stars.",
+          "Its dust blocks the starlight behind it."
+        ],
+        "imageQueriesEn": [
+          "Northern Coalsack Nebula Hubble",
+          "dark nebula Cygnus",
+          "dark nebula star field"
+        ]
+      },
+      {
+        "label": "Lit by giants",
+        "lines": [
+          "Two hot, massive stars cleared most of the gas.",
+          "Their UV light makes two dark clumps glow *red*.",
+          "Normally, those clumps would be nearly invisible."
+        ],
+        "imageQueriesEn": [
+          "Hubble frEGG globules Cygnus",
+          "evaporating gaseous globules Hubble",
+          "O-type star ultraviolet nebula"
+        ]
+      },
+      {
+        "label": "Cosmic frEGGs",
+        "lines": [
+          "Astronomers call them *frEGGs*.",
+          "They survived because they are denser.",
+          "Inside them, new stars are forming."
+        ],
+        "imageQueriesEn": [
+          "free-floating evaporating gaseous globule",
+          "Hubble star formation dark globule",
+          "protostar dusty cloud Hubble"
+        ]
+      }
+    ],
+    "caption": "The same starlight that's eating these clouds is also what lets us see them. 🔭\n\nThe Northern Coalsack sits near one end of the Great Rift, the dark band of dust that runs through the middle of the Milky Way as we see it from Earth. The dust grains doing all that blocking are each no bigger than particles in a wisp of smoke. There's just so much of it that it hides the light of billions of stars on our galaxy's far side.\n\nHubble's Advanced Camera for Surveys picked up the faint glow of two dozen frEGGs in one observing program. Astronomers want to learn how these clumps form, and how that shapes the stars being born inside them. Someday those hidden young stars may be revealed, blown open by their own winds or by the massive stars nearby.\n\nIf you could watch one thing happen here, would it be a frEGG wearing away, or a new star breaking out of one?",
+    "hashtags": [
+      "frEGGs",
+      "CoalsackNebula",
+      "HubbleSpaceTelescope"
+    ]
+  },
+  "verification": {
+    "supported": true,
+    "unsupported": [],
+    "attempts": 1
+  },
+  "slidePictures": [
+    {
+      "pick": "cover-whole",
+      "reason": "No candidate shows the Northern Coalsack; the cover image of the region fits best.",
+      "searches": [
+        "Northern Coalsack Nebula Hubble",
+        "dark nebula Cygnus",
+        "dark nebula star field"
+      ],
+      "offered": [
+        "PIA13441",
+        "PIA05735",
+        "GSFC_20171208_Archive_e000226",
+        "GSFC_20171208_Archive_e000671",
+        "GSFC_20171208_Archive_e001955",
+        "9514774",
+        "GSFC_20171208_Archive_e002076",
+        "PIA01320"
+      ]
+    },
+    {
+      "pick": "cover-detail",
+      "reason": "The red-glowing clumps are in the cover image; the Eagle Nebula EGGs candidate shows a different object.",
+      "searches": [
+        "Hubble frEGG globules Cygnus",
+        "evaporating gaseous globules Hubble",
+        "O-type star ultraviolet nebula"
+      ],
+      "offered": [
+        "PIA12108"
+      ]
+    },
+    {
+      "pick": "cover-detail",
+      "reason": "A zoom on the frEGGs in the cover image shows the dense clumps where stars are forming.",
+      "searches": [
+        "free-floating evaporating gaseous globule",
+        "Hubble star formation dark globule",
+        "protostar dusty cloud Hubble"
+      ],
+      "offered": []
+    }
+  ],
+  "review": {
+    "problems": [
+      {
+        "frame": 3,
+        "detail": "2. sahne, 1. sahneyle neredeyse aynı görüntü alanını gösteriyor; izleyici aynı kareyi tekrar görüyor."
+      },
+      {
+        "frame": 4,
+        "detail": "3. sahne de 1. ve 2. sahnelerle aynı görüntü alanını gösteriyor; üç sahne birbirinin kopyası gibi duruyor."
+      }
+    ],
+    "coverPictureBad": false,
+    "badPictureScenes": []
+  },
+  "caption": "The same starlight that's eating these clouds is also what lets us see them. 🔭\n\nThe Northern Coalsack sits near one end of the Great Rift, the dark band of dust that runs through the middle of the Milky Way as we see it from Earth. The dust grains doing all that blocking are each no bigger than particles in a wisp of smoke. There's just so much of it that it hides the light of billions of stars on our galaxy's far side.\n\nHubble's Advanced Camera for Surveys picked up the faint glow of two dozen frEGGs in one observing program. Astronomers want to learn how these clumps form, and how that shapes the stars being born inside them. Someday those hidden young stars may be revealed, blown open by their own winds or by the massive stars nearby.\n\nIf you could watch one thing happen here, would it be a frEGG wearing away, or a new star breaking out of one?\n📷 NASA, ESA/Hubble, and R. Sahai\nSource: https://science.nasa.gov/missions/hubble/hubble-reveals-the-darker-side-of-star-formation/\nFollow for a new piece of the universe every day → @finducosmos\n\n#frEGGs #CoalsackNebula #HubbleSpaceTelescope #space #nasa"
+}
