@@ -1,0 +1,153 @@
+{
+  "date": "2026-12-17",
+  "topic": {
+    "category": "missions_history",
+    "title": "Earthrise: The Apollo 8 Photo of Earth Rising Over the Moon",
+    "searchQueryEn": "Apollo 8 Earthrise",
+    "useApod": false,
+    "newsUrl": null
+  },
+  "source": {
+    "text": "Join NASA's Google+ Hangout on Friday, December 20th 2:00 - 3:00 PM (EST) at go.nasa.gov/18S2TbC It was 45 years ago, on December 24, 1968 when Apollo 8 astronauts captured 'Earthrise' – the first color photograph of Earth taken by a person in lunar orbit. NASA announces a new simulation of the events leading to the creation of 'Earthrise,' one of the iconic photographs of the 20th Century – Earth seen from the moon captured by the crew of Apollo 8. This new simulation allows anyone to virtually ride with the astronauts and experience the awe they felt at the vista in front of them. Apollo 8 Commander Frank Borman and crew members William A. Anders and James A. Lovell photographed the stunning scene as their spacecraft orbited the moon on December 24, 1968. The new computer simulation was created using data from NASA's Lunar Reconnaissance Orbiter, or LRO, spacecraft and includes details not seen in the previous visualization released last year. Participants in this Hangout include: * John Keller, project scientist for the Lunar Reconnaissance Orbiter project * Ernie Wright, project lead with the Scientific Visualization Studio at NASA Goddard Space Flight Center * Andrew Chaikin, space historian, author of the book A Man on the Moon \"This will also be the first time we've released a video that's synchronized with the onboard audio recording of the astronauts,\", says Ernie Wright. \"The new visualization tells us not only what time the photos were taken, but also exactly which way the spacecraft was pointing and therefore which window each photo was taken from.\" Earthrise is the cover photo of TIME's Great Images of the 20th Century and is among photos on the cover of LIFE's 100 Photographs That Changed the World. NASA image use policy. NASA Goddard Space Flight Center enables NASA’s mission through four scientific endeavors: Earth Science, Heliophysics, Solar System Exploration, and Astrophysics. Goddard plays a leading role in NASA’s accomplishments by contributing compelling scientific knowledge to advance the Agency’s mission. Follow us on Twitter Like us on Facebook Find us on Instagram",
+    "sourceUrl": "https://images.nasa.gov/details/GSFC_20171208_Archive_e001282",
+    "credit": "NASA/GSFC",
+    "imageUrl": "http://images-assets.nasa.gov/image/GSFC_20171208_Archive_e001282/GSFC_20171208_Archive_e001282~orig.jpg"
+  },
+  "content": {
+    "title": "Which *window* was Earthrise shot from? Now we know",
+    "subject": "Earthrise · Apollo 8",
+    "scenes": [
+      {
+        "label": "Christmas Eve 1968",
+        "lines": [
+          "December 24, 1968. Apollo 8 orbits the moon.",
+          "Borman, Lovell and Anders watch Earth rise.",
+          "First color photo of Earth shot by a lunar crew."
+        ],
+        "imageQueriesEn": [
+          "Apollo 8 Earthrise",
+          "Apollo 8 crew Borman Lovell Anders",
+          "Apollo 8 spacecraft lunar orbit"
+        ]
+      },
+      {
+        "label": "Rebuilding the moment",
+        "lines": [
+          "45 years later, NASA rebuilt the scene.",
+          "Built with Lunar Reconnaissance Orbiter data.",
+          "Synced to the crew's onboard *audio*, a first."
+        ],
+        "imageQueriesEn": [
+          "Lunar Reconnaissance Orbiter artist concept",
+          "Earthrise simulation LRO",
+          "Lunar Reconnaissance Orbiter moon surface"
+        ]
+      },
+      {
+        "label": "Every window",
+        "lines": [
+          "It shows exactly when each photo was taken.",
+          "And which way the spacecraft was pointing.",
+          "So we know which *window* each shot came from."
+        ],
+        "imageQueriesEn": [
+          "Apollo 8 command module window",
+          "Earth over lunar horizon Apollo 8",
+          "Apollo 8 Earth from moon"
+        ]
+      }
+    ],
+    "caption": "One photo, taken from lunar orbit on Christmas Eve 1968, became one of the most famous images of the 20th century.\n\nEarthrise is the cover photo of TIME's Great Images of the 20th Century. It's also among the photos on the cover of LIFE's 100 Photographs That Changed the World.\n\nNASA's new visualization adds details that weren't in the version released the year before. When it came out, NASA hosted a Hangout with LRO project scientist John Keller, Scientific Visualization Studio project lead Ernie Wright, and space historian Andrew Chaikin, author of A Man on the Moon.\n\nWhere did you see Earthrise for the first time: a textbook, a poster, or somewhere else?",
+    "hashtags": [
+      "Earthrise",
+      "Apollo8",
+      "LunarReconnaissanceOrbiter"
+    ]
+  },
+  "verification": {
+    "supported": true,
+    "unsupported": [],
+    "attempts": 3
+  },
+  "slidePictures": [
+    {
+      "pick": "6972224",
+      "reason": "Official portrait of the Apollo 8 crew, Borman, Lovell and Anders, the three men named in the scene.",
+      "sourceUrl": "https://images.nasa.gov/details/6972224",
+      "credit": "NASA/MSFC",
+      "searches": [
+        "Apollo 8 Earthrise",
+        "Apollo 8 crew Borman Lovell Anders",
+        "Apollo 8 spacecraft lunar orbit"
+      ],
+      "offered": [
+        "art002e021278",
+        "jsc2025e034457",
+        "art002e009013",
+        "KSC-20250404-PH-KLS01_0043",
+        "KSC-20260329-PH-KLS01_0034",
+        "6972224",
+        "6872188",
+        "6972225",
+        "S68-50265",
+        "S68-52941",
+        "s68-56530",
+        "as08-16-2584",
+        "S69-35097",
+        "S69-35098",
+        "S69-35099",
+        "S68-56050",
+        "S68-56001"
+      ]
+    },
+    {
+      "pick": "PIA18163",
+      "reason": "Artist concept of the Lunar Reconnaissance Orbiter above the moon. LRO's data was used to rebuild the scene.",
+      "sourceUrl": "https://images.nasa.gov/details/PIA18163",
+      "credit": "NASA/GSFC",
+      "searches": [
+        "Lunar Reconnaissance Orbiter artist concept",
+        "Earthrise simulation LRO",
+        "Lunar Reconnaissance Orbiter moon surface"
+      ],
+      "offered": [
+        "PIA18163",
+        "PIA12072",
+        "PIA23922",
+        "PIA23237",
+        "PIA23210",
+        "PIA23209",
+        "KSC-2009-2010",
+        "KSC-2009-2004",
+        "KSC-2009-2009"
+      ]
+    },
+    {
+      "pick": "GSFC_20171208_Archive_e001279",
+      "reason": "NASA's 45th-anniversary Earthrise simulation, built with LRO data, which shows when and where each photo was taken.",
+      "sourceUrl": "https://images.nasa.gov/details/GSFC_20171208_Archive_e001279",
+      "credit": "NASA/GSFC",
+      "searches": [
+        "Apollo 8 command module window",
+        "Earth over lunar horizon Apollo 8",
+        "Apollo 8 Earth from moon"
+      ],
+      "offered": [
+        "GSFC_20171208_Archive_e001279",
+        "GSFC_20171208_Archive_e000496",
+        "as8-15-2561",
+        "S68-55815",
+        "S68-55816",
+        "S68-55808",
+        "S68-51304",
+        "S68-51302"
+      ]
+    }
+  ],
+  "review": {
+    "problems": [],
+    "coverPictureBad": false,
+    "badPictureScenes": []
+  },
+  "caption": "One photo, taken from lunar orbit on Christmas Eve 1968, became one of the most famous images of the 20th century.\n\nEarthrise is the cover photo of TIME's Great Images of the 20th Century. It's also among the photos on the cover of LIFE's 100 Photographs That Changed the World.\n\nNASA's new visualization adds details that weren't in the version released the year before. When it came out, NASA hosted a Hangout with LRO project scientist John Keller, Scientific Visualization Studio project lead Ernie Wright, and space historian Andrew Chaikin, author of A Man on the Moon.\n\nWhere did you see Earthrise for the first time: a textbook, a poster, or somewhere else?\n📷 NASA/GSFC · NASA/MSFC\nSource: https://images.nasa.gov/details/GSFC_20171208_Archive_e001282\nFollow for a new piece of the universe every day → @finducosmos\n\n#Earthrise #Apollo8 #LunarReconnaissanceOrbiter #space #nasa"
+}
