@@ -2,7 +2,7 @@ import { describe, it, expect, afterEach } from "vitest";
 import { mkdtemp, readdir, readFile, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { loadHistory, saveHistory, recentTitles, recentNewsUrls, lastCategory, isPublished } from "../src/history.js";
+import { loadHistory, saveHistory, recentTitles, recentNewsUrls, lastCategory, isPublished, loadTitleList } from "../src/history.js";
 import type { HistoryEntry } from "../src/types.js";
 
 const entry = (date: string, title: string, category: HistoryEntry["category"] = "solar_system"): HistoryEntry =>
@@ -68,5 +68,20 @@ describe("history", () => {
     ];
     expect(recentNewsUrls(list)).toEqual(["https://n/new", "https://n/old"]);
     expect(recentNewsUrls(list, 2)).toEqual(["https://n/new"]);
+  });
+});
+
+describe("loadTitleList", () => {
+  it("reads a JSON array of titles, and is empty when the file is missing", async () => {
+    const dir = await mkdtemp(join(tmpdir(), "fc-titles-"));
+    try {
+      expect(await loadTitleList(join(dir, "none.json"))).toEqual([]);
+      await writeFile(join(dir, "t.json"), JSON.stringify([" Mimas ", "", "Pluto"]));
+      expect(await loadTitleList(join(dir, "t.json"))).toEqual(["Mimas", "Pluto"]);
+      await writeFile(join(dir, "bad.json"), JSON.stringify({ a: 1 }));
+      await expect(loadTitleList(join(dir, "bad.json"))).rejects.toThrow(/array of titles/);
+    } finally {
+      await rm(dir, { recursive: true, force: true });
+    }
   });
 });

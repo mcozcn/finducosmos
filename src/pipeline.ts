@@ -3,7 +3,7 @@ import { join } from "node:path";
 import { buildCaption, youtubeDescription, youtubeTitle } from "./caption.js";
 import type { AskJson } from "./claude.js";
 import { todayIstanbul } from "./config.js";
-import { isPublished, lastCategory, loadHistory, recentNewsUrls, recentTitles, saveHistory } from "./history.js";
+import { isPublished, lastCategory, loadHistory, loadTitleList, recentNewsUrls, recentTitles, saveHistory } from "./history.js";
 import type { IssueClient } from "./github.js";
 import type { NasaClient } from "./nasa.js";
 import { chooseSlidePictures, type SlidePictureChoice } from "./pictures.js";
@@ -54,7 +54,8 @@ export async function runDailyPipeline(d: PipelineDeps): Promise<{ status: "skip
     console.warn(`NASA news unavailable: ${(err as Error).message}`);
     return [];
   })).filter((n) => !postedNews.includes(n.link)); // a story is posted once
-  const excluded = d.excludeTopics ?? [];
+  // Topics already on YouTube from Reels made outside the daily run: the same Reel must not appear twice.
+  const excluded = [...(d.excludeTopics ?? []), ...(await loadTitleList(join(d.root, "youtube-topics.json")))];
   // A news item whose post failed is not offered again today; neither is one whose title was excluded by hand.
   const triedNews: string[] = news.filter((n) => excluded.includes(n.title)).map((n) => n.link);
 

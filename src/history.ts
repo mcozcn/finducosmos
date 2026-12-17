@@ -40,3 +40,20 @@ export function lastCategory(entries: HistoryEntry[]): Category | null {
 export function isPublished(entries: HistoryEntry[], date: string): boolean {
   return entries.some((e) => e.date === date && (e.status === "published" || e.status === "prepared"));
 }
+
+/**
+ * A JSON array of topic titles, such as youtube-topics.json: Reels made outside the daily run (dry runs
+ * uploaded to YouTube) that history.json does not know. Missing file → [].
+ */
+export async function loadTitleList(path: string): Promise<string[]> {
+  let text: string;
+  try {
+    text = await readFile(path, "utf8");
+  } catch (err) {
+    if ((err as NodeJS.ErrnoException).code === "ENOENT") return [];
+    throw err;
+  }
+  const data: unknown = JSON.parse(text);
+  if (!Array.isArray(data) || !data.every((t) => typeof t === "string")) throw new Error(`${path} must hold a JSON array of titles`);
+  return data.map((t) => t.trim()).filter(Boolean);
+}

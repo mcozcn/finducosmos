@@ -187,6 +187,15 @@ describe("runDailyPipeline topic retries", () => {
     expect(topicCalls(d2)[0].user).not.toContain(article.link);
   });
 
+  it("never repeats a topic already posted only on YouTube (youtube-topics.json), on scheduled runs too", async () => {
+    const d = await deps();
+    await writeFile(join(d.root, "youtube-topics.json"), JSON.stringify(["Earthrise: The Apollo 8 Photo", "Mimas"]));
+    await runDailyPipeline(d);
+    const first = topicCalls(d)[0];
+    expect(first.user).toContain("Earthrise: The Apollo 8 Photo");
+    expect(first.user).toContain("Mimas");
+  });
+
   it("gives up after 3 rule-breaking topics and lists why", async () => {
     const d = await deps();
     await writeFile(join(d.root, "history.json"), JSON.stringify([{ date: "2026-11-20", category: "solar_system", title: "x", status: "published", mediaId: "M0" }]));
