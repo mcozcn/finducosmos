@@ -1,0 +1,152 @@
+{
+  "date": "2026-12-18",
+  "topic": {
+    "category": "stars_galaxies",
+    "title": "Hubble Catches a Star Exploding in a Distant Spiral Galaxy",
+    "searchQueryEn": "Hubble supernova spiral galaxy",
+    "useApod": false,
+    "newsUrl": "https://science.nasa.gov/missions/hubble/nasas-hubble-catches-an-exploding-star/"
+  },
+  "source": {
+    "text": "Explore Hubble Hubble Home Overview About Hubble The History of Hubble Hubble Timeline Why Have a Telescope in Space? Hubble by the Numbers At the Museum FAQs Impact & Benefits Hubble’s Impact & Benefits Science Impacts Cultural Impact Technology Benefits Impact on Human Spaceflight Astro Community Impacts Science Hubble Science Science Themes Science Highlights Science Behind Discoveries Universe Uncovered Hubble’s Partners in Science Hubble & Citizen Science SI & Hubble Science Explore the Night Sky Observatory Hubble Observatory Hubble Design Mission Operations Science Operations Astronaut Missions to Hubble Hubble vs. Webb Hubble vs. Roman Team Hubble Team Career Aspirations Hubble Astronauts Multimedia Images Videos Online Activities e-Books Sonifications Podcasts 3D Hubble Models Lithographs Fact Sheets Posters Hubble on the NASA App Glossary News Hubble News Social Media Media Resources 35th Anniversary More Online Activities 2 min read NASA’s Hubble Catches an Exploding Star This new image from NASA’s Hubble Space Telescope builds on one of the mission’s defining scientific legacies: measuring the expansion rate of the universe, or the Hubble Constant. The observation is part of General Observer Program 17410 , which takes advantage of the multiwavelength coverage of Hubble’s instruments to look at exploding stars in different types of light. Called Type Ia supernovae, these exploding stars serve as reliable distance markers (or “standard candles”) that astronomers use to measure the Hubble Constant. Because scientists know their actual brightness, they can compare that value to the apparent brightness of a Type Ia supernova in a given image to measure how far away it is. In this program, Hubble is observing 100 supernovae in ultraviolet, visible, and infrared light to help astronomers separate the effects of the galaxy’s dust from the true color, and in turn, true brightness, of the supernova. The goal is to make these stellar explosions more reliable tools for measuring the expansion of the universe. This image shows an edge-on view of spiral galaxy ESO 480-G11 with Type Ia supernova 2023ONO—the small blue dot below the galaxy’s bright center. Hubble revisited the galaxy after the supernova faded, providing a reference image that lets astronomers subtract the galaxy’s light from the supernova and measure its true color. Facebook logo @NASAHubble @NASAHubble Instagram logo @NASAHubble Media Contact : Claire Andreoli NASA’s Goddard Space Flight Center , Greenbelt, MD claire.andreoli@nasa.gov",
+    "sourceUrl": "https://science.nasa.gov/missions/hubble/nasas-hubble-catches-an-exploding-star/",
+    "credit": "NASA, ESA, STScI, R. Foley (UCSC); Image Processing: A. Pagan (STScI)",
+    "imageUrl": "https://assets.science.nasa.gov/dynamicimage/assets/science/missions/hubble/stars/supernovae/Hubble_SN2023ONO_v2_final.jpg?w=2400"
+  },
+  "content": {
+    "title": "Why Hubble went *back* after this exploding star faded",
+    "subject": "ESO 480-G11 · SN 2023ONO",
+    "scenes": [
+      {
+        "label": "Edge-on spiral",
+        "lines": [
+          "This is spiral galaxy ESO 480-G11, edge-on.",
+          "See the small blue dot below its bright center?",
+          "That's an exploding star: *supernova* 2023ONO."
+        ],
+        "imageQueriesEn": [
+          "ESO 480-G11 Hubble",
+          "edge-on spiral galaxy supernova",
+          "Hubble supernova spiral galaxy"
+        ]
+      },
+      {
+        "label": "Known brightness",
+        "lines": [
+          "Type Ia supernovae have a known true brightness.",
+          "How dim one looks tells you how *far* it is.",
+          "But a galaxy's dust can throw off its color."
+        ],
+        "imageQueriesEn": [
+          "Type Ia supernova",
+          "supernova standard candle",
+          "galaxy dust lane Hubble"
+        ]
+      },
+      {
+        "label": "The return visit",
+        "lines": [
+          "So Hubble came back after the blast faded.",
+          "Subtracting the galaxy reveals its true *color*.",
+          "That helps measure how fast the universe expands."
+        ],
+        "imageQueriesEn": [
+          "Hubble Space Telescope in orbit",
+          "Hubble Space Telescope artist concept",
+          "expanding universe illustration"
+        ]
+      }
+    ],
+    "caption": "This tiny blue dot is one of 100 exploding stars Hubble is checking in three kinds of light 🔭\n\nIt's part of General Observer Program 17410. Hubble looks at Type Ia supernovae in ultraviolet, visible and infrared light. Astronomers call these explosions \"standard candles\" because they know how bright they really are.\n\nThe tricky part is dust. It changes how a supernova looks, so seeing it in many kinds of light helps separate the dust's effect from the star's real color. Once you have the real color, you have the real brightness. That makes these explosions more reliable for measuring the Hubble Constant, the rate the universe is expanding.\n\nIf you could pick one kind of light to see the sky in, would you go with ultraviolet, visible or infrared?",
+    "hashtags": [
+      "TypeIaSupernova",
+      "HubbleConstant",
+      "HubbleSpaceTelescope"
+    ]
+  },
+  "verification": {
+    "supported": true,
+    "unsupported": [],
+    "attempts": 2
+  },
+  "slidePictures": [
+    {
+      "pick": "cover-whole",
+      "reason": "No candidate shows ESO 480-G11 or SN 2023ONO, so the whole cover picture, which should be this galaxy, fits best.",
+      "searches": [
+        "ESO 480-G11 Hubble",
+        "edge-on spiral galaxy supernova",
+        "Hubble supernova spiral galaxy"
+      ],
+      "offered": [
+        "hubble-images-a-dusty-galaxy-home-to-an-exploding-star_16041398814_o",
+        "GSFC_20171208_Archive_e000834",
+        "hubble-reveals-stellar-fireworks-in-skyrocket-galaxy_27946907106_o",
+        "GSFC_20171208_Archive_e000278",
+        "hubble-sees-a-mess-of-stars_19951501744_o",
+        "GSFC_20171208_Archive_e000648",
+        "GSFC_20171208_Archive_e000926",
+        "0200145"
+      ]
+    },
+    {
+      "pick": "GSFC_20171208_Archive_e001206",
+      "reason": "Hubble image of Type Ia supernova SN 2014J in dusty galaxy M82, which illustrates both the known brightness and the dust problem.",
+      "sourceUrl": "https://images.nasa.gov/details/GSFC_20171208_Archive_e001206",
+      "credit": "NASA/GSFC",
+      "searches": [
+        "Type Ia supernova",
+        "supernova standard candle",
+        "galaxy dust lane Hubble"
+      ],
+      "offered": [
+        "PIA22353",
+        "PIA18929",
+        "GSFC_20171208_Archive_e001206",
+        "GSFC_20171208_Archive_e000107",
+        "GSFC_20171208_Archive_e001791",
+        "GSFC_20171208_Archive_e001060",
+        "GSFC_20171208_Archive_e000825",
+        "GSFC_20171208_Archive_e001925",
+        "GSFC_20171208_Archive_e001935",
+        "a-hubble-study-of-the-peculiar-asymmetry-of-ngc-949_17244874249_o",
+        "hubble-finds-misbehaving-spiral_24662986146_o",
+        "GSFC_20171208_Archive_e000926"
+      ]
+    },
+    {
+      "pick": "s90-34002",
+      "reason": "Artist concept of the Hubble Space Telescope in orbit, illustrating Hubble's return visit.",
+      "sourceUrl": "https://images.nasa.gov/details/s90-34002",
+      "credit": "NASA/JSC",
+      "searches": [
+        "Hubble Space Telescope in orbit",
+        "Hubble Space Telescope artist concept",
+        "expanding universe illustration"
+      ],
+      "offered": [
+        "sts061-57-021",
+        "s90-34002",
+        "s31-10-018",
+        "s31-03-002",
+        "S88-31631",
+        "PIA09200",
+        "PIA13288",
+        "PIA03516",
+        "S88-47723",
+        "PIA16609",
+        "PIA14095",
+        "S89-39195",
+        "sts093-s-001",
+        "7994361",
+        "0102550"
+      ]
+    }
+  ],
+  "review": {
+    "problems": [],
+    "coverPictureBad": false,
+    "badPictureScenes": []
+  },
+  "caption": "This tiny blue dot is one of 100 exploding stars Hubble is checking in three kinds of light 🔭\n\nIt's part of General Observer Program 17410. Hubble looks at Type Ia supernovae in ultraviolet, visible and infrared light. Astronomers call these explosions \"standard candles\" because they know how bright they really are.\n\nThe tricky part is dust. It changes how a supernova looks, so seeing it in many kinds of light helps separate the dust's effect from the star's real color. Once you have the real color, you have the real brightness. That makes these explosions more reliable for measuring the Hubble Constant, the rate the universe is expanding.\n\nIf you could pick one kind of light to see the sky in, would you go with ultraviolet, visible or infrared?\n📷 NASA, ESA, STScI, R. Foley (UCSC); Image Processing: A. Pagan (STScI) · NASA/GSFC · NASA/JSC\nSource: https://science.nasa.gov/missions/hubble/nasas-hubble-catches-an-exploding-star/\nFollow for a new piece of the universe every day → @finducosmos\n\n#TypeIaSupernova #HubbleConstant #HubbleSpaceTelescope #space #nasa"
+}
