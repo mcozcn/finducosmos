@@ -91,5 +91,13 @@
     "title": "Earthrise: The Apollo 8 Photo of Earth Rising Over the Moon",
     "status": "prepared",
     "issueUrl": "https://github.com/mcozcn/finducosmos/issues/13"
+  },
+  {
+    "date": "2026-12-18",
+    "category": "stars_galaxies",
+    "title": "Hubble Catches a Star Exploding in a Distant Spiral Galaxy",
+    "status": "prepared",
+    "issueUrl": "https://github.com/mcozcn/finducosmos/issues/14",
+    "newsUrl": "https://science.nasa.gov/missions/hubble/nasas-hubble-catches-an-exploding-star/"
   }
 ]
