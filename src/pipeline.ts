@@ -38,7 +38,16 @@ export interface PipelineDeps {
   excludeTopics?: string[];
 }
 
-const MAX_TOPIC_TRIES = 3;
+const MAX_TOPIC_TRIES = 5;
+
+/**
+ * A Reel goes out only if the reviewer passed its cover and left at most one weak scene after the replacement
+ * round. Publishing a known-bad Reel (black cover, empty scenes) is worse than skipping to the next run.
+ */
+function picturesUsable(review: Review | null | undefined): boolean {
+  if (!review) return true; // the check itself failed: the issue says so and asks for a manual look
+  return !review.coverPictureBad && review.badPictureScenes.length < 2;
+}
 
 export async function runDailyPipeline(d: PipelineDeps): Promise<{ status: "skipped" | "dry_run" | "prepared"; date: string; files: string[]; issueUrl?: string }> {
   const date = todayIstanbul(d.now);
@@ -65,7 +74,6 @@ export async function runDailyPipeline(d: PipelineDeps): Promise<{ status: "skip
 
   type Attempt = { topic: TopicChoice; source: SourceMaterial; made: Awaited<ReturnType<typeof makeReel>> };
   let chosen: Attempt | null = null;
-  let fallback: Attempt | null = null; // best effort when every topic's picture is flawed
   const tried: string[] = [...excluded];
   const failures: string[] = [];
   for (let i = 0; i < MAX_TOPIC_TRIES && !chosen; i++) {
@@ -103,12 +111,11 @@ export async function runDailyPipeline(d: PipelineDeps): Promise<{ status: "skip
         writeFailure = err.message;
         break;
       }
-      if (!made.review?.coverPictureBad) {
+      if (picturesUsable(made.review)) {
         chosen = { topic: pick, source, made };
       } else {
-        console.warn(`Reviewer says the picture of ${source.sourceUrl} is flawed; trying another`);
+        console.warn(`Reviewer says the pictures of ${source.sourceUrl} are flawed; trying another`);
         rejectedUrls.push(source.sourceUrl);
-        fallback ??= { topic: pick, source, made };
       }
     }
     if (!chosen) {
@@ -118,14 +125,10 @@ export async function runDailyPipeline(d: PipelineDeps): Promise<{ status: "skip
       if (pick.useApod) imageApod = null; // do not offer APOD again today
     }
   }
-  if (!chosen && fallback) console.warn("Every topic's picture was flawed; preparing the first attempt with the reviewer's notes");
-  const attempt = chosen ?? fallback;
-  if (!attempt) throw new Error(`No usable topic after ${MAX_TOPIC_TRIES} tries: ${failures.join("; ")}`);
-  const { topic, source, made } = attempt;
-  const { content, verification, review, pictures } = made;
-  let video = made.video;
-  // The Reel on disk belongs to the last attempt; the fallback may be an earlier one, so render it again.
-  if (attempt !== chosen) video = await renderWithRetry(d.renderReel, reelInput(topic, source, content, pictures), outDir);
+  // No Reel beats a bad one: nothing is recorded, so the next scheduled slot tries again.
+  if (!chosen) throw new Error(`No usable topic after ${MAX_TOPIC_TRIES} tries: ${failures.join("; ")}`);
+  const { topic, source, made } = chosen;
+  const { content, verification, review, pictures, video } = made;
 
   const caption = buildCaption(content, { credit: slideCredits(source, pictures), sourceUrl: source.sourceUrl });
   await writeFile(

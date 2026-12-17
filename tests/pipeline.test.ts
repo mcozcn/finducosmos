@@ -144,15 +144,15 @@ describe("runDailyPipeline", () => {
     const d = await deps({ sizeOf: () => ({ width: 500, height: 500 }) } as any);
     const err = await runDailyPipeline(d).catch((e) => e);
     expect(err.message).toContain("no NASA text or image");
-    expect(d.nasa.search).toHaveBeenCalledTimes(3);
+    expect(d.nasa.search).toHaveBeenCalledTimes(5);
     expect(d.renderReel).not.toHaveBeenCalled();
   });
 
-  it("tries a new topic when NASA has no source text, up to 3 times", async () => {
+  it("tries a new topic when NASA has no source text, up to 5 times", async () => {
     const d = await deps();
     (d.nasa.search as any).mockResolvedValue([]);
-    await expect(runDailyPipeline(d)).rejects.toThrow("No usable topic after 3 tries");
-    expect(d.nasa.search).toHaveBeenCalledTimes(3);
+    await expect(runDailyPipeline(d)).rejects.toThrow("No usable topic after 5 tries");
+    expect(d.nasa.search).toHaveBeenCalledTimes(5);
     const topicPrompts = (d.askJson as any).mock.calls.map((c: any) => c[0]).filter((a: any) => Object.keys(a.schema.shape).includes("searchQueryEn")).map((a: any) => a.user);
     expect(topicPrompts[1]).toContain("Saturn 1");
   });
@@ -196,13 +196,13 @@ describe("runDailyPipeline topic retries", () => {
     expect(first.user).toContain("Mimas");
   });
 
-  it("gives up after 3 rule-breaking topics and lists why", async () => {
+  it("gives up after 5 rule-breaking topics and lists why", async () => {
     const d = await deps();
     await writeFile(join(d.root, "history.json"), JSON.stringify([{ date: "2026-11-20", category: "solar_system", title: "x", status: "published", mediaId: "M0" }]));
     const err = await runDailyPipeline(d).catch((e) => e);
-    expect(err.message).toContain("No usable topic after 3 tries");
+    expect(err.message).toContain("No usable topic after 5 tries");
     expect(err.message).toContain("same category as yesterday");
-    expect(topicCalls(d)).toHaveLength(3);
+    expect(topicCalls(d)).toHaveLength(5);
   });
 
   it("does not offer APOD again after its image turned out too small", async () => {
@@ -327,27 +327,43 @@ describe("runDailyPipeline frame review", () => {
     expect(body).toContain("sorun bulunmadı");
   });
 
-  it("falls back to the first attempt, re-rendered, with the notes when every topic's picture is flawed", async () => {
+  it("prepares nothing when every topic's picture is flawed: no issue, no history, so a later run tries again", async () => {
     const d = await deps();
     const base = (d.askJson as any).getMockImplementation();
     (d.askJson as any).mockImplementation(async (a: any) =>
-      isReview(a) ? { problems: [{ frame: 1, detail: "Görselde siyah blok var" }], coverPictureBad: true, badPictureScenes: [] } : base(a));
-    expect((await runDailyPipeline(d)).status).toBe("prepared");
-    expect(JSON.parse(await readFile(join(d.root, "history.json"), "utf8"))[0].title).toBe("Saturn 1");
-    expect(d.renderReel).toHaveBeenCalledTimes(4); // 3 topics + the fallback rendered again
-    expect((d.renderReel as any).mock.calls[3][0].content.title).toBe("Title *x*");
-    const [, body] = (d.issues!.create as any).mock.calls[0];
-    expect(body).toContain("Kare 1: Görselde siyah blok var");
+      isReview(a) ? { problems: [{ frame: 1, detail: "Kapak neredeyse tamamen siyah" }], coverPictureBad: true, badPictureScenes: [] } : base(a));
+    const err = await runDailyPipeline(d).catch((e) => e);
+    expect(err.message).toContain("No usable topic after 5 tries");
+    expect(err.message).toContain("picture flawed");
+    expect(d.renderReel).toHaveBeenCalledTimes(5); // one NASA item per topic here, 5 topics
+    expect(d.issues!.create).not.toHaveBeenCalled();
+    expect(JSON.parse(await readFile(join(d.root, "history.json"), "utf8"))).toEqual([]);
   });
 
-  it("keeps the first picture and reports it when no other NASA item exists", async () => {
+  it("rejects a Reel whose scenes are still bad after their pictures were replaced, and moves on", async () => {
+    const d = await deps();
+    let reviews = 0;
+    const base = (d.askJson as any).getMockImplementation();
+    (d.askJson as any).mockImplementation(async (a: any) => {
+      if (!isReview(a)) return base(a);
+      reviews++;
+      // Topic 1: two empty scenes, still empty after the replacement round. Topic 2: clean.
+      return reviews <= 2
+        ? { problems: [{ frame: 2, detail: "Sahne siyah" }, { frame: 3, detail: "Sahne siyah" }], coverPictureBad: false, badPictureScenes: [1, 2] }
+        : { problems: [], coverPictureBad: false, badPictureScenes: [] };
+    });
+    expect((await runDailyPipeline(d)).status).toBe("prepared");
+    expect(JSON.parse(await readFile(join(d.root, "history.json"), "utf8"))[0].title).toBe("Saturn 2");
+  });
+
+  it("keeps a Reel with one weak scene left, reporting it in the issue", async () => {
     const d = await deps();
     const base = (d.askJson as any).getMockImplementation();
     (d.askJson as any).mockImplementation(async (a: any) =>
-      isReview(a) ? { problems: [{ frame: 1, detail: "Görselde siyah blok var" }], coverPictureBad: true, badPictureScenes: [] } : base(a));
+      isReview(a) ? { problems: [{ frame: 3, detail: "Görsel biraz bulanık" }], coverPictureBad: false, badPictureScenes: [2] } : base(a));
     expect((await runDailyPipeline(d)).status).toBe("prepared");
     const [, body] = (d.issues!.create as any).mock.calls[0];
-    expect(body).toContain("Kare 1: Görselde siyah blok var");
+    expect(body).toContain("Kare 3: Görsel biraz bulanık");
   });
 
   it("puts the reviewer's notes at the top of the issue", async () => {
@@ -438,7 +454,7 @@ describe("runDailyPipeline text failures", () => {
     (d.askJson as any).mockImplementation(async (a: any) =>
       Object.keys(a.schema.shape).includes("unsupported") ? { supported: false, unsupported: ["x"] } : base(a));
     const err = await runDailyPipeline(d).catch((e) => e);
-    expect(err.message).toContain("No usable topic after 3 tries");
+    expect(err.message).toContain("No usable topic after 5 tries");
     expect(err.message).toContain("text failed the checks");
   });
 });
