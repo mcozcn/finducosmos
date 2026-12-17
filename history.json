@@ -99,13 +99,5 @@
     "status": "prepared",
     "issueUrl": "https://github.com/mcozcn/finducosmos/issues/14",
     "newsUrl": "https://science.nasa.gov/missions/hubble/nasas-hubble-catches-an-exploding-star/"
-  },
-  {
-    "date": "2026-12-19",
-    "category": "solar_system",
-    "title": "OSIRIS-APEX Spots Earth's Shining Oceans to Help Find Water on Other Worlds",
-    "status": "prepared",
-    "issueUrl": "https://github.com/mcozcn/finducosmos/issues/15",
-    "newsUrl": "https://science.nasa.gov/missions/osiris-apex/distant-view-of-earths-shining-oceans-aids-nasa-habitable-world-hunt/"
   }
 ]
