@@ -99,5 +99,12 @@
     "status": "prepared",
     "issueUrl": "https://github.com/mcozcn/finducosmos/issues/14",
     "newsUrl": "https://science.nasa.gov/missions/hubble/nasas-hubble-catches-an-exploding-star/"
+  },
+  {
+    "date": "2026-12-19",
+    "category": "solar_system",
+    "title": "Jupiter's Great Red Spot: A Storm Wider Than Earth, Raging for Centuries",
+    "status": "prepared",
+    "issueUrl": "https://github.com/mcozcn/finducosmos/issues/16"
   }
 ]
