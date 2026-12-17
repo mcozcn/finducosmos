@@ -1,0 +1,163 @@
+{
+  "date": "2026-12-19",
+  "topic": {
+    "category": "solar_system",
+    "title": "Jupiter's Great Red Spot: A Storm Wider Than Earth, Raging for Centuries",
+    "searchQueryEn": "Jupiter Great Red Spot",
+    "useApod": false,
+    "newsUrl": null
+  },
+  "source": {
+    "text": "Dynamics of Jupiter's Great Red Spot in the NIR filter (756 nm) of the Galileo imaging system. Each of the three frames is a mosaic of six images that have been map-projected to a uniform grid of latitude and longitude. North is at the top. There is a nine-hour separation between the first two frames and seventy minutes between the next two. All of the images were taken on June 26, 1996. The Red Spot is 20,000 km long and has been followed by observers on Earth since the telescope was invented 300 years ago. It is a huge storm made visible by variations in the composition of the cloud particles and the amount of cloud cover. Winds in the outer part of the Red Spot reach 250 mph while the center remains quiescent. These Galileo data will help scientists understand what drives this storm and why it persists for so many years. http://photojournal.jpl.nasa.gov/catalog/PIA01083",
+    "sourceUrl": "https://images.nasa.gov/details/PIA01083",
+    "credit": "NASA/JPL-Caltech",
+    "imageUrl": "http://images-assets.nasa.gov/image/PIA01083/PIA01083~orig.jpg"
+  },
+  "content": {
+    "title": "250 mph winds at its edge. Its center? *Calm*.",
+    "subject": "Jupiter's Great Red Spot",
+    "scenes": [
+      {
+        "label": "Old storm",
+        "lines": [
+          "Jupiter's Great Red Spot is a huge storm.",
+          "It stretches 20,000 km long.",
+          "People have watched it for *300* years."
+        ],
+        "imageQueriesEn": [
+          "Great Red Spot Galileo",
+          "Jupiter Great Red Spot",
+          "Jupiter storm clouds"
+        ]
+      },
+      {
+        "label": "Quiet eye",
+        "lines": [
+          "Winds in its outer part reach 250 mph.",
+          "But the center stays *quiet*.",
+          "A raging ring around a calm middle."
+        ],
+        "imageQueriesEn": [
+          "Great Red Spot winds",
+          "Great Red Spot close up",
+          "Jupiter Red Spot dynamics"
+        ]
+      },
+      {
+        "label": "Why it lasts",
+        "lines": [
+          "On June 26, 1996, Galileo kept watching it.",
+          "Frames came 9 hours, then 70 minutes apart.",
+          "The goal: learn why this storm *persists*."
+        ],
+        "imageQueriesEn": [
+          "Galileo spacecraft Jupiter",
+          "Galileo artist concept",
+          "Galileo Great Red Spot mosaic"
+        ]
+      }
+    ],
+    "caption": "A storm people first spotted when the telescope was invented is still going. The Galileo spacecraft watched it in near-infrared light at 756 nm. Each frame in this sequence is a mosaic of six images, laid onto an even grid of latitude and longitude with north at the top. Why does the spot stand out at all? It shows up because the makeup of the cloud particles and the amount of cloud cover change across the storm. By comparing frames taken hours apart, scientists hoped to work out what drives the storm. If you could send a probe into one part of the Great Red Spot, would you pick the 250 mph edge or the calm center? 🌀",
+    "hashtags": [
+      "GreatRedSpot",
+      "Jupiter",
+      "GalileoMission"
+    ]
+  },
+  "verification": {
+    "supported": true,
+    "unsupported": [],
+    "attempts": 2
+  },
+  "slidePictures": [
+    {
+      "pick": "PIA00708",
+      "reason": "A roughly true-color Galileo view of the Great Red Spot, the huge old storm the scene introduces.",
+      "sourceUrl": "https://images.nasa.gov/details/PIA00708",
+      "credit": "NASA/JPL/Cornell University",
+      "searches": [
+        "Great Red Spot Galileo",
+        "Jupiter Great Red Spot",
+        "Jupiter storm clouds"
+      ],
+      "offered": [
+        "PIA00506",
+        "PIA00600",
+        "PIA00719",
+        "PIA00489",
+        "PIA00708",
+        "PIA01370",
+        "PIA00501",
+        "PIA21772",
+        "PIA21773",
+        "PIA01513",
+        "PIA12869",
+        "PIA21981",
+        "PIA21382",
+        "PIA00725",
+        "PIA26295",
+        "PIA21031"
+      ]
+    },
+    {
+      "pick": "PIA21773",
+      "reason": "A wind-model animation of the Great Red Spot showing the fast-spinning outer ring around a calmer center.",
+      "sourceUrl": "https://images.nasa.gov/details/PIA21773",
+      "credit": "NASA/JPL",
+      "searches": [
+        "Great Red Spot winds",
+        "Great Red Spot close up",
+        "Jupiter Red Spot dynamics"
+      ],
+      "offered": [
+        "PIA01509",
+        "PIA22178",
+        "PIA24963",
+        "PIA24820",
+        "PIA00600",
+        "PIA21772",
+        "PIA21777",
+        "GSFC_20171208_Archive_e000103",
+        "PIA21384",
+        "GSFC_20171208_Archive_e000917",
+        "JPL-PIA23436",
+        "PIA02877"
+      ]
+    },
+    {
+      "pick": "PIA00488",
+      "reason": "A Galileo mosaic of the Great Red Spot from the June 26, 1996 observing sequence the scene describes.",
+      "sourceUrl": "https://images.nasa.gov/details/PIA00488",
+      "credit": "NASA/JPL-Caltech",
+      "searches": [
+        "Galileo spacecraft Jupiter",
+        "Galileo artist concept",
+        "Galileo Great Red Spot mosaic"
+      ],
+      "offered": [
+        "S89-44173",
+        "S89-42941",
+        "PIA18176",
+        "PIA00294",
+        "PIA00282",
+        "PIA14414",
+        "PIA01478",
+        "S89-42940",
+        "PIA21922",
+        "PIA26461",
+        "PIA00719",
+        "PIA00296",
+        "PIA00833",
+        "PIA00721",
+        "PIA00488",
+        "PIA00831"
+      ]
+    }
+  ],
+  "review": {
+    "problems": [],
+    "coverPictureBad": false,
+    "badPictureScenes": []
+  },
+  "caption": "A storm people first spotted when the telescope was invented is still going. The Galileo spacecraft watched it in near-infrared light at 756 nm. Each frame in this sequence is a mosaic of six images, laid onto an even grid of latitude and longitude with north at the top. Why does the spot stand out at all? It shows up because the makeup of the cloud particles and the amount of cloud cover change across the storm. By comparing frames taken hours apart, scientists hoped to work out what drives the storm. If you could send a probe into one part of the Great Red Spot, would you pick the 250 mph edge or the calm center? 🌀\n📷 NASA/JPL-Caltech · NASA/JPL/Cornell University · NASA/JPL\nSource: https://images.nasa.gov/details/PIA01083\nFollow for a new piece of the universe every day → @finducosmos\n\n#GreatRedSpot #Jupiter #GalileoMission #space #nasa"
+}
