@@ -20,3 +20,17 @@ export function requireEnv(name: string): string {
 export function isDryRun(): boolean {
   return process.env.DRY_RUN !== "false";
 }
+
+/**
+ * The clock a run works from. POST_DATE=YYYY-MM-DD prepares that day instead of today (noon Istanbul,
+ * so the date cannot slip), which lets several days be made ahead; later scheduled runs skip them.
+ */
+export function runClock(postDate: string | undefined, now: Date = new Date()): Date {
+  const day = postDate?.trim();
+  if (!day) return now;
+  const clock = new Date(`${day}T12:00:00+03:00`);
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(day) || Number.isNaN(clock.getTime()) || todayIstanbul(clock) !== day) {
+    throw new Error(`POST_DATE must be a real date as YYYY-MM-DD, got "${day}"`);
+  }
+  return clock;
+}

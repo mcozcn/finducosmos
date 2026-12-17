@@ -1,5 +1,5 @@
 import { createAskJson } from "./claude.js";
-import { isDryRun, requireEnv } from "./config.js";
+import { isDryRun, requireEnv, runClock } from "./config.js";
 import { createIssueClient } from "./github.js";
 import { commitAndPush } from "./git.js";
 import { fetchNews } from "./news.js";
@@ -22,7 +22,8 @@ const deps: PipelineDeps = {
   renderReel,
   extractFrames,
   git: { commitAndPush },
-  now: new Date(),
+  // POST_DATE=YYYY-MM-DD makes that day's Reel ahead of time; unset, it is today.
+  now: runClock(process.env.POST_DATE),
   root: process.cwd(),
   dryRun,
   // EXCLUDE_TOPICS="title one | title two" (dry runs): topics the picker must avoid, to make several sample Reels.

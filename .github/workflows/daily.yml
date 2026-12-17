@@ -18,6 +18,10 @@ on:
         description: "Optional, dry runs: topic titles to avoid, separated by |"
         type: string
         default: ""
+      post_date:
+        description: "Optional YYYY-MM-DD: prepare that (future) day now; its scheduled runs then skip it"
+        type: string
+        default: ""
 permissions:
   contents: write
   issues: write
@@ -57,6 +61,7 @@ jobs:
           DRY_RUN: ${{ github.event_name == 'workflow_dispatch' && inputs.dry_run || 'false' }}
           REDO_DATE: ${{ github.event_name == 'workflow_dispatch' && inputs.redo_date || '' }}
           EXCLUDE_TOPICS: ${{ github.event_name == 'workflow_dispatch' && inputs.exclude_topics || '' }}
+          POST_DATE: ${{ github.event_name == 'workflow_dispatch' && inputs.post_date || '' }}
           GITHUB_TOKEN: ${{ github.token }}
           CLAUDE_CODE_OAUTH_TOKEN: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
           NASA_API_KEY: ${{ secrets.NASA_API_KEY }}
