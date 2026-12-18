@@ -1,0 +1,148 @@
+{
+  "date": "2026-12-23",
+  "topic": {
+    "category": "solar_system",
+    "title": "Phobos: The Doomed Moon Slowly Spiraling Toward Mars",
+    "searchQueryEn": "Phobos Mars moon",
+    "useApod": false,
+    "newsUrl": null
+  },
+  "source": {
+    "text": "New modeling indicates that the grooves on Mars’ moon Phobos could be produced by tidal forces – the mutual gravitational pull of the planet and the moon. Initially, scientists had thought the grooves were created by the massive impact that made Stickney crater (lower right). Credits: NASA/JPL-Caltech/University of Arizona Read more: go.nasa.gov/1RLCS1v NASA image use policy. NASA Goddard Space Flight Center enables NASA’s mission through four scientific endeavors: Earth Science, Heliophysics, Solar System Exploration, and Astrophysics. Goddard plays a leading role in NASA’s accomplishments by contributing compelling scientific knowledge to advance the Agency’s mission. Follow us on Twitter Like us on Facebook Find us on Instagram",
+    "sourceUrl": "https://images.nasa.gov/details/GSFC_20171208_Archive_e000505",
+    "credit": "NASA/GSFC",
+    "imageUrl": "http://images-assets.nasa.gov/image/GSFC_20171208_Archive_e000505/GSFC_20171208_Archive_e000505~large.jpg"
+  },
+  "content": {
+    "title": "What carved the *grooves* on Mars' moon Phobos?",
+    "subject": "Phobos",
+    "scenes": [
+      {
+        "label": "Grooved moon",
+        "lines": [
+          "Mars has a moon called Phobos.",
+          "Its surface is marked by *grooves*.",
+          "So what made them?"
+        ],
+        "imageQueriesEn": [
+          "Phobos grooves",
+          "Phobos moon Mars",
+          "Phobos HiRISE"
+        ]
+      },
+      {
+        "label": "First guess",
+        "lines": [
+          "Initially, scientists blamed an impact.",
+          "The *massive* one that made Stickney crater."
+        ],
+        "imageQueriesEn": [
+          "Stickney crater Phobos",
+          "Phobos crater close up",
+          "Phobos Mars Reconnaissance Orbiter"
+        ]
+      },
+      {
+        "label": "Tidal pull",
+        "lines": [
+          "New modeling points somewhere else.",
+          "*Tidal* forces could produce the grooves.",
+          "Mars and Phobos pulling on each other."
+        ],
+        "imageQueriesEn": [
+          "Phobos tidal forces",
+          "Phobos orbiting Mars",
+          "Mars and Phobos"
+        ]
+      }
+    ],
+    "caption": "Those lines across Phobos might not be crash damage after all. 🔭\n\nTidal forces come from the gravitational pull a planet and its moon have on each other. New modeling suggests that this pull between Mars and Phobos could be enough to produce the grooves. Before that, the leading idea was a single massive impact, the one that made Stickney crater.\n\nIt's a good example of how scientists sometimes revisit an old explanation: the features stayed the same, but new modeling offered another way they could have formed.\n\nImage credit: NASA/JPL-Caltech/University of Arizona.\n\nBefore watching, which would you have guessed made the grooves: the impact or the tidal pull from Mars?",
+    "hashtags": [
+      "Phobos",
+      "StickneyCrater",
+      "Mars"
+    ]
+  },
+  "verification": {
+    "supported": true,
+    "unsupported": [],
+    "attempts": 3
+  },
+  "slidePictures": [
+    {
+      "pick": "PIA10368",
+      "reason": "HiRISE colour close-up of Phobos that shows its grooved surface.",
+      "sourceUrl": "https://images.nasa.gov/details/PIA10368",
+      "credit": "NASA/JPL-Caltech/University of Arizona",
+      "searches": [
+        "Phobos grooves",
+        "Phobos moon Mars",
+        "Phobos HiRISE"
+      ],
+      "offered": [
+        "PIA21837",
+        "PIA17305",
+        "PIA22249",
+        "PIA05518",
+        "PIA22056",
+        "PIA13737",
+        "PIA10368"
+      ]
+    },
+    {
+      "pick": "PIA10369",
+      "reason": "High-resolution image of Stickney crater, the impact the scene names.",
+      "sourceUrl": "https://images.nasa.gov/details/PIA10369",
+      "credit": "NASA/JPL-Caltech/University of Arizona",
+      "searches": [
+        "Stickney crater Phobos",
+        "Phobos crater close up",
+        "Phobos Mars Reconnaissance Orbiter"
+      ],
+      "offered": [
+        "PIA01335",
+        "PIA06335",
+        "PIA21837",
+        "PIA10368",
+        "PIA10371",
+        "PIA10370",
+        "PIA10367",
+        "PIA10369",
+        "PIA10366"
+      ]
+    },
+    {
+      "pick": "GSFC_20171208_Archive_e000019",
+      "reason": "Hubble shows Phobos orbiting Mars, so both bodies in the tidal pull are in one picture.",
+      "sourceUrl": "https://images.nasa.gov/details/GSFC_20171208_Archive_e000019",
+      "credit": "NASA/GSFC",
+      "searches": [
+        "Phobos tidal forces",
+        "Phobos orbiting Mars",
+        "Mars and Phobos"
+      ],
+      "offered": [
+        "PIA25179",
+        "PIA10368",
+        "PIA10371",
+        "PIA22056",
+        "GSFC_20171208_Archive_e000019",
+        "PIA23207",
+        "PIA21837",
+        "PIA22249",
+        "PIA06335"
+      ]
+    }
+  ],
+  "review": {
+    "problems": [
+      {
+        "frame": 3,
+        "detail": "Metin Stickney kraterinden bahsediyor ama krater sağ kenarda kesilmiş, büyük kısmı kadraj dışında kalıyor."
+      }
+    ],
+    "coverPictureBad": false,
+    "badPictureScenes": []
+  },
+  "caption": "Those lines across Phobos might not be crash damage after all. 🔭\n\nTidal forces come from the gravitational pull a planet and its moon have on each other. New modeling suggests that this pull between Mars and Phobos could be enough to produce the grooves. Before that, the leading idea was a single massive impact, the one that made Stickney crater.\n\nIt's a good example of how scientists sometimes revisit an old explanation: the features stayed the same, but new modeling offered another way they could have formed.\n\nImage credit: NASA/JPL-Caltech/University of Arizona.\n\nBefore watching, which would you have guessed made the grooves: the impact or the tidal pull from Mars?\n📷 NASA/GSFC · NASA/JPL-Caltech/University of Arizona\nSource: https://images.nasa.gov/details/GSFC_20171208_Archive_e000505\nFollow for a new piece of the universe every day → @finducosmos\n\n#Phobos #StickneyCrater #Mars #space #nasa"
+}
