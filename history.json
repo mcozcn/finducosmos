@@ -113,5 +113,13 @@
     "title": "Eta Carinae: The Star That Nearly Exploded in the 1840s and Survived",
     "status": "prepared",
     "issueUrl": "https://github.com/mcozcn/finducosmos/issues/17"
+  },
+  {
+    "date": "2026-12-21",
+    "category": "solar_system",
+    "title": "Curiosity Finds Flaky Rock Layers and Dark Pebbles on Mars",
+    "status": "prepared",
+    "issueUrl": "https://github.com/mcozcn/finducosmos/issues/18",
+    "newsUrl": "https://science.nasa.gov/blog/curiosity-blog-sols-5097-5103-flaky-layers-and-a-sprinkling-of-dark-pebbles/"
   }
 ]
