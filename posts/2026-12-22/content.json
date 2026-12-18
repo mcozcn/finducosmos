@@ -1,0 +1,153 @@
+{
+  "date": "2026-12-22",
+  "topic": {
+    "category": "stars_galaxies",
+    "title": "Andromeda Is Headed Our Way: The Coming Collision With the Milky Way",
+    "searchQueryEn": "Andromeda Milky Way collision",
+    "useApod": false,
+    "newsUrl": null
+  },
+  "source": {
+    "text": "This image from the NASA/ESA Hubble Space Telescope shows the unusual galaxy IRAS 06076-2139, found in the constellation Lepus (The Hare). Hubble’s Wide Field Camera 3 (WFC3) and Advanced Camera for Surveys (ACS) instruments observed the galaxy from a distance of 500 million light-years. This particular object stands out from the crowd by actually being composed of two separate galaxies rushing past each other at about 2 million kilometers (1,243,000 miles) per hour. This speed is most likely too fast for them to merge and form a single galaxy. However, because of their small separation of only about 20,000 light-years, the galaxies will distort one another through the force of gravity while passing each other, changing their structures on a grand scale. Such galactic interactions are a common sight for Hubble, and have long been a field of study for astronomers. The intriguing behaviors of interacting galaxies take many forms; galactic cannibalism, galaxy harassment and even galaxy collisions. The Milky Way itself will eventually fall victim to the latter, merging with the Andromeda Galaxy in about 4.5 billion years. The fate of our galaxy shouldn’t be alarming though: while galaxies are populated by billions of stars, the distances between individual stars are so large that hardly any stellar collisions will occur. Credit: ESA/Hubble & NASA NASA image use policy. NASA Goddard Space Flight Center enables NASA’s mission through four scientific endeavors: Earth Science, Heliophysics, Solar System Exploration, and Astrophysics. Goddard plays a leading role in NASA’s accomplishments by contributing compelling scientific knowledge to advance the Agency’s mission. Follow us on Twitter Like us on Facebook Find us on Instagram",
+    "sourceUrl": "https://images.nasa.gov/details/GSFC_20171208_Archive_e000052",
+    "credit": "NASA/GSFC",
+    "imageUrl": "http://images-assets.nasa.gov/image/GSFC_20171208_Archive_e000052/GSFC_20171208_Archive_e000052~orig.jpg"
+  },
+  "content": {
+    "title": "Andromeda will hit us, but its stars will *miss*",
+    "subject": "Andromeda Galaxy",
+    "scenes": [
+      {
+        "label": "Near miss",
+        "lines": [
+          "Hubble caught two galaxies racing past each other",
+          "About 2 million km per hour, 20,000 ly apart",
+          "Too fast to merge, but gravity will *warp* both"
+        ],
+        "imageQueriesEn": [
+          "IRAS 06076-2139 Hubble",
+          "interacting galaxies Hubble",
+          "galaxy pair gravitational interaction"
+        ]
+      },
+      {
+        "label": "Our turn",
+        "lines": [
+          "The Milky Way won't just fly past its neighbor",
+          "It will *merge* with the Andromeda Galaxy",
+          "That's about 4.5 billion years from now"
+        ],
+        "imageQueriesEn": [
+          "Andromeda Milky Way collision",
+          "Andromeda Galaxy",
+          "Milky Way Andromeda merger illustration"
+        ]
+      },
+      {
+        "label": "Empty space",
+        "lines": [
+          "Galaxies hold billions of stars",
+          "Yet the space between stars is enormous",
+          "So hardly any stars will actually *collide*"
+        ],
+        "imageQueriesEn": [
+          "Andromeda Galaxy stars Hubble",
+          "Milky Way star field",
+          "dense star field Hubble"
+        ]
+      }
+    ],
+    "caption": "Two galaxies can crash into each other while their stars almost never touch.\n\nThe pair in the opening scene is IRAS 06076-2139. It sits in the constellation Lepus (The Hare), about 500 million light-years away. Hubble's Wide Field Camera 3 and Advanced Camera for Surveys both imaged it. At first it looks like one odd galaxy, but it's really two moving past each other.\n\nHubble sees galaxies interacting all the time, and astronomers have studied them for a long time. Astronomers even have names for the different kinds: galactic cannibalism, galaxy harassment and full-on collisions. Our own galaxy will be part of a collision someday. Andromeda is coming, but there's no reason to panic.\n\nWhich sounds stranger to you, \"galactic cannibalism\" or \"galaxy harassment\"? 🌌",
+    "hashtags": [
+      "Andromeda",
+      "MilkyWay",
+      "Hubble"
+    ]
+  },
+  "verification": {
+    "supported": true,
+    "unsupported": [],
+    "attempts": 1
+  },
+  "slidePictures": [
+    {
+      "pick": "cover-whole",
+      "reason": "The cover is the Hubble image of the galaxy pair IRAS 06076-2139 itself, while every candidate shows a different interacting pair.",
+      "searches": [
+        "IRAS 06076-2139 Hubble",
+        "interacting galaxies Hubble",
+        "galaxy pair gravitational interaction"
+      ],
+      "offered": [
+        "PIA10389",
+        "PIA10392",
+        "PIA10391",
+        "PIA17808",
+        "PIA10393",
+        "hubble-observes-galaxies-evolution-in-slow-motion_21332929580_o",
+        "0203049",
+        "GSFC_20171208_Archive_e000154",
+        "GSFC_20171208_Archive_e002070",
+        "GSFC_20171208_Archive_e001885"
+      ]
+    },
+    {
+      "pick": "GSFC_20171208_Archive_e001738",
+      "reason": "An illustration of the predicted merger between the Milky Way and Andromeda, which is exactly what this scene describes.",
+      "sourceUrl": "https://images.nasa.gov/details/GSFC_20171208_Archive_e001738",
+      "credit": "NASA/GSFC",
+      "searches": [
+        "Andromeda Milky Way collision",
+        "Andromeda Galaxy",
+        "Milky Way Andromeda merger illustration"
+      ],
+      "offered": [
+        "PIA04921",
+        "PIA25163",
+        "PIA20970",
+        "GSFC_20171208_Archive_e000833",
+        "PIA08787",
+        "GSFC_20171208_Archive_e000839",
+        "GSFC_20171208_Archive_e001738"
+      ]
+    },
+    {
+      "pick": "hubble-peers-into-the-mouth-of-leo-a_25841335574_o",
+      "reason": "Hubble's panorama of Andromeda resolves its stars one by one, so you can see how far apart stars sit even inside the merging galaxy.",
+      "sourceUrl": "https://images.nasa.gov/details/hubble-peers-into-the-mouth-of-leo-a_25841335574_o",
+      "credit": "NASA/GSFC",
+      "replaced": "GSFC_20171208_Archive_e000833",
+      "searches": [
+        "Andromeda Galaxy stars Hubble",
+        "Milky Way star field",
+        "dense star field Hubble"
+      ],
+      "offered": [
+        "GSFC_20171208_Archive_e000833",
+        "GSFC_20171208_Archive_e000839",
+        "hubble-sees-galaxy-hiding-in-the-night-sky_26774948406_o",
+        "GSFC_20171208_Archive_e000384",
+        "hubble-peers-into-the-mouth-of-leo-a_25841335574_o",
+        "0203049",
+        "PIA17036",
+        "PIA13458",
+        "PIA13044",
+        "PIA13451",
+        "PIA13459",
+        "PIA13904",
+        "GSFC_20171208_Archive_e000382",
+        "GSFC_20171208_Archive_e000383",
+        "GSFC_20171208_Archive_e000226",
+        "PIA21474",
+        "GSFC_20171208_Archive_e002064",
+        "GSFC_20171208_Archive_e002070"
+      ]
+    }
+  ],
+  "review": {
+    "problems": [],
+    "coverPictureBad": false,
+    "badPictureScenes": []
+  },
+  "caption": "Two galaxies can crash into each other while their stars almost never touch.\n\nThe pair in the opening scene is IRAS 06076-2139. It sits in the constellation Lepus (The Hare), about 500 million light-years away. Hubble's Wide Field Camera 3 and Advanced Camera for Surveys both imaged it. At first it looks like one odd galaxy, but it's really two moving past each other.\n\nHubble sees galaxies interacting all the time, and astronomers have studied them for a long time. Astronomers even have names for the different kinds: galactic cannibalism, galaxy harassment and full-on collisions. Our own galaxy will be part of a collision someday. Andromeda is coming, but there's no reason to panic.\n\nWhich sounds stranger to you, \"galactic cannibalism\" or \"galaxy harassment\"? 🌌\n📷 NASA/GSFC\nSource: https://images.nasa.gov/details/GSFC_20171208_Archive_e000052\nFollow for a new piece of the universe every day → @finducosmos\n\n#Andromeda #MilkyWay #Hubble #space #nasa"
+}
