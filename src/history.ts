@@ -42,6 +42,18 @@ export function isPublished(entries: HistoryEntry[], date: string): boolean {
 }
 
 /**
+ * The key of the day's first Reel not yet made: the day itself for the first, "<day>-2" for the second, and so
+ * on up to perDay; null when all of them are done. The key names the posts folder, the release asset and the issue.
+ */
+export function nextFreeSlot(entries: HistoryEntry[], day: string, perDay: number): string | null {
+  for (let slot = 1; slot <= perDay; slot++) {
+    const key = slot === 1 ? day : `${day}-${slot}`;
+    if (!isPublished(entries, key)) return key;
+  }
+  return null;
+}
+
+/**
  * A JSON array of topic titles, such as youtube-topics.json: Reels made outside the daily run (dry runs
  * uploaded to YouTube) that history.json does not know. Missing file → [].
  */

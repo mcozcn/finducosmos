@@ -2,8 +2,8 @@ import { mkdir, writeFile } from "node:fs/promises";
 import { join } from "node:path";
 import { buildCaption, youtubeDescription, youtubeTitle } from "./caption.js";
 import type { AskJson } from "./claude.js";
-import { todayIstanbul } from "./config.js";
-import { isPublished, lastCategory, loadHistory, loadTitleList, recentNewsUrls, recentTitles, saveHistory } from "./history.js";
+import { REELS_PER_DAY, todayIstanbul } from "./config.js";
+import { lastCategory, loadHistory, loadTitleList, nextFreeSlot, recentNewsUrls, recentTitles, saveHistory } from "./history.js";
 import type { IssueClient } from "./github.js";
 import type { NasaClient } from "./nasa.js";
 import { chooseSlidePictures, type SlidePictureChoice } from "./pictures.js";
@@ -50,11 +50,14 @@ function picturesUsable(review: Review | null | undefined): boolean {
 }
 
 export async function runDailyPipeline(d: PipelineDeps): Promise<{ status: "skipped" | "dry_run" | "prepared"; date: string; files: string[]; issueUrl?: string }> {
-  const date = todayIstanbul(d.now);
+  const day = todayIstanbul(d.now);
   const historyPath = join(d.root, "history.json");
   const history = await loadHistory(historyPath);
-  // A dry run is a test: it renders even when today is already done, and never records anything.
-  if (!d.dryRun && isPublished(history, date)) return { status: "skipped", date, files: [] };
+  // Each run makes the day's next missing Reel. A dry run is a test: it renders even when the day is
+  // already done, and never records anything.
+  const slot = nextFreeSlot(history, day, REELS_PER_DAY);
+  if (!d.dryRun && !slot) return { status: "skipped", date: day, files: [] };
+  const date = slot ?? day;
 
   const apod = await d.nasa.apod().catch(() => null);
   let imageApod = apod && apod.media_type === "image" && !apod.copyright ? apod : null;

@@ -4,6 +4,8 @@ export const CLAUDE_FALLBACK_MODEL = process.env.CLAUDE_FALLBACK_MODEL ?? "claud
 export const CLAUDE_EFFORT = process.env.CLAUDE_EFFORT ?? "medium";
 export const ACCOUNT_HANDLE = "@finducosmos";
 export const HISTORY_WINDOW = 60;
+/** Reels made per day: the first under the date, the others under <date>-2, <date>-3 … */
+export const REELS_PER_DAY = 2;
 
 export function todayIstanbul(now: Date = new Date()): string {
   // en-CA formats as YYYY-MM-DD

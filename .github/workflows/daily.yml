@@ -1,9 +1,10 @@
 name: daily-post
 on:
   schedule:
-    # 06:07, 08:07 and 10:07 Europe/Istanbul. GitHub can delay (or drop) scheduled runs by hours, so there
-    # are three slots off the full hour; once the day is prepared, later runs skip it.
-    - cron: "7 3,5,7 * * *"
+    # 06:07, 08:07, 10:07 and 12:07 Europe/Istanbul. Each run makes the day's next missing Reel (two a day:
+    # <date> and <date>-2), so the first two runs make them and the others retry a failed one; GitHub can
+    # delay (or drop) scheduled runs by hours. Once both are prepared, later runs skip the day.
+    - cron: "7 3,5,7,9 * * *"
   workflow_dispatch:
     inputs:
       dry_run:
@@ -11,7 +12,7 @@ on:
         type: boolean
         default: true
       redo_date:
-        description: "Optional YYYY-MM-DD: re-pick pictures and re-render that day's Reel (same text), update its issue"
+        description: "Optional YYYY-MM-DD (or YYYY-MM-DD-2 for the second Reel): re-pick pictures and re-render that day's Reel (same text), update its issue"
         type: string
         default: ""
       exclude_topics:
@@ -19,7 +20,7 @@ on:
         type: string
         default: ""
       post_date:
-        description: "Optional YYYY-MM-DD: prepare that (future) day now; its scheduled runs then skip it"
+        description: "Optional YYYY-MM-DD: make that (future) day's next missing Reel now; run twice for both"
         type: string
         default: ""
 permissions:

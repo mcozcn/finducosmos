@@ -2,7 +2,7 @@ import { describe, it, expect, afterEach } from "vitest";
 import { mkdtemp, readdir, readFile, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { loadHistory, saveHistory, recentTitles, recentNewsUrls, lastCategory, isPublished, loadTitleList } from "../src/history.js";
+import { loadHistory, saveHistory, recentTitles, recentNewsUrls, lastCategory, isPublished, loadTitleList, nextFreeSlot } from "../src/history.js";
 import type { HistoryEntry } from "../src/types.js";
 
 const entry = (date: string, title: string, category: HistoryEntry["category"] = "solar_system"): HistoryEntry =>
@@ -58,6 +58,13 @@ describe("history", () => {
     const list = [entry("2026-11-20", "a")];
     expect(isPublished(list, "2026-11-20")).toBe(true);
     expect(isPublished(list, "2026-11-21")).toBe(false);
+  });
+
+  it("nextFreeSlot gives the day, then <day>-2, then null when both are done", () => {
+    expect(nextFreeSlot([], "2026-11-20", 2)).toBe("2026-11-20");
+    expect(nextFreeSlot([entry("2026-11-20", "a")], "2026-11-20", 2)).toBe("2026-11-20-2");
+    expect(nextFreeSlot([entry("2026-11-20", "a"), entry("2026-11-20-2", "b")], "2026-11-20", 2)).toBeNull();
+    expect(nextFreeSlot([entry("2026-11-20", "a")], "2026-11-20", 1)).toBeNull();
   });
 
   it("recentNewsUrls returns the news links of the newest n entries; entries without one are ignored", () => {

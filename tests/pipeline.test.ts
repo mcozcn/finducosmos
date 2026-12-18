@@ -112,9 +112,23 @@ describe("runDailyPipeline", () => {
     expect(prompt).not.toContain("Owned");
   });
 
-  it("skips when today is already published", async () => {
+  it("makes the day's second Reel under <date>-2 once the first is done", async () => {
     const d = await deps();
-    await writeFile(join(d.root, "history.json"), JSON.stringify([{ date: "2026-11-21", category: "apod", title: "x", status: "published", mediaId: "M0" }]));
+    await writeFile(join(d.root, "history.json"), JSON.stringify([{ date: "2026-11-21", category: "apod", title: "x", status: "prepared", issueUrl: "u" }]));
+    const r = await runDailyPipeline(d);
+    expect(r).toMatchObject({ status: "prepared", date: "2026-11-21-2" });
+    expect(d.releases!.uploadAsset).toHaveBeenCalledWith("reel-2026-11-21-2.mp4", join(d.root, "posts/2026-11-21-2/reel.mp4"));
+    expect((d.issues!.create as any).mock.calls[0][0]).toBe("🎬 2026-11-21-2 · Saturn 1");
+    const history = JSON.parse(await readFile(join(d.root, "history.json"), "utf8"));
+    expect(history.map((e: any) => e.date)).toEqual(["2026-11-21", "2026-11-21-2"]);
+  });
+
+  it("skips when both of today's Reels are already published", async () => {
+    const d = await deps();
+    await writeFile(join(d.root, "history.json"), JSON.stringify([
+      { date: "2026-11-21", category: "apod", title: "x", status: "published", mediaId: "M0" },
+      { date: "2026-11-21-2", category: "apod", title: "y", status: "prepared", issueUrl: "u" },
+    ]));
     const r = await runDailyPipeline(d);
     expect(r.status).toBe("skipped");
     expect(d.git.commitAndPush).not.toHaveBeenCalled();
