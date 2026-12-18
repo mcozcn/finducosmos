@@ -72,7 +72,7 @@
   "slidePictures": [
     {
       "pick": "PIA20294",
-      "reason": "Hubble WFPC2 image of Eta Carinae, the star whose 1843 outburst the scene describes.",
+      "reason": "Hubble WFPC2 image of Eta Carinae itself, the star that rivaled Sirius in 1843.",
       "sourceUrl": "https://images.nasa.gov/details/PIA20294",
       "credit": "NASA, ESA and the Hubble SM4 ERO Team",
       "searches": [
@@ -98,7 +98,7 @@
     },
     {
       "pick": "9906671",
-      "reason": "Chandra X-ray image of Eta Carinae, the star that survived its huge eruption.",
+      "reason": "Chandra image of Eta Carinae showing the star that survived its great eruption.",
       "sourceUrl": "https://images.nasa.gov/details/9906671",
       "credit": "NASA/MSFC",
       "searches": [
@@ -109,10 +109,8 @@
       "offered": []
     },
     {
-      "pick": "7995526",
-      "reason": "X-ray view of the Eta Carinae Nebula with Eta Carinae inside it, the star expected to go supernova one day.",
-      "sourceUrl": "https://images.nasa.gov/details/7995526",
-      "credit": "NASA/MSFC",
+      "pick": "cover-whole",
+      "reason": "The candidates all show other supernovae, so the cover's general supernova picture stands in for Eta Carinae's future explosion.",
       "searches": [
         "supernova explosion",
         "Eta Carinae artist concept",
