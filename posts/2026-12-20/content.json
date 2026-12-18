@@ -1,0 +1,137 @@
+{
+  "date": "2026-12-20",
+  "topic": {
+    "category": "stars_galaxies",
+    "title": "Eta Carinae: The Star That Nearly Exploded in the 1840s and Survived",
+    "searchQueryEn": "Eta Carinae Homunculus Hubble",
+    "useApod": false,
+    "newsUrl": null
+  },
+  "source": {
+    "text": "Supernova Supernovae can occur one of two ways. The first occurs when a white dwarf—the vestigial ember of a dead star—passes so close to a living star that its matter leaks into the white dwarf. This causes a catastrophic explosion. However most people understand supernovae as the death of a massive star. When the star runs out of fuel toward the end of its life, the gravity at its heart sucks the surrounding mass into its center. At temperatures rocketing above 100 billion degrees Fahrenheit, all the layers of the star abruptly explode outward. The explosions produced by supernovae are so brilliant that astronomers use their luminosity to measure the distance between galaxies, the scale of the universe and the effects of dark energy. For a short period of time, one dying star can appear to shine as brightly as an entire galaxy. Supernovae are relatively common events, one occurring in our own galaxy once every 100 years. In 2014, a person could see the supernova M82 with a pair of binoculars. The cosmologist Tycho Brahe’s observation of a supernova in 1572 allowed him to disprove Aristotle’s theory that the heavens never changed. After a supernova, material expelled in the explosion can form a nebula—an interstellar pile of gas and dust. Over millions of years, gravity pulls the nebula’s materials into a dense orb called a protostar, which will become a new star. Within a few million years, this new star could go supernova as well. ------------------------------ Original Caption: NASA image release Feb. 24, 2012 At the turn of the 19th century, the binary star system Eta Carinae was faint and undistinguished. In the first decades of the century, it became brighter and brighter, until, by April 1843, it was the second brightest star in the sky, outshone only by Sirius (which is almost a thousand times closer to Earth). In the years that followed, it gradually dimmed again and by the 20th century was totally invisible to the naked eye. The star has continued to vary in brightness ever since, and while it is once again visible to the naked eye on a dark night, it has never again come close to its peak of 1843. NASA's Hubble Telescope captured an image of Eta Carinae. This image consists of ultraviolet and visible light images from the High Resolution Channel of Hubble's Advanced Camera for Surveys. The field of view is approximately 30 arcseconds across. The larger of the two stars in the Eta Carinae system is a huge and unstable star that is nearing the end of its life, and the event that the 19th century astronomers observed was a stellar near-death experience. Scientists call these outbursts supernova impostor events, because they appear similar to supernovae but stop just short of destroying their star. Although 19th century astronomers did not have telescopes powerful enough to see the 1843 outburst in detail, its effects can be studied today. The huge clouds of matter thrown out a century and a half ago, known as the Homunculus Nebula, have been a regular target for Hubble since its launch in 1990. This image, taken with the Advanced Camera for Surveys High Resolution Channel, is the most detailed yet, and shows how the material from the star was not thrown out in a uniform manner, but forms a huge dumbbell shape. Eta Carinae is not only interesting because of its past, but also because of its future. It is one of the closest stars to Earth that is likely to explode in a supernova in the relatively near future (though in astronomical timescales the \"near future\" could still be a million years away). When it does, expect an impressive view from Earth, far brighter still than its last outburst: SN 2006gy, the brightest supernova ever observed, came from a star of the same type, though from a galaxy over 200 million light-years away. Credit: ESA/NASA More information: www.spacetelescope.org/images/potw1208a/ NASA image use policy. NASA Goddard Space Flight Center enables NASA’s mission through four scientific endeavors: Earth Science, Heliophysics, Solar System Exploration, and Astrophysics. Goddard plays a leading role in NASA’s accomplishments by contributing compelling scientific knowledge to advance the Agency’s mission. Follow us on Twitter Like us on Facebook Find us on Instagram",
+    "sourceUrl": "https://images.nasa.gov/details/GSFC_20171208_Archive_e001783",
+    "credit": "NASA/GSFC",
+    "imageUrl": "http://images-assets.nasa.gov/image/GSFC_20171208_Archive_e001783/GSFC_20171208_Archive_e001783~orig.jpg"
+  },
+  "content": {
+    "title": "In 1843 only Sirius beat it. Then it *vanished*",
+    "subject": "Eta Carinae",
+    "scenes": [
+      {
+        "label": "Sudden rival",
+        "lines": [
+          "Around 1800, Eta Carinae was faint and plain.",
+          "By April 1843, only Sirius outshone it.",
+          "And Sirius is almost a thousand times *closer*."
+        ],
+        "imageQueriesEn": [
+          "Eta Carinae Hubble",
+          "Eta Carinae star",
+          "Carina Nebula"
+        ]
+      },
+      {
+        "label": "Near-death",
+        "lines": [
+          "By the 1900s, the naked eye couldn't see it.",
+          "Astronomers call it a supernova *impostor*.",
+          "It looked like one, but the star survived."
+        ],
+        "imageQueriesEn": [
+          "Homunculus Nebula Eta Carinae",
+          "Eta Carinae outburst",
+          "Eta Carinae ultraviolet Hubble"
+        ]
+      },
+      {
+        "label": "Not done yet",
+        "lines": [
+          "Its bigger star is unstable and near its end.",
+          "One day it should truly go *supernova*.",
+          "Expect a view far brighter than 1843."
+        ],
+        "imageQueriesEn": [
+          "supernova explosion",
+          "Eta Carinae artist concept",
+          "SN 2006gy"
+        ]
+      }
+    ],
+    "caption": "The 1843 outburst threw out huge clouds of gas, and Hubble is still watching them today.\n\nThat material is called the Homunculus Nebula, and Hubble has kept coming back to it since it launched in 1990. The most detailed view, taken with the High Resolution Channel of the Advanced Camera for Surveys, shows the star didn't throw its matter out evenly. It formed a giant dumbbell shape.\n\nEta Carinae is a binary system, and the larger of its two stars is the unstable one. \"Soon\" is relative here, though. In astronomical terms, its supernova could still be a million years away. For a sense of the scale: SN 2006gy, the brightest supernova ever observed, came from a star of the same type in a galaxy more than 200 million light-years away. Eta Carinae is one of the closest stars to Earth likely to explode.\n\nIf it went supernova during your lifetime, where would you want to be standing to watch it? 🔭",
+    "hashtags": [
+      "EtaCarinae",
+      "HomunculusNebula",
+      "Hubble"
+    ]
+  },
+  "verification": {
+    "supported": true,
+    "unsupported": [],
+    "attempts": 1
+  },
+  "slidePictures": [
+    {
+      "pick": "PIA20294",
+      "reason": "Hubble WFPC2 image of Eta Carinae, the star whose 1843 outburst the scene describes.",
+      "sourceUrl": "https://images.nasa.gov/details/PIA20294",
+      "credit": "NASA, ESA and the Hubble SM4 ERO Team",
+      "searches": [
+        "Eta Carinae Hubble",
+        "Eta Carinae star",
+        "Carina Nebula"
+      ],
+      "offered": [
+        "PIA20294",
+        "PIA20018",
+        "hubble-observes-one-of-a-kind-star-nicknamed-nasty_17754652960_o",
+        "GSFC_20171208_Archive_e000720",
+        "PIA12067",
+        "7995526",
+        "9906671",
+        "carina_nebula",
+        "GSFC_20171208_Archive_e002093",
+        "PIA03515",
+        "PIA07773",
+        "GSFC_20171208_Archive_e002075",
+        "GSFC_20171208_Archive_e002152"
+      ]
+    },
+    {
+      "pick": "9906671",
+      "reason": "Chandra X-ray image of Eta Carinae, the star that survived its huge eruption.",
+      "sourceUrl": "https://images.nasa.gov/details/9906671",
+      "credit": "NASA/MSFC",
+      "searches": [
+        "Homunculus Nebula Eta Carinae",
+        "Eta Carinae outburst",
+        "Eta Carinae ultraviolet Hubble"
+      ],
+      "offered": []
+    },
+    {
+      "pick": "7995526",
+      "reason": "X-ray view of the Eta Carinae Nebula with Eta Carinae inside it, the star expected to go supernova one day.",
+      "sourceUrl": "https://images.nasa.gov/details/7995526",
+      "credit": "NASA/MSFC",
+      "searches": [
+        "supernova explosion",
+        "Eta Carinae artist concept",
+        "SN 2006gy"
+      ],
+      "offered": [
+        "GSFC_20171208_Archive_e001060",
+        "PIA18929",
+        "PIA14884",
+        "GSFC_20171208_Archive_e000107",
+        "PIA17839",
+        "PIA14090"
+      ]
+    }
+  ],
+  "review": {
+    "problems": [],
+    "coverPictureBad": false,
+    "badPictureScenes": []
+  },
+  "caption": "The 1843 outburst threw out huge clouds of gas, and Hubble is still watching them today.\n\nThat material is called the Homunculus Nebula, and Hubble has kept coming back to it since it launched in 1990. The most detailed view, taken with the High Resolution Channel of the Advanced Camera for Surveys, shows the star didn't throw its matter out evenly. It formed a giant dumbbell shape.\n\nEta Carinae is a binary system, and the larger of its two stars is the unstable one. \"Soon\" is relative here, though. In astronomical terms, its supernova could still be a million years away. For a sense of the scale: SN 2006gy, the brightest supernova ever observed, came from a star of the same type in a galaxy more than 200 million light-years away. Eta Carinae is one of the closest stars to Earth likely to explode.\n\nIf it went supernova during your lifetime, where would you want to be standing to watch it? 🔭\n📷 NASA/GSFC · NASA, ESA and the Hubble SM4 ERO Team · NASA/MSFC\nSource: https://images.nasa.gov/details/GSFC_20171208_Archive_e001783\nFollow for a new piece of the universe every day → @finducosmos\n\n#EtaCarinae #HomunculusNebula #Hubble #space #nasa"
+}
