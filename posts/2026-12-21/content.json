@@ -1,0 +1,160 @@
+{
+  "date": "2026-12-21",
+  "topic": {
+    "category": "solar_system",
+    "title": "Curiosity Finds Flaky Rock Layers and Dark Pebbles on Mars",
+    "searchQueryEn": "Curiosity rover Mars rocks",
+    "useApod": false,
+    "newsUrl": "https://science.nasa.gov/blog/curiosity-blog-sols-5097-5103-flaky-layers-and-a-sprinkling-of-dark-pebbles/"
+  },
+  "source": {
+    "text": "Curiosity Navigation Curiosity Home Mission Overview Where is Curiosity? Mission Updates Science Overview Instruments Highlights Exploration Goals News and Features Multimedia Curiosity Raw Images Images Videos Audio Mosaics More Resources Mars Missions Mars Perseverance Rover Mars Curiosity Rover Mars Reconnaissance Orbiter Mars Odyssey More Mars Missions Mars Home 3 min read Curiosity Blog, Sols 5097–5103: Flaky Layers and a Sprinkling of Dark Pebbles Written by Lucy Lim, Planetary Scientist at NASA’s Goddard Space Flight Center Earth planning date: Friday, Dec. 11, 2026 This week we had to say goodbye to one of Curiosity’s longtime data relay partners, the Mars Odyssey orbiter . Odyssey had its own very productive 25-year science mission , of course, so it had been much more than a relay for the rovers . Of special note to Curiosity fans was the neutron spectrometer experiment on Odyssey, which worked on the same principles as Curiosity’s own (later) DAN instrument. Because it could detect the effects of hydrogen several tens of centimeters below the visible surface and thus “see” through dust, the Odyssey neutron instrument provided some of the first evidence for how widespread subsurface hydration and ice are on Mars. Curiosity’s mission continues, however! As described by Amelie Roberts in a recent blog post , Curiosity is roving over many distinctive sedimentary layers in its climb up “Valle Grande,” in the above-the-boxworks layered sulfate-bearing units. This week’s drive brought us through a layer that has eroded into prominently laminated, flaky-looking blocks. Surrounding and sometimes sitting on the blocks are a large number of dark-toned pebbles. We’ve been seeing these for a while and are still investigating their origins. Sometimes small dark-toned bits seem to be weathering out of the bedrock blocks, but some of the pebbles may have come from elsewhere – sometimes maybe from one of the sedimentary layers above the rover’s current position, but sometimes possibly from much further afield. I was on planning earlier this week as Geology Science Theme Lead when we were able to plan dust removal (with DRT, the Dust Removal Tool) and contact science on the flaky bedrock (“Western Wood Lily”) and additional bedrock measurements without DRT (APXS/MAHLI on “Nithi River”; LIBS on “Baker Creek”). A dark-toned pebble was also investigated with MAHLI and LIBS (“Juniper Beach”). Mastcam imaged some blocks that appeared to have gray bits weathering out of the lighter-toned bedrock (“Moab Lake”) and a block with dark-toned pebbles instead perched on top (“Cariboo Plateau”) as well as the laminations, potential cross-bedding, and other sedimentary structures within the flaky bedrock unit. Longer-range imaging included ChemCam long-distance mosaics of the base of the Cordillera butte and Mastcam imaging of the geologic contacts between the upcoming layers. The second workspace of the week gave us a couple of dark-toned pebbles in LIBS range: “Kwakiutl” and “Kwadacha.” We also planned observations of the light-toned flaky bedrock on “Nimbus Mountain” (DRT+APXS+MAHLI) and “Oyster River” (LIBS). Mastcam imaging will observe the layering in the nearby bedrock blocks and sand that has been flowing around the blocks. In addition, longer-distance imaging will take advantage of a new viewing angle on the field of larger, dune-like sand ripples ( “Sullivan Field”) . Throughout the week we also continued our observations of the modern Martian environment. Since we are still in twilight cloud season , we planned several twilight movies intended to characterize the high-altitude clouds (if any). We also monitored the atmospheric opacity via imaging and made regular temperature, pressure, humidity, and neutron measurements with the REMS and DAN instruments. Want to read more posts from the Curiosity team? Visit Mission Updates Want to learn more about Curiosity’s science instruments? Visit the Science Instruments page",
+    "sourceUrl": "https://science.nasa.gov/blog/curiosity-blog-sols-5097-5103-flaky-layers-and-a-sprinkling-of-dark-pebbles/",
+    "credit": "NASA/JPL-Caltech",
+    "imageUrl": "https://assets.science.nasa.gov/dynamicimage/assets/science/missions/msl/2026/curiosity-rover-updates/december/https___mars.nasa.gov_msl-raw-images_proj_msl_redops_ods_surface_sol_05102_opgs_edr_ncam_NRB_850439415EDR_F1271026NCAM00200M_.jpg?w=2400"
+  },
+  "content": {
+    "title": "Dark pebbles on Mars that might not *belong* there",
+    "subject": "Mars Curiosity Rover",
+    "scenes": [
+      {
+        "label": "Flaky layers",
+        "lines": [
+          "Curiosity is climbing Valle Grande on Mars.",
+          "This week it drove across flaky rock blocks.",
+          "The rock is stacked in thin *layers*."
+        ],
+        "imageQueriesEn": [
+          "Curiosity layered sedimentary rock",
+          "Mars layered bedrock Mastcam",
+          "Curiosity rover Mount Sharp"
+        ]
+      },
+      {
+        "label": "Dark pebbles",
+        "lines": [
+          "All around them lie dark-toned pebbles.",
+          "Some sit perched right on top of the blocks.",
+          "The team is still working out where they're *from*."
+        ],
+        "imageQueriesEn": [
+          "Curiosity dark pebbles Mars",
+          "Mars pebbles on rock surface",
+          "Curiosity MAHLI rock close up"
+        ]
+      },
+      {
+        "label": "Two origins",
+        "lines": [
+          "Some bits weather right out of the bedrock.",
+          "Others may come from layers higher up.",
+          "And some possibly from much *farther* away."
+        ],
+        "imageQueriesEn": [
+          "Curiosity rover selfie Mars",
+          "Mars Gale Crater landscape",
+          "Curiosity rover artist concept"
+        ]
+      }
+    ],
+    "caption": "Some of the pebbles on Curiosity's path may have traveled a long way before they ended up there. To figure it out, the team zapped one dark pebble, nicknamed \"Juniper Beach,\" with the ChemCam laser and took close-up shots with the MAHLI camera. They also brushed dust off the flaky bedrock with the Dust Removal Tool before measuring it.\n\nThis week also brought a goodbye. Mars Odyssey, one of Curiosity's longtime data relay partners, ended its 25-year mission. Its neutron instrument could detect hydrogen tens of centimeters below the surface, right through the dust, and gave some of the first evidence of how widespread underground ice and hydration are on Mars. 🛰️\n\nIf you could zap one Martian rock with a laser, would you pick the pebble that might be a traveler or the rock it's sitting on?",
+    "hashtags": [
+      "Curiosity",
+      "MarsRover",
+      "MarsOdyssey"
+    ]
+  },
+  "verification": {
+    "supported": true,
+    "unsupported": [],
+    "attempts": 1
+  },
+  "slidePictures": [
+    {
+      "pick": "NEWS-2",
+      "reason": "The blog post's own image of Curiosity on Mount Sharp, from the same week as the flaky-layer drive.",
+      "sourceUrl": "https://assets.science.nasa.gov/dynamicimage/assets/science/cds/general/images/2024/08/buckskinmtsharpmars.jpg?w=2400",
+      "credit": "NASA/JPL-Caltech/MSSS",
+      "searches": [
+        "Curiosity layered sedimentary rock",
+        "Mars layered bedrock Mastcam",
+        "Curiosity rover Mount Sharp"
+      ],
+      "offered": [
+        "NEWS-2",
+        "PIA19074",
+        "PIA25176",
+        "PIA25175",
+        "PIA19661",
+        "PIA25988",
+        "PIA21850",
+        "PIA19803",
+        "PIA19067",
+        "PIA21710",
+        "PIA19912",
+        "PIA19070",
+        "PIA18781",
+        "PIA16101"
+      ]
+    },
+    {
+      "pick": "cover-detail",
+      "reason": "A zoomed region of the cover, which comes from this sol's blog and should show the rock blocks with dark pebbles; no candidate shows these pebbles.",
+      "searches": [
+        "Curiosity dark pebbles Mars",
+        "Mars pebbles on rock surface",
+        "Curiosity MAHLI rock close up"
+      ],
+      "offered": [
+        "NEWS-2",
+        "PIA26206",
+        "PIA25963",
+        "PIA24627",
+        "PIA24683",
+        "PIA25066",
+        "PIA21255",
+        "PIA25828",
+        "PIA26308",
+        "PIA19162",
+        "PIA22066"
+      ]
+    },
+    {
+      "pick": "PIA26680",
+      "reason": "Curiosity's recent postcard from Mount Sharp's boxwork region shows the higher terrain the pebbles may have come from.",
+      "sourceUrl": "https://images.nasa.gov/details/PIA26680",
+      "credit": "NASA/JPL-Caltech",
+      "searches": [
+        "Curiosity rover selfie Mars",
+        "Mars Gale Crater landscape",
+        "Curiosity rover artist concept"
+      ],
+      "offered": [
+        "NEWS-2",
+        "PIA19808",
+        "PIA23624",
+        "PIA23240",
+        "PIA22960",
+        "PIA23625",
+        "PIA24173",
+        "PIA15691",
+        "PIA23374",
+        "PIA26637",
+        "PIA24937",
+        "PIA26680",
+        "PIA14165",
+        "PIA14164",
+        "PIA14175",
+        "PIA14832",
+        "PIA14838",
+        "PIA14840"
+      ]
+    }
+  ],
+  "review": {
+    "problems": [],
+    "coverPictureBad": false,
+    "badPictureScenes": []
+  },
+  "caption": "Some of the pebbles on Curiosity's path may have traveled a long way before they ended up there. To figure it out, the team zapped one dark pebble, nicknamed \"Juniper Beach,\" with the ChemCam laser and took close-up shots with the MAHLI camera. They also brushed dust off the flaky bedrock with the Dust Removal Tool before measuring it.\n\nThis week also brought a goodbye. Mars Odyssey, one of Curiosity's longtime data relay partners, ended its 25-year mission. Its neutron instrument could detect hydrogen tens of centimeters below the surface, right through the dust, and gave some of the first evidence of how widespread underground ice and hydration are on Mars. 🛰️\n\nIf you could zap one Martian rock with a laser, would you pick the pebble that might be a traveler or the rock it's sitting on?\n📷 NASA/JPL-Caltech · NASA/JPL-Caltech/MSSS\nSource: https://science.nasa.gov/blog/curiosity-blog-sols-5097-5103-flaky-layers-and-a-sprinkling-of-dark-pebbles/\nFollow for a new piece of the universe every day → @finducosmos\n\n#Curiosity #MarsRover #MarsOdyssey #space #nasa"
+}
