@@ -143,5 +143,13 @@
     "status": "prepared",
     "issueUrl": "https://github.com/mcozcn/finducosmos/issues/21",
     "newsUrl": "https://science.nasa.gov/missions/webb/evidence-stacks-up-nasas-webb-details-some-of-first-stars-to-form/"
+  },
+  {
+    "date": "2026-12-19-2",
+    "category": "solar_system",
+    "title": "Perseverance, the Martian Graffiti Artist: Grinding Rocks to See Inside",
+    "status": "prepared",
+    "issueUrl": "https://github.com/mcozcn/finducosmos/issues/22",
+    "newsUrl": "https://science.nasa.gov/blog/perseverance-update-the-martian-graffiti-artist/"
   }
 ]
