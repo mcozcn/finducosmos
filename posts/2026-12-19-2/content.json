@@ -1,0 +1,177 @@
+{
+  "date": "2026-12-19-2",
+  "topic": {
+    "category": "solar_system",
+    "title": "Perseverance, the Martian Graffiti Artist: Grinding Rocks to See Inside",
+    "searchQueryEn": "Perseverance abrasion patch rock",
+    "useApod": false,
+    "newsUrl": "https://science.nasa.gov/blog/perseverance-update-the-martian-graffiti-artist/"
+  },
+  "source": {
+    "text": "Explore This Section Perseverance Home Mission Overview Rover Components Mars Rock Samples Where is Perseverance? Ingenuity Mars Helicopter Mission Updates Science Overview Objectives Instruments Highlights Exploration Goals News and Features Multimedia Perseverance Raw Images Images Videos Audio More Resources Mars Missions Mars Perseverance Rover Mars Curiosity Rover Mars Reconnaissance Orbiter Mars Odyssey More Mars Missions Mars Home Written by Alex Jones, Ph.D. student at Imperial College London Dec. 18, 2026 Ever since landing in 2021, Perseverance has used its trusty abrasion tool to expose fresh rock surfaces for scientists to analyze, and its drill bit to collect rock core samples for potential future return to Earth. The rocks of the crater interior generally provided nice level surfaces and relatively soft, sedimentary rocks for Perseverance to carve into, resulting in clean, circular abrasion patches . But since venturing out into the terrain beyond Jezero, the ancient and exotic rocks here have provided a new canvas for Perseverance – and the results are quite something. “Tsipale,” the rover’s latest abrasion, is a prime example. This rock is likely an impact breccia; a rock made of angular fragments produced during a violent impact on early Mars. Trying to abrade this target, with its centimeter-scale fragments jutting out from the surface, yielded one of the most gnarly looking abrasions yet! Many of the rocks beyond Jezero have also been subject to billions of years of erosion and wind sculpting, producing particularly uneven surfaces for Perseverance to abrade. In the case of the rock targets “Stigbreen” and “Mauchsberg,” this meant that portions of unabraded rock remained after the abrasion had executed, carving strange patterns into these ancient Martian terrains. The origin of these rocks is still being determined by the team, but they might represent megablocks of deep crustal rocks excavated by an impact long ago. And it’s not just the abrading bit that has carved into the Red Planet. Two attempts were required to collect our latest sample, “ Singita ,” because of how hard this ancient, crystalline lithology was. The first attempt (on a separate target nearby) was unsuccessful, leaving the rock scarred with a bizarre, doughnut-shaped void. As Perseverance embarks on its extended mission, exploring more of these ancient rocks, one thing’s for sure: this roving Martian graffiti artist will certainly continue to leave its mark. Want to read more posts from the Perseverance team? Visit Mission Updates Want to learn more about Perseverance’s science instruments? Visit the Science Instruments page",
+    "sourceUrl": "https://science.nasa.gov/blog/perseverance-update-the-martian-graffiti-artist/",
+    "credit": "NASA/JPL-Caltech/MSSS",
+    "imageUrl": "https://assets.science.nasa.gov/dynamicimage/assets/science/psd/photojournal/pia/pia26752/PIA26752.jpg?w=2400"
+  },
+  "content": {
+    "title": "Why Perseverance left a *doughnut* hole on Mars",
+    "subject": "Perseverance Rover",
+    "scenes": [
+      {
+        "label": "Clean circles",
+        "lines": [
+          "Perseverance grinds rocks to see fresh insides.",
+          "Inside Jezero, the rocks were soft and level.",
+          "So it left neat, *circular* patches."
+        ],
+        "imageQueriesEn": [
+          "Perseverance abrasion patch",
+          "Perseverance rover abrasion tool",
+          "Jezero crater rock surface"
+        ]
+      },
+      {
+        "label": "Rough canvas",
+        "lines": [
+          "Beyond Jezero, the rocks are ancient and rough.",
+          "\"Tsipale\" is likely an impact breccia.",
+          "Its abrasion is one of the most *gnarly* yet."
+        ],
+        "imageQueriesEn": [
+          "impact breccia Mars rock",
+          "Perseverance rover rocky terrain",
+          "Perseverance artist concept"
+        ]
+      },
+      {
+        "label": "Too hard",
+        "lines": [
+          "The \"Singita\" sample needed two attempts.",
+          "The rock was hard and crystalline.",
+          "The failed try left a doughnut-shaped *void*."
+        ],
+        "imageQueriesEn": [
+          "Perseverance drill hole rock",
+          "Perseverance rock core sample",
+          "Perseverance coring drill Mars"
+        ]
+      }
+    ],
+    "caption": "Perseverance has been leaving some strange marks on Mars since it left Jezero crater. 🔴\n\nOn the rocks \"Stigbreen\" and \"Mauchsberg,\" wind and billions of years of erosion left the surfaces so uneven that parts of them didn't get ground down at all. That left odd patterns carved into the rock. The team is still working out where these rocks came from. One idea is that they're megablocks of deep crustal rock that an ancient impact dug up.\n\nThe rover grinds rocks to expose fresh surfaces for study and drills cores that could one day come back to Earth. Now it's starting its extended mission, so there are more ancient rocks ahead and more marks to come.\n\nIf you could name the next rock Perseverance grinds into, what would you call it?",
+    "hashtags": [
+      "Perseverance",
+      "JezeroCrater",
+      "MarsRover"
+    ]
+  },
+  "verification": {
+    "supported": true,
+    "unsupported": [],
+    "attempts": 1
+  },
+  "slidePictures": [
+    {
+      "pick": "PIA24768",
+      "reason": "Shows neat circular abrasion patches Perseverance ground into rocks in Jezero Crater's delta.",
+      "sourceUrl": "https://images.nasa.gov/details/PIA24768",
+      "credit": "NASA/JPL-Caltech/LANL/CNES/IRAP",
+      "replaced": "PIA24926",
+      "searches": [
+        "Perseverance abrasion patch",
+        "Perseverance rover abrasion tool",
+        "Jezero crater rock surface"
+      ],
+      "offered": [
+        "NEWS-2",
+        "NEWS-3",
+        "NEWS-4",
+        "NEWS-5",
+        "NEWS-6",
+        "PIA26576",
+        "PIA24926",
+        "PIA26320",
+        "PIA26401",
+        "PIA26232",
+        "PIA25246",
+        "PIA26578",
+        "PIA24768",
+        "PIA24769",
+        "PIA24927",
+        "PIA26473",
+        "PIA24929",
+        "PIA24798",
+        "PIA26476",
+        "PIA26479"
+      ]
+    },
+    {
+      "pick": "NEWS-2",
+      "reason": "Shows the gnarly Tsipale abrasion the scene describes.",
+      "sourceUrl": "https://assets.science.nasa.gov/dynamicimage/assets/science/missions/mars2020/2026/perseverance-rover-updates/Mars_Perseverance_SI1_2064_0850174200_195ECM_N0930254SRLC08068_000025J.jpg?w=2400",
+      "credit": "NASA/JPL-Caltech",
+      "searches": [
+        "impact breccia Mars rock",
+        "Perseverance rover rocky terrain",
+        "Perseverance artist concept"
+      ],
+      "offered": [
+        "NEWS-2",
+        "NEWS-3",
+        "NEWS-4",
+        "NEWS-5",
+        "NEWS-6",
+        "PIA20836",
+        "PIA21205",
+        "PIA24423",
+        "PIA25022",
+        "PIA24978",
+        "PIA23962",
+        "PIA23963",
+        "PIA23720",
+        "PIA25986",
+        "PIA26207",
+        "PIA23719"
+      ]
+    },
+    {
+      "pick": "NEWS-5",
+      "reason": "Shows the doughnut-shaped void left by the failed sampling attempt before Singita.",
+      "sourceUrl": "https://assets.science.nasa.gov/dynamicimage/assets/science/missions/mars2020/2026/perseverance-rover-updates/Mars_Perseverance_SIF_1977_0842463315_562EBY_N0910806SRLC02503_0000LMJ.jpg?w=2400",
+      "credit": "NASA/JPL-Caltech",
+      "searches": [
+        "Perseverance drill hole rock",
+        "Perseverance rock core sample",
+        "Perseverance coring drill Mars"
+      ],
+      "offered": [
+        "NEWS-2",
+        "NEWS-3",
+        "NEWS-4",
+        "NEWS-5",
+        "NEWS-6",
+        "PIA24749",
+        "PIA24795",
+        "PIA25651",
+        "PIA24840",
+        "PIA24832",
+        "PIA26401",
+        "PIA24806",
+        "PIA24809",
+        "PIA24804",
+        "PIA26232",
+        "PIA24803",
+        "PIA24807",
+        "PIA25048",
+        "PIA25072",
+        "PIA25073",
+        "PIA25690"
+      ]
+    }
+  ],
+  "review": {
+    "problems": [],
+    "coverPictureBad": false,
+    "badPictureScenes": []
+  },
+  "caption": "Perseverance has been leaving some strange marks on Mars since it left Jezero crater. 🔴\n\nOn the rocks \"Stigbreen\" and \"Mauchsberg,\" wind and billions of years of erosion left the surfaces so uneven that parts of them didn't get ground down at all. That left odd patterns carved into the rock. The team is still working out where these rocks came from. One idea is that they're megablocks of deep crustal rock that an ancient impact dug up.\n\nThe rover grinds rocks to expose fresh surfaces for study and drills cores that could one day come back to Earth. Now it's starting its extended mission, so there are more ancient rocks ahead and more marks to come.\n\nIf you could name the next rock Perseverance grinds into, what would you call it?\n📷 NASA/JPL-Caltech/MSSS · NASA/JPL-Caltech/LANL/CNES/IRAP · NASA/JPL-Caltech\nSource: https://science.nasa.gov/blog/perseverance-update-the-martian-graffiti-artist/\nFollow for a new piece of the universe every day → @finducosmos\n\n#Perseverance #JezeroCrater #MarsRover #space #nasa"
+}
